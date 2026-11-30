@@ -71,6 +71,7 @@ config.ninja:
 	$(file >>$@,builddir = $(oc.build))
 	$(file >>$@,version = $(VERSION))
 	$(file >>$@,cflags = $(CFLAGS))
+	$(file >>$@,cxxflags = $(CXXFLAGS))
 	$(file >>$@,ldflags = $(LDFLAGS))
 	$(file >>$@,ldlibs = $(LDLIBS))
 
@@ -128,6 +129,6 @@ override WARNINGS     += -Wno-unsafe-buffer-usage -Werror=missing-prototypes
 override INCLUDES     += -I$(CURDIR)/include
 override COMMON_FLAGS += $(ARCH_FLAGS) $(WARNINGS) $(INCLUDES) -pipe -DCC_BUILD_MANUAL
 override CFLAGS       += $(COMMON_FLAGS)
-override CXXFLAGS     += $(COMMON_FLAGS)
+override CXXFLAGS     += -fno-rtti -fno-exceptions $(COMMON_FLAGS)
 override LDFLAGS      += -s
 override LDLIBS       += -lm
