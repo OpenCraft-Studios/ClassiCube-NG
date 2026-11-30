@@ -25,7 +25,7 @@ struct ChunkPartInfo {
 #if CC_GFX_BACKEND == CC_GFX_BACKEND_GL11
 	/* 1 VB per face, another VB for sprites */
 	#define CHUNKPART_MAX_VBS (FACE_COUNT + 1)
-	GfxResourceID vbs[CHUNKPART_MAX_VBS];
+	GfxBuffer vbs[CHUNKPART_MAX_VBS];
 #endif
 	int offset;      /* -1 if no vertices at all */
 	int spriteCount; /* Sprite vertices count */
@@ -56,7 +56,7 @@ struct ChunkInfo {
 	public byte OcclusionFlags, OccludedFlags, DistanceFlags;
 #endif
 #if CC_GFX_BACKEND != CC_GFX_BACKEND_GL11
-	GfxResourceID vb;
+	GfxBuffer vb;
 #endif
 	struct ChunkPartInfo* normalParts;
 	struct ChunkPartInfo* translucentParts;

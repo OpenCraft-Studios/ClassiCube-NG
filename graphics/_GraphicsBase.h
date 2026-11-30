@@ -12,7 +12,7 @@
 #include "../opencraft/Logger.h"
 
 struct _GfxData Gfx;
-static GfxResourceID Gfx_quadVb, Gfx_texVb;
+static GfxBuffer Gfx_quadVb, Gfx_texVb;
 const cc_string Gfx_LowPerfMessage = String_FromConst("&eRunning in reduced performance mode (game minimised or hidden)");
 
 static const int strideSizes[] = { SIZEOF_VERTEX_COLOURED, SIZEOF_VERTEX_TEXTURED };
@@ -126,7 +126,7 @@ static void MakeIndices(cc_uint16* indices, int count, void* obj) {
 	}
 }
 
-static void RecreateDynamicVb(GfxResourceID* vb, VertexFormat fmt, int maxVertices) {
+static void RecreateDynamicVb(GfxBuffer* vb, VertexFormat fmt, int maxVertices) {
 	Gfx_DeleteDynamicVb(vb);
 	*vb = Gfx_CreateDynamicVb(fmt, maxVertices);
 }
@@ -322,12 +322,12 @@ static void PrintMaxTextureInfo(cc_string* info) {
 /*########################################################################################################################*
 *---------------------------------------------------------Textures--------------------------------------------------------*
 *#########################################################################################################################*/
-void Gfx_RecreateTexture(GfxResourceID* tex, struct Bitmap* bmp, cc_uint8 flags, cc_bool mipmaps) {
+void Gfx_RecreateTexture(GfxTexture* tex, struct Bitmap* bmp, cc_uint8 flags, cc_bool mipmaps) {
 	Gfx_DeleteTexture(tex);
 	*tex = Gfx_CreateTexture(bmp, flags, mipmaps);
 }
 
-void Gfx_UpdateTexturePart(GfxResourceID texId, int x, int y, struct Bitmap* part, cc_bool mipmaps) {
+void Gfx_UpdateTexturePart(GfxTexture texId, int x, int y, struct Bitmap* part, cc_bool mipmaps) {
 	Gfx_UpdateTexture(texId, x, y, part, part->width, mipmaps);
 }
 
@@ -437,11 +437,11 @@ cc_bool Gfx_CheckTextureSize(int width, int height, cc_uint8 flags) {
 	return maxSize == 0 || (width * height <= maxSize);
 }
 
-GfxResourceID Gfx_CreateTexture(struct Bitmap* bmp, cc_uint8 flags, cc_bool mipmaps) {
+GfxTexture Gfx_CreateTexture(struct Bitmap* bmp, cc_uint8 flags, cc_bool mipmaps) {
 	return Gfx_CreateTexture2(bmp, bmp->width, flags, mipmaps);
 }
 
-GfxResourceID Gfx_CreateTexture2(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps) {
+GfxTexture Gfx_CreateTexture2(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps) {
 	if (Gfx.NonPowTwoTexturesSupport && (flags & TEXTURE_FLAG_NONPOW2)) {
 		/* Texture is being deliberately created and can be successfully created */
 		/* with non power of two dimensions. Typically only used for UI textures */
@@ -469,11 +469,11 @@ void Texture_RenderShaded(const struct Texture* tex, PackedCol shadeColor) {
 /*########################################################################################################################*
 *------------------------------------------------------Vertex buffers-----------------------------------------------------*
 *#########################################################################################################################*/
-static GfxResourceID Gfx_AllocStaticVb( VertexFormat fmt, int count);
-static GfxResourceID Gfx_AllocDynamicVb(VertexFormat fmt, int maxVertices);
+static GfxBuffer Gfx_AllocStaticVb( VertexFormat fmt, int count);
+static GfxBuffer Gfx_AllocDynamicVb(VertexFormat fmt, int maxVertices);
 
-GfxResourceID Gfx_CreateVb(VertexFormat fmt, int count) {
-	GfxResourceID vb;
+GfxBuffer Gfx_CreateVb(VertexFormat fmt, int count) {
+	GfxBuffer vb;
 	/* if (Gfx.LostContext) return 0; TODO check this ???? probably breaks things */
 
 	for (;;)
@@ -484,8 +484,8 @@ GfxResourceID Gfx_CreateVb(VertexFormat fmt, int count) {
 	}
 }
 
-GfxResourceID Gfx_TryCreateStaticVb(VertexFormat fmt, int count) {
-	GfxResourceID vb;
+GfxBuffer Gfx_TryCreateStaticVb(VertexFormat fmt, int count) {
+	GfxBuffer vb;
 	if (Gfx.LostContext) return 0;
 
 	for (;;)
@@ -496,8 +496,8 @@ GfxResourceID Gfx_TryCreateStaticVb(VertexFormat fmt, int count) {
 	}
 }
 
-GfxResourceID Gfx_CreateDynamicVb(VertexFormat fmt, int maxVertices) {
-	GfxResourceID vb;
+GfxBuffer Gfx_CreateDynamicVb(VertexFormat fmt, int maxVertices) {
+	GfxBuffer vb;
 	if (Gfx.LostContext) return 0;
 
 	for (;;)
@@ -511,7 +511,7 @@ GfxResourceID Gfx_CreateDynamicVb(VertexFormat fmt, int maxVertices) {
 #if CC_GFX_BACKEND_IS_GL() || (CC_GFX_BACKEND == CC_GFX_BACKEND_D3D9)
 /* Slightly more efficient implementations are defined in the backends */
 #else
-void Gfx_SetDynamicVbData(GfxResourceID vb, void* vertices, int vCount) {
+void Gfx_SetDynamicVbData(GfxBuffer vb, void* vertices, int vCount) {
 	void* data = Gfx_LockDynamicVb(vb, gfx_format, vCount);
 	Mem_Copy(data, vertices, vCount * gfx_stride);
 	Gfx_UnlockDynamicVb(vb);
@@ -523,19 +523,19 @@ void Gfx_SetDynamicVbData(GfxResourceID vb, void* vertices, int vCount) {
 *--------------------------------------------------Dynamic Vertex buffers-------------------------------------------------*
 *#########################################################################################################################*/
 #ifdef CC_DYNAMIC_VBS_ARE_STATIC
-static GfxResourceID Gfx_AllocDynamicVb(VertexFormat fmt, int maxVertices) {
+static GfxBuffer Gfx_AllocDynamicVb(VertexFormat fmt, int maxVertices) {
 	return Gfx_AllocStaticVb(fmt, maxVertices);
 }
 
-void Gfx_BindDynamicVb(GfxResourceID vb) { Gfx_BindVb(vb); }
+void Gfx_BindDynamicVb(GfxBuffer vb) { Gfx_BindVb(vb); }
 
-void* Gfx_LockDynamicVb(GfxResourceID vb, VertexFormat fmt, int count) {
+void* Gfx_LockDynamicVb(GfxBuffer vb, VertexFormat fmt, int count) {
 	return Gfx_LockVb(vb, fmt, count);
 }
 
-void Gfx_UnlockDynamicVb(GfxResourceID vb)  { Gfx_UnlockVb(vb); Gfx_BindVb(vb); }
+void Gfx_UnlockDynamicVb(GfxBuffer vb)  { Gfx_UnlockVb(vb); Gfx_BindVb(vb); }
 
-void Gfx_DeleteDynamicVb(GfxResourceID* vb) { Gfx_DeleteVb(vb); }
+void Gfx_DeleteDynamicVb(GfxBuffer* vb) { Gfx_DeleteVb(vb); }
 #endif
 
 

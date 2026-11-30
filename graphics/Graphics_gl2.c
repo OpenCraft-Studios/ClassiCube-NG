@@ -46,7 +46,7 @@ static cc_uint16 gl_indices[GFX_MAX_INDICES];
 #include "_GLShared.h"
 static void GLBackend_Init(void);
 
-static GfxResourceID white_square;
+static GfxTexture white_square;
 static int postProcess;
 enum PostProcess { POSTPROCESS_NONE, POSTPROCESS_GRAYSCALE };
 static const char* const postProcess_Names[2] = { "NONE", "GRAYSCALE" };
@@ -75,7 +75,7 @@ static GLuint GL_GenAndBind(GLenum target) {
 	return id;
 }
 
-GfxResourceID Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
+GfxBuffer Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
 #ifndef GL_INDICES
 	cc_uint16 gl_indices[GFX_MAX_INDICES];
 #endif
@@ -87,11 +87,11 @@ GfxResourceID Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
 	return uint_to_ptr(id);
 }
 
-void Gfx_BindIb(GfxResourceID ib) {
+void Gfx_BindIb(GfxBuffer ib) {
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ptr_to_uint(ib));
 }
 
-void Gfx_DeleteIb(GfxResourceID* ib) {
+void Gfx_DeleteIb(GfxBuffer* ib) {
 	GLuint id = ptr_to_uint(*ib);
 	if (!id) return;
 	glDeleteBuffers(1, &id);
@@ -102,26 +102,26 @@ void Gfx_DeleteIb(GfxResourceID* ib) {
 /*########################################################################################################################*
 *------------------------------------------------------Vertex buffers-----------------------------------------------------*
 *#########################################################################################################################*/
-static GfxResourceID Gfx_AllocStaticVb(VertexFormat fmt, int count) {
+static GfxBuffer Gfx_AllocStaticVb(VertexFormat fmt, int count) {
 	GLuint id = GL_GenAndBind(GL_ARRAY_BUFFER);
 	return uint_to_ptr(id);
 }
 
-void Gfx_BindVb(GfxResourceID vb) {
+void Gfx_BindVb(GfxBuffer vb) {
 	glBindBuffer(GL_ARRAY_BUFFER, ptr_to_uint(vb));
 }
 
-void Gfx_DeleteVb(GfxResourceID* vb) {
+void Gfx_DeleteVb(GfxBuffer* vb) {
 	GLuint id = ptr_to_uint(*vb);
 	if (id) glDeleteBuffers(1, &id);
 	*vb = 0;
 }
 
-void* Gfx_LockVb(GfxResourceID vb, VertexFormat fmt, int count) {
+void* Gfx_LockVb(GfxBuffer vb, VertexFormat fmt, int count) {
 	return FastAllocTempMem(count * strideSizes[fmt]);
 }
 
-static cc_bool UnlockVb(GfxResourceID vb) {
+static cc_bool UnlockVb(GfxBuffer vb) {
 	glBufferData(GL_ARRAY_BUFFER, tmpSize, tmpData, GL_STATIC_DRAW);
 #if defined CC_BUILD_SYMBIAN
 	return glGetError() != GL_OUT_OF_MEMORY;
@@ -134,7 +134,7 @@ static cc_bool UnlockVb(GfxResourceID vb) {
 /*########################################################################################################################*
 *--------------------------------------------------Dynamic vertex buffers-------------------------------------------------*
 *#########################################################################################################################*/
-static GfxResourceID Gfx_AllocDynamicVb(VertexFormat fmt, int maxVertices) {
+static GfxBuffer Gfx_AllocDynamicVb(VertexFormat fmt, int maxVertices) {
 	GLuint id      = GL_GenAndBind(GL_ARRAY_BUFFER);
 	cc_uint32 size = maxVertices * strideSizes[fmt];
 
@@ -142,26 +142,26 @@ static GfxResourceID Gfx_AllocDynamicVb(VertexFormat fmt, int maxVertices) {
 	return uint_to_ptr(id);
 }
 
-void Gfx_BindDynamicVb(GfxResourceID vb) {
+void Gfx_BindDynamicVb(GfxBuffer vb) {
 	glBindBuffer(GL_ARRAY_BUFFER, ptr_to_uint(vb));
 }
 
-void Gfx_DeleteDynamicVb(GfxResourceID* vb) {
+void Gfx_DeleteDynamicVb(GfxBuffer* vb) {
 	GLuint id = ptr_to_uint(*vb);
 	if (id) glDeleteBuffers(1, &id);
 	*vb = 0;
 }
 
-void* Gfx_LockDynamicVb(GfxResourceID vb, VertexFormat fmt, int count) {
+void* Gfx_LockDynamicVb(GfxBuffer vb, VertexFormat fmt, int count) {
 	return FastAllocTempMem(count * strideSizes[fmt]);
 }
 
-void Gfx_UnlockDynamicVb(GfxResourceID vb) {
+void Gfx_UnlockDynamicVb(GfxBuffer vb) {
 	glBindBuffer(GL_ARRAY_BUFFER, ptr_to_uint(vb));
 	glBufferSubData(GL_ARRAY_BUFFER, 0, tmpSize, tmpData);
 }
 
-void Gfx_SetDynamicVbData(GfxResourceID vb, void* vertices, int vCount) {
+void Gfx_SetDynamicVbData(GfxBuffer vb, void* vertices, int vCount) {
 	cc_uint32 size = vCount * gfx_stride;
 	glBindBuffer(GL_ARRAY_BUFFER, ptr_to_uint(vb));
 	glBufferSubData(GL_ARRAY_BUFFER, 0, size, vertices);
@@ -456,7 +456,7 @@ static void SwitchProgram(void) {
 /*########################################################################################################################*
 *---------------------------------------------------------Textures--------------------------------------------------------*
 *#########################################################################################################################*/
-void Gfx_BindTexture(GfxResourceID texId) {
+void Gfx_BindTexture(GfxTexture texId) {
 	/* Texture 0 has different behaviour depending on backend */
 	/*   Desktop OpenGL  - pure white 1x1 texture */
 	/*   WebGL/OpenGL ES - pure black 1x1 texture */
@@ -726,7 +726,7 @@ void Gfx_DrawVb_IndexedTris(int verticesCount) {
 	glDrawElements(GL_TRIANGLES, ICOUNT(verticesCount), GL_UNSIGNED_SHORT, NULL);
 }
 
-void Gfx_BindVb_Textured(GfxResourceID vb) {
+void Gfx_BindVb_Textured(GfxBuffer vb) {
 	Gfx_BindVb(vb);
 	GL_SetupVbTextured();
 }

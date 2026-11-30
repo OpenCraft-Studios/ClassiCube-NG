@@ -20,7 +20,8 @@
 /*########################################################################################################################*
 *------------------------------------------------------Particle base------------------------------------------------------*
 *#########################################################################################################################*/
-static GfxResourceID particles_TexId, particles_VB;
+static GfxTexture particles_TexId;
+static GfxBuffer particles_VB;
 static RNGState rnd;
 static cc_bool hitTerrain;
 typedef cc_bool (*CanPassThroughFunc)(BlockID b);

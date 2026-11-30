@@ -370,7 +370,7 @@ static void VirtualKeyboard_Close2D(void) {
 *--------------------------------------------------------3D mode----------------------------------------------------------*
 *#########################################################################################################################*/
 static struct Texture kb_texture;
-static GfxResourceID kb_vb;
+static GfxBuffer kb_vb;
 
 static void VirtualKeyboard_MarkDirty3D(void) {
 	Gfx_DeleteTexture(&kb_texture.ID);

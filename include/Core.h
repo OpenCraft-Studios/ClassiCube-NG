@@ -719,11 +719,12 @@ typedef struct cc_string_ {
 Thus it is **NOT SAFE** to allocate a string on the stack. */
 #define STRING_REF
 
-typedef void* GfxResourceID;
+typedef void* GfxBuffer;
+typedef void* GfxTexture;
 
 /* Contains the information to describe a 2D textured quad. */
 struct Texture {
-	GfxResourceID ID;
+	GfxTexture ID;
 	short x, y; cc_uint16 width, height;
 	TextureRec uv;
 };

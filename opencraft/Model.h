@@ -37,7 +37,7 @@ static CC_INLINE void ModelPart_Init(struct ModelPart* part, int offset, int cou
 
 struct ModelTex;
 /* Contains information about a texture used for models. */
-struct ModelTex { const char* name; cc_uint8 skinType; GfxResourceID texID; struct ModelTex* next; };
+struct ModelTex { const char* name; cc_uint8 skinType; GfxTexture texID; struct ModelTex* next; };
 
 #define MODEL_FLAG_INITED    0x01
 #define MODEL_FLAG_CLEAR_HAT 0x02
@@ -106,7 +106,7 @@ CC_VAR extern struct _ModelsData {
 	/* Model currently being built or rendered. */
 	struct Model* Active;
 	/* Dynamic vertex buffer for uploading model vertices. */
-	GfxResourceID Vb;
+	GfxBuffer Vb;
 	/* Temporary storage for vertices. */
 	struct VertexTextured* Vertices;
 	/* Maximum number of vertices that can be stored in Vertices. */

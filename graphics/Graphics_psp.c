@@ -102,7 +102,7 @@ static void InitGuardband(void) {
 	Clip_SetGuardbandScale(&scaleX, &scaleY);
 }
 
-static GfxResourceID white_square;
+static GfxTexture white_square;
 void Gfx_Create(void) {
 	if (!Gfx.Created) guInit();
 
@@ -378,7 +378,7 @@ static CC_INLINE int Texture_PixelsSize(int w, int h, int paletted) {
 	return paletted ? (w * h / 2) : (w * h * BITMAPCOLOR_SIZE);
 }
 
-GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps) {
+GfxTexture Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps) {
 	int dst_w = Math_NextPowOf2(bmp->width);
 	int dst_h = Math_NextPowOf2(bmp->height);
 
@@ -429,7 +429,7 @@ GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags,
 	return tex;
 }
 
-void Gfx_UpdateTexture(GfxResourceID texId, int x, int y, struct Bitmap* part, int rowWidth, cc_bool mipmaps) {
+void Gfx_UpdateTexture(GfxTexture texId, int x, int y, struct Bitmap* part, int rowWidth, cc_bool mipmaps) {
 	CCTexture* tex = (CCTexture*)texId;
 	void* addr = Texture_PixelsAddr(tex);
 
@@ -441,7 +441,7 @@ void Gfx_UpdateTexture(GfxResourceID texId, int x, int y, struct Bitmap* part, i
 	CPU_FlushDataCache(addr, size);
 }
 
-void Gfx_DeleteTexture(GfxResourceID* texId) {
+void Gfx_DeleteTexture(GfxTexture* texId) {
 	CCTexture* tex = (CCTexture*)(*texId);
 	if (tex) {
 		blockalloc_dealloc(tex_table, tex->base, tex->blocks);
@@ -454,7 +454,7 @@ void Gfx_DeleteTexture(GfxResourceID* texId) {
 void Gfx_EnableMipmaps(void) { }
 void Gfx_DisableMipmaps(void) { }
 
-void Gfx_BindTexture(GfxResourceID texId) {
+void Gfx_BindTexture(GfxTexture texId) {
 	CCTexture* tex = (CCTexture*)texId;
 	if (!tex) tex  = white_square;
 
@@ -694,36 +694,36 @@ void Gfx_ClearBuffers(GfxBuffers buffers) {
 static cc_uint16 CC_ALIGNED(16) gfx_indices[GFX_MAX_INDICES];
 static int vb_size;
 
-GfxResourceID Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
+GfxBuffer Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
 	fillFunc(gfx_indices, count, obj);
 	return gfx_indices;
 }
 
-void Gfx_BindIb(GfxResourceID ib) {
+void Gfx_BindIb(GfxBuffer ib) {
 	// TODO doesn't work properly
 	//GE_set_index_buffer(ib);
 }
-void Gfx_DeleteIb(GfxResourceID* ib) { }
+void Gfx_DeleteIb(GfxBuffer* ib) { }
 
 
-static GfxResourceID Gfx_AllocStaticVb(VertexFormat fmt, int count) {
+static GfxBuffer Gfx_AllocStaticVb(VertexFormat fmt, int count) {
 	return memalign(16, count * strideSizes[fmt]);
 }
 
-void Gfx_BindVb(GfxResourceID vb) { gfx_vertices = vb; }
+void Gfx_BindVb(GfxBuffer vb) { gfx_vertices = vb; }
 
-void Gfx_DeleteVb(GfxResourceID* vb) {
-	GfxResourceID data = *vb;
+void Gfx_DeleteVb(GfxBuffer* vb) {
+	GfxBuffer data = *vb;
 	if (data) Mem_Free(data);
 	*vb = 0;
 }
 
-void* Gfx_LockVb(GfxResourceID vb, VertexFormat fmt, int count) {
+void* Gfx_LockVb(GfxBuffer vb, VertexFormat fmt, int count) {
 	vb_size = count * strideSizes[fmt];
 	return vb;
 }
 
-void Gfx_UnlockVb(GfxResourceID vb) {
+void Gfx_UnlockVb(GfxBuffer vb) {
 	CPU_FlushDataCache(vb, vb_size);
 }
 

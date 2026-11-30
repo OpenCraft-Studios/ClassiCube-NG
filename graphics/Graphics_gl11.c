@@ -58,23 +58,23 @@ void Gfx_Create(void) {
 /*########################################################################################################################*
 *-------------------------------------------------------Index buffers-----------------------------------------------------*
 *#########################################################################################################################*/
-GfxResourceID Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) { return 0; }
-void Gfx_BindIb(GfxResourceID ib) { }
-void Gfx_DeleteIb(GfxResourceID* ib) { }
+GfxBuffer Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) { return 0; }
+void Gfx_BindIb(GfxBuffer ib) { }
+void Gfx_DeleteIb(GfxBuffer* ib) { }
 
 
 /*########################################################################################################################*
 *------------------------------------------------------Vertex buffers-----------------------------------------------------*
 *#########################################################################################################################*/
-static GfxResourceID Gfx_AllocStaticVb(VertexFormat fmt, int count) {
+static GfxBuffer Gfx_AllocStaticVb(VertexFormat fmt, int count) {
 	return uint_to_ptr(glGenLists(1));
 }
 
-void Gfx_BindVb(GfxResourceID vb) {
+void Gfx_BindVb(GfxBuffer vb) {
 	activeList = ptr_to_uint(vb);
 }
 
-void Gfx_DeleteVb(GfxResourceID* vb) {
+void Gfx_DeleteVb(GfxBuffer* vb) {
 	GLuint id = ptr_to_uint(*vb);
 	if (id) glDeleteLists(id, 1);
 	*vb = 0;
@@ -100,18 +100,18 @@ static void UpdateDisplayList(GLuint list, void* vertices, VertexFormat fmt, int
 /* If that changes, you must fix Builder.c to properly call Gfx_LockVb */
 static VertexFormat tmpFormat;
 static int tmpCount;
-void* Gfx_LockVb(GfxResourceID vb, VertexFormat fmt, int count) {
+void* Gfx_LockVb(GfxBuffer vb, VertexFormat fmt, int count) {
 	tmpFormat = fmt;
 	tmpCount  = count;
 	return FastAllocTempMem(count * strideSizes[fmt]);
 }
 
-static cc_bool UnlockVb(GfxResourceID vb) {
+static cc_bool UnlockVb(GfxBuffer vb) {
 	UpdateDisplayList(ptr_to_uint(vb), tmpData, tmpFormat, tmpCount);
 	return true;
 }
 
-GfxResourceID Gfx_CreateVb2(void* vertices, VertexFormat fmt, int count) {
+GfxBuffer Gfx_CreateVb2(void* vertices, VertexFormat fmt, int count) {
 	GLuint list = glGenLists(1);
 	UpdateDisplayList(list, vertices, fmt, count);
 	return uint_to_ptr(list);
@@ -121,25 +121,25 @@ GfxResourceID Gfx_CreateVb2(void* vertices, VertexFormat fmt, int count) {
 /*########################################################################################################################*
 *--------------------------------------------------Dynamic vertex buffers-------------------------------------------------*
 *#########################################################################################################################*/
-static GfxResourceID Gfx_AllocDynamicVb(VertexFormat fmt, int maxVertices) {
-	return (GfxResourceID)Mem_TryAlloc(maxVertices, strideSizes[fmt]);
+static GfxBuffer Gfx_AllocDynamicVb(VertexFormat fmt, int maxVertices) {
+	return (GfxBuffer)Mem_TryAlloc(maxVertices, strideSizes[fmt]);
 }
 
-void Gfx_BindDynamicVb(GfxResourceID vb) {
+void Gfx_BindDynamicVb(GfxBuffer vb) {
 	activeList      = gl_DYNAMICLISTID;
 	dynamicListData = vb;
 }
 
-void Gfx_DeleteDynamicVb(GfxResourceID* vb) {
+void Gfx_DeleteDynamicVb(GfxBuffer* vb) {
 	void* addr = *vb;
 	if (addr) Mem_Free(addr);
 	*vb = 0;
 }
 
-void* Gfx_LockDynamicVb(GfxResourceID vb, VertexFormat fmt, int count) { return vb; }
-void  Gfx_UnlockDynamicVb(GfxResourceID vb) { Gfx_BindDynamicVb(vb); }
+void* Gfx_LockDynamicVb(GfxBuffer vb, VertexFormat fmt, int count) { return vb; }
+void  Gfx_UnlockDynamicVb(GfxBuffer vb) { Gfx_BindDynamicVb(vb); }
 
-void Gfx_SetDynamicVbData(GfxResourceID vb, void* vertices, int vCount) {
+void Gfx_SetDynamicVbData(GfxBuffer vb, void* vertices, int vCount) {
 	Gfx_BindDynamicVb(vb);
 	Mem_Copy(vb, vertices, vCount * gfx_stride);
 }
@@ -223,7 +223,7 @@ void Gfx_DrawIndexedTris_T2fC4b(int verticesCount, int startVertex, DrawHints hi
 /*########################################################################################################################*
 *---------------------------------------------------------Textures--------------------------------------------------------*
 *#########################################################################################################################*/
-void Gfx_BindTexture(GfxResourceID texId) { setTexture(texId); }
+void Gfx_BindTexture(GfxTexture texId) { setTexture(texId); }
 
 
 /*########################################################################################################################*

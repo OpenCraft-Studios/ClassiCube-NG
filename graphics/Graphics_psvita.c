@@ -531,7 +531,7 @@ static void AllocTexturedVertexProgram(int index) {
 /*########################################################################################################################*
 *---------------------------------------------------------General---------------------------------------------------------*
 *#########################################################################################################################*/
-static GfxResourceID white_square;
+static GfxTexture white_square;
 static void SetDefaultStates(void) {
 	sceGxmSetFrontDepthFunc(gxm_context, SCE_GXM_DEPTH_FUNC_LESS_EQUAL);
 	sceGxmSetBackDepthFunc(gxm_context,  SCE_GXM_DEPTH_FUNC_LESS_EQUAL);
@@ -628,7 +628,7 @@ struct GPUTexture* GPUTexture_Alloc(int size) {
 }
 
 // can't delete textures until not used in any frames
-static void GPUTexture_Unref(GfxResourceID* resource) {
+static void GPUTexture_Unref(GfxTexture* resource) {
 	struct GPUTexture* tex = (struct GPUTexture*)(*resource);
 	if (!tex) return;
 	*resource = NULL;
@@ -751,7 +751,7 @@ static CC_INLINE void UploadPartialTexture(struct Bitmap* part, int rowWidth, cc
 /*########################################################################################################################*
 *---------------------------------------------------------Textures--------------------------------------------------------*
 *#########################################################################################################################*/
-GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps) {
+GfxTexture Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps) {
 	int dst_w = Math_NextPowOf2(bmp->width);
 	int dst_h = Math_NextPowOf2(bmp->height);
 	int size  = dst_w * dst_h * 4;
@@ -768,7 +768,7 @@ GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags,
 	return tex;
 }
 
-void Gfx_UpdateTexture(GfxResourceID texId, int originX, int originY, struct Bitmap* part, int rowWidth, cc_bool mipmaps) {
+void Gfx_UpdateTexture(GfxTexture texId, int originX, int originY, struct Bitmap* part, int rowWidth, cc_bool mipmaps) {
 	struct GPUTexture* tex = (struct GPUTexture*)texId;
 	int texWidth   = sceGxmTextureGetWidth(&tex->texture);
 	int texHeight  = sceGxmTextureGetHeight(&tex->texture);
@@ -780,14 +780,14 @@ void Gfx_UpdateTexture(GfxResourceID texId, int originX, int originY, struct Bit
 	//sceKernelDcacheWritebackInvalidateRange(dst, (tex->width * tex->height) * 4);
 }
 
-void Gfx_DeleteTexture(GfxResourceID* texId) {
+void Gfx_DeleteTexture(GfxTexture* texId) {
 	GPUTexture_Unref(texId);
 }
 
 void Gfx_EnableMipmaps(void) { }
 void Gfx_DisableMipmaps(void) { }
 
-void Gfx_BindTexture(GfxResourceID texId) {
+void Gfx_BindTexture(GfxTexture texId) {
 	if (!texId) texId = white_square;
 
  	struct GPUTexture* tex = (struct GPUTexture*)texId;
@@ -923,7 +923,7 @@ struct GPUBuffer* GPUBuffer_Alloc(int size) {
 
 
 // can't delete buffers until not used in any frames
-static void GPUBuffer_Unref(GfxResourceID* resource) {
+static void GPUBuffer_Unref(GfxBuffer* resource) {
 	struct GPUBuffer* buf = (struct GPUBuffer*)(*resource);
 	if (!buf) return;
 	*resource = NULL;
@@ -973,41 +973,41 @@ static void GPUBuffers_DeleteUnreferenced(void) {
 *#########################################################################################################################*/
 static cc_uint16* gfx_indices;
 
-GfxResourceID Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
+GfxBuffer Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
 	struct GPUBuffer* buffer = GPUBuffer_Alloc(count * 2);
 	fillFunc(buffer->data, count, obj);
 	return buffer;
 }
 
-void Gfx_BindIb(GfxResourceID ib) {
+void Gfx_BindIb(GfxBuffer ib) {
 	struct GPUBuffer* buffer = (struct GPUBuffer*)ib;
 	gfx_indices = buffer->data;
 }
 
-void Gfx_DeleteIb(GfxResourceID* ib) { GPUBuffer_Unref(ib); }
+void Gfx_DeleteIb(GfxBuffer* ib) { GPUBuffer_Unref(ib); }
 
 
 /*########################################################################################################################*
 *-------------------------------------------------------Vertex buffers----------------------------------------------------*
 *#########################################################################################################################*/
-static GfxResourceID Gfx_AllocStaticVb(VertexFormat fmt, int count) {
+static GfxBuffer Gfx_AllocStaticVb(VertexFormat fmt, int count) {
 	return GPUBuffer_Alloc(count * strideSizes[fmt]);
 }
 
-void Gfx_BindVb(GfxResourceID vb) {
+void Gfx_BindVb(GfxBuffer vb) {
 	struct GPUBuffer* buffer = (struct GPUBuffer*)vb;
 	buffer->lastFrame = frameCounter;
 	sceGxmSetVertexStream(gxm_context, 0, buffer->data);
 }
 
-void Gfx_DeleteVb(GfxResourceID* vb) { GPUBuffer_Unref(vb); }
+void Gfx_DeleteVb(GfxBuffer* vb) { GPUBuffer_Unref(vb); }
 
-void* Gfx_LockVb(GfxResourceID vb, VertexFormat fmt, int count) {
+void* Gfx_LockVb(GfxBuffer vb, VertexFormat fmt, int count) {
 	struct GPUBuffer* buffer = (struct GPUBuffer*)vb;
 	return buffer->data;
 }
 
-void Gfx_UnlockVb(GfxResourceID vb) { }
+void Gfx_UnlockVb(GfxBuffer vb) { }
 
 
 /*########################################################################################################################*

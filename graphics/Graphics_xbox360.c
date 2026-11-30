@@ -104,23 +104,23 @@ static void SetTextureData(struct XenosSurface* xtex, int x, int y, const struct
 	Xe_Surface_Unlock(xe, xtex);
 }
 
-GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps) {
+GfxTexture Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps) {
 	struct XenosSurface* xtex = Xe_CreateTexture(xe, bmp->width, bmp->height, 1, XE_FMT_8888, 0);
 	SetTextureData(xtex, 0, 0, bmp, rowWidth, 0);
 	return xtex;
 }
 
-void Gfx_UpdateTexture(GfxResourceID texId, int x, int y, struct Bitmap* part, int rowWidth, cc_bool mipmaps) {
+void Gfx_UpdateTexture(GfxTexture texId, int x, int y, struct Bitmap* part, int rowWidth, cc_bool mipmaps) {
 	struct XenosSurface* xtex = (struct XenosSurface*)texId;
 	SetTextureData(xtex, x, y, part, rowWidth, 0);
 }
 
-void Gfx_BindTexture(GfxResourceID texId) {
+void Gfx_BindTexture(GfxTexture texId) {
 	struct XenosSurface* xtex = (struct XenosSurface*)texId;
 	Xe_SetTexture(xe, 0, xtex);
 }
 
-void Gfx_DeleteTexture(GfxResourceID* texId) {
+void Gfx_DeleteTexture(GfxTexture* texId) {
 	struct XenosSurface* xtex = (struct XenosSurface*)(*texId);
 	if (xtex) Xe_DestroyTexture(xe, xtex);
 	*texId = NULL;
@@ -204,14 +204,14 @@ void Gfx_DepthOnlyRendering(cc_bool depthOnly) {
 /*########################################################################################################################*
 *-------------------------------------------------------Index buffers-----------------------------------------------------*
 *#########################################################################################################################*/
-GfxResourceID Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
+GfxBuffer Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
 	return (void*)1;
 }
 
-void Gfx_BindIb(GfxResourceID ib) {
+void Gfx_BindIb(GfxBuffer ib) {
 }
 
-void Gfx_DeleteIb(GfxResourceID* ib) {
+void Gfx_DeleteIb(GfxBuffer* ib) {
 	*ib = NULL;
 }
 
@@ -219,29 +219,29 @@ void Gfx_DeleteIb(GfxResourceID* ib) {
 /*########################################################################################################################*
 *------------------------------------------------------Vertex buffers-----------------------------------------------------*
 *#########################################################################################################################*/
-static GfxResourceID Gfx_AllocStaticVb(VertexFormat fmt, int count) {
+static GfxBuffer Gfx_AllocStaticVb(VertexFormat fmt, int count) {
 	int size = count * strideSizes[fmt];
 	return Xe_CreateVertexBuffer(xe, size);
 }
 
-void Gfx_DeleteVb(GfxResourceID* vb) {
+void Gfx_DeleteVb(GfxBuffer* vb) {
 	struct XenosVertexBuffer* xvb = (struct XenosVertexBuffer*)(*vb);
 	if (xvb) Xe_DestroyVertexBuffer(xe, xvb);
 	*vb = NULL;
 }
 
-void Gfx_BindVb(GfxResourceID vb) {
+void Gfx_BindVb(GfxBuffer vb) {
 	struct XenosVertexBuffer* xvb = (struct XenosVertexBuffer*)vb;
 	//Xe_SetStreamSource(xe, 0, xvb, 0, gfx_stride); TODO
 }
 
-void* Gfx_LockVb(GfxResourceID vb, VertexFormat fmt, int count) {
+void* Gfx_LockVb(GfxBuffer vb, VertexFormat fmt, int count) {
 	struct XenosVertexBuffer* xvb = (struct XenosVertexBuffer*)vb;
 	int size = count * strideSizes[fmt];
 	return Xe_VB_Lock(xe, xvb, 0, size, XE_LOCK_WRITE);
 }
 
-void Gfx_UnlockVb(GfxResourceID vb) {
+void Gfx_UnlockVb(GfxBuffer vb) {
 	struct XenosVertexBuffer* xvb = (struct XenosVertexBuffer*)vb;
 	Xe_VB_Unlock(xe, xvb);
 }

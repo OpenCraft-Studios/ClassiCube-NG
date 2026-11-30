@@ -82,7 +82,7 @@ CC_VAR extern struct _GfxData {
 	cc_bool  ReducedPerfMode;
 	cc_uint8 ReducedPerfModeCooldown;
 	/* Default index buffer for a triangle list representing quads */
-	GfxResourceID DefaultIb;
+	GfxBuffer DefaultIb;
 } Gfx;
 
 /* Backend has no support at all for non power of two textures */
@@ -112,7 +112,7 @@ extern const cc_string Gfx_LowPerfMessage;
 #define GFX_MAX_INDICES (65536 / 4 * 6)
 #define GFX_MAX_VERTICES 65536
 
-void Gfx_RecreateTexture(GfxResourceID* tex, struct Bitmap* bmp, cc_uint8 flags, cc_bool mipmaps);
+void Gfx_RecreateTexture(GfxTexture* tex, struct Bitmap* bmp, cc_uint8 flags, cc_bool mipmaps);
 
 
 /*########################################################################################################################*
@@ -138,19 +138,19 @@ cc_bool Gfx_CheckTextureSize(int width, int height, cc_uint8 flags);
 /*   See TEXTURE_FLAG values for supported flags */
 /* NOTE: Only set mipmaps to true if Gfx_Mipmaps is also true, because whether textures
 use mipmapping may be either a per-texture or global state depending on the backend */
-CC_API GfxResourceID Gfx_CreateTexture(struct Bitmap* bmp, cc_uint8 flags, cc_bool mipmaps);
-GfxResourceID Gfx_CreateTexture2(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps);
+CC_API GfxTexture Gfx_CreateTexture(struct Bitmap* bmp, cc_uint8 flags, cc_bool mipmaps);
+GfxTexture Gfx_CreateTexture2(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps);
 /* NOTE: Should not be used directly, use Gfx_CreateTexture or Gfx_CreateTexture2 instead */
-GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps);
+GfxTexture Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps);
 /* Updates a region of the given texture. (and mipmapped regions if mipmaps) */
-CC_API void Gfx_UpdateTexturePart(GfxResourceID texId, int x, int y, struct Bitmap* part, cc_bool mipmaps);
+CC_API void Gfx_UpdateTexturePart(GfxTexture texId, int x, int y, struct Bitmap* part, cc_bool mipmaps);
 /* Updates a region of the given texture. (and mipmapped regions if mipmaps) */
 /* NOTE: rowWidth is in pixels (so for normal bitmaps, rowWidth equals width) */ /* OBSOLETE */
-void Gfx_UpdateTexture(GfxResourceID texId, int x, int y, struct Bitmap* part, int rowWidth, cc_bool mipmaps);
+void Gfx_UpdateTexture(GfxTexture texId, int x, int y, struct Bitmap* part, int rowWidth, cc_bool mipmaps);
 /* Sets the currently active texture */
-CC_API void Gfx_BindTexture(GfxResourceID texId);
+CC_API void Gfx_BindTexture(GfxTexture texId);
 /* Deletes the given texture, then sets it to 0 */
-CC_API void Gfx_DeleteTexture(GfxResourceID* texId);
+CC_API void Gfx_DeleteTexture(GfxTexture* texId);
 
 /* NOTE: Completely useless now, and does nothing in all graphics backends */
 /*  (used to set whether texture colour is used when rendering vertices) */
@@ -286,11 +286,11 @@ USAGE NOTES:
 /* Callback function to initialise/fill out the contents of an index buffer */
 typedef void (*Gfx_FillIBFunc)(cc_uint16* indices, int count, void* obj);
 /* Creates a new index buffer and fills out its contents */
-CC_API GfxResourceID Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj);
+CC_API GfxBuffer Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj);
 /* Sets the currently active index buffer */
-CC_API void Gfx_BindIb(GfxResourceID ib);
+CC_API void Gfx_BindIb(GfxBuffer ib);
 /* Deletes the given index buffer, then sets it to 0 */
-CC_API void Gfx_DeleteIb(GfxResourceID* ib);
+CC_API void Gfx_DeleteIb(GfxBuffer* ib);
 
 
 /*########################################################################################################################*
@@ -307,43 +307,43 @@ USAGE NOTES:
 	Dynamic vertex buffers should be used for frequently changing data
 */
 /* Creates a new vertex buffer */
-CC_API GfxResourceID Gfx_CreateVb(VertexFormat fmt, int count);
+CC_API GfxBuffer Gfx_CreateVb(VertexFormat fmt, int count);
 /* Attempts to create a new vertex buffer, or 0 if it fails to */
-CC_API GfxResourceID Gfx_TryCreateStaticVb(VertexFormat fmt, int count);
+CC_API GfxBuffer Gfx_TryCreateStaticVb(VertexFormat fmt, int count);
 /* Sets the currently active vertex buffer */
-CC_API void Gfx_BindVb(GfxResourceID vb);
+CC_API void Gfx_BindVb(GfxBuffer vb);
 /* Deletes the given vertex buffer, then sets it to 0 */
-CC_API void Gfx_DeleteVb(GfxResourceID* vb);
+CC_API void Gfx_DeleteVb(GfxBuffer* vb);
 /* Acquires temp memory for changing the contents of a vertex buffer */
-CC_API void* Gfx_LockVb(GfxResourceID vb, VertexFormat fmt, int count);
+CC_API void* Gfx_LockVb(GfxBuffer vb, VertexFormat fmt, int count);
 /* Submits the changed contents of a vertex buffer */
-CC_API void  Gfx_UnlockVb(GfxResourceID vb);
+CC_API void  Gfx_UnlockVb(GfxBuffer vb);
 
 /* TODO: How to make LockDynamicVb work with OpenGL 1.1 Builder stupidity. */
 #if CC_GFX_BACKEND == CC_GFX_BACKEND_GL11
 /* Special case of Gfx_Create/LockVb for building chunks in Builder.c */
-GfxResourceID Gfx_CreateVb2(void* vertices, VertexFormat fmt, int count);
+GfxBuffer Gfx_CreateVb2(void* vertices, VertexFormat fmt, int count);
 #endif
 #if CC_GFX_BACKEND == CC_GFX_BACKEND_GL2
 /* Special case Gfx_BindVb for use with Gfx_DrawIndexedTris_T2fC4b */
-void Gfx_BindVb_Textured(GfxResourceID vb);
+void Gfx_BindVb_Textured(GfxBuffer vb);
 #else
 #define Gfx_BindVb_Textured Gfx_BindVb
 #endif
 
 /* Creates a new dynamic vertex buffer, whose contents can be updated later */
-CC_API GfxResourceID Gfx_CreateDynamicVb(VertexFormat fmt, int maxVertices);
+CC_API GfxBuffer Gfx_CreateDynamicVb(VertexFormat fmt, int maxVertices);
 /* Sets the active vertex buffer to the given dynamic vertex buffer */
-CC_API void  Gfx_BindDynamicVb(GfxResourceID vb);
+CC_API void  Gfx_BindDynamicVb(GfxBuffer vb);
 /* Deletes the given dynamic vertex buffer, then sets it to 0 */
-CC_API void  Gfx_DeleteDynamicVb(GfxResourceID* vb);
+CC_API void  Gfx_DeleteDynamicVb(GfxBuffer* vb);
 /* Acquires temp memory for changing the contents of a dynamic vertex buffer */
-CC_API void* Gfx_LockDynamicVb(GfxResourceID vb, VertexFormat fmt, int count);
+CC_API void* Gfx_LockDynamicVb(GfxBuffer vb, VertexFormat fmt, int count);
 /* Binds then submits the changed contents of a dynamic vertex buffer */
-CC_API void  Gfx_UnlockDynamicVb(GfxResourceID vb);
+CC_API void  Gfx_UnlockDynamicVb(GfxBuffer vb);
 
 /* Updates the data of a dynamic vertex buffer */
-CC_API void Gfx_SetDynamicVbData(GfxResourceID vb, void* vertices, int vCount);
+CC_API void Gfx_SetDynamicVbData(GfxBuffer vb, void* vertices, int vCount);
 
 
 /*########################################################################################################################*

@@ -8,7 +8,7 @@
 
 static cc_bool vc_hooked;
 static struct Texture vc_texture;
-static GfxResourceID  vc_vb;
+static GfxBuffer  vc_vb;
 
 #define CURSOR_SIZE   1
 #define CURSOR_EXTENT 5

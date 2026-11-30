@@ -17,7 +17,7 @@ extern void* Window_XFB;
 static void* xfbs[2];
 
 static  int curFB;
-static GfxResourceID white_square;
+static GfxTexture white_square;
 static GXTexRegionCallback regionCB;
 // https://wiibrew.org/wiki/Developer_tips
 // https://devkitpro.org/wiki/libogc/GX
@@ -168,7 +168,7 @@ static void ReorderPixels(CCTexture* tex, struct Bitmap* bmp,
 	}
 }
 
-GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps) {
+GfxTexture Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps) {
 	int dst_w = Math_NextPowOf2(bmp->width);
 	int dst_h = Math_NextPowOf2(bmp->height);
 
@@ -185,14 +185,14 @@ GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags,
 	return tex;
 }
 
-void Gfx_UpdateTexture(GfxResourceID texId, int x, int y, struct Bitmap* part, int rowWidth, cc_bool mipmaps) {
+void Gfx_UpdateTexture(GfxTexture texId, int x, int y, struct Bitmap* part, int rowWidth, cc_bool mipmaps) {
 	CCTexture* tex = (CCTexture*)texId;
 	ReorderPixels(tex, part, x, y, rowWidth);
 	GX_InvalidateTexAll();
 }
 
-void Gfx_DeleteTexture(GfxResourceID* texId) {
-	GfxResourceID data = *texId;
+void Gfx_DeleteTexture(GfxTexture* texId) {
+	GfxTexture data = *texId;
 	if (data) Mem_Free(data);
 	*texId = NULL;
 }
@@ -200,7 +200,7 @@ void Gfx_DeleteTexture(GfxResourceID* texId) {
 void Gfx_EnableMipmaps(void) { }
 void Gfx_DisableMipmaps(void) { }
 
-void Gfx_BindTexture(GfxResourceID texId) {
+void Gfx_BindTexture(GfxTexture texId) {
 	CCTexture* tex = (CCTexture*)texId;
 	if (!tex) tex = white_square;
 
@@ -361,14 +361,14 @@ cc_bool Gfx_GetUIOptions(struct MenuOptionsScreen* s) { return false; }
 *#########################################################################################################################*/
 //static cc_uint16 CC_ALIGNED(16) gfx_indices[GFX_MAX_INDICES];
 
-GfxResourceID Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
+GfxBuffer Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
 	//fillFunc(gfx_indices, count, obj);
 	// not used since render using GX_QUADS anyways
 	return (void*)1;
 }
 
-void Gfx_BindIb(GfxResourceID ib) { }
-void Gfx_DeleteIb(GfxResourceID* ib) { }
+void Gfx_BindIb(GfxBuffer ib) { }
+void Gfx_DeleteIb(GfxBuffer* ib) { }
 
 
 /*########################################################################################################################*
@@ -377,24 +377,24 @@ void Gfx_DeleteIb(GfxResourceID* ib) { }
 static cc_uint8* gfx_vertices;
 static int vb_size;
 
-static GfxResourceID Gfx_AllocStaticVb(VertexFormat fmt, int count) {
+static GfxBuffer Gfx_AllocStaticVb(VertexFormat fmt, int count) {
 	return memalign(16, count * strideSizes[fmt]);
 }
 
-void Gfx_BindVb(GfxResourceID vb) { gfx_vertices = vb; }
+void Gfx_BindVb(GfxBuffer vb) { gfx_vertices = vb; }
 
-void Gfx_DeleteVb(GfxResourceID* vb) {
-	GfxResourceID data = *vb;
+void Gfx_DeleteVb(GfxBuffer* vb) {
+	GfxBuffer data = *vb;
 	if (data) Mem_Free(data);
 	*vb = 0;
 }
 
-void* Gfx_LockVb(GfxResourceID vb, VertexFormat fmt, int count) {
+void* Gfx_LockVb(GfxBuffer vb, VertexFormat fmt, int count) {
 	vb_size = count * strideSizes[fmt];
 	return vb;
 }
 
-void Gfx_UnlockVb(GfxResourceID vb) {
+void Gfx_UnlockVb(GfxBuffer vb) {
 	gfx_vertices = vb;
 	CPU_FlushDataCache(vb, vb_size);
 }

@@ -9,7 +9,7 @@
 #include "ExtMath.h"
 
 cc_bool AxisLinesRenderer_Enabled;
-static GfxResourceID axisLines_vb;
+static GfxBuffer axisLines_vb;
 #define AXISLINES_NUM_VERTICES 12
 #define AXISLINES_THICKNESS (1.0f / 32.0f)
 #define AXISLINES_LENGTH 3.0f

@@ -25,7 +25,7 @@ static cc_uint8 priorities[GUI_MAX_SCREENS];
 #ifdef CC_BUILD_DUALSCREEN
 static struct Texture touchBgTex;
 #endif
-static GfxResourceID bars_VB;
+static GfxBuffer bars_VB;
 
 /*########################################################################################################################*
 *----------------------------------------------------------Gui------------------------------------------------------------*

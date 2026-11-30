@@ -178,7 +178,7 @@ static void InitCitro3D(void) {
 	SetInitialStates();
 }
 
-static GfxResourceID white_square;
+static GfxTexture white_square;
 void Gfx_Create(void) {
 	if (!Gfx.Created) InitCitro3D();
 	else C3Di_RenderQueueInit();
@@ -293,7 +293,7 @@ static struct GPUTexture* del_textures_head;
 static struct GPUTexture* del_textures_tail;
 
 // can't delete textures until not used in any frames
-static void GPUTexture_Unref(GfxResourceID* resource) {
+static void GPUTexture_Unref(GfxTexture* resource) {
 	struct GPUTexture* tex = (struct GPUTexture*)(*resource);
 	if (!tex) return;
 	*resource = NULL;
@@ -427,7 +427,7 @@ static void ToMortonTexture(C3D_Tex* tex, int originX, int originY,
 }
 
 
-GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps) {
+GfxTexture Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps) {
 	struct GPUTexture* tex = Mem_TryAllocCleared(1, sizeof(struct GPUTexture));
 	if (!tex) return NULL;
 
@@ -439,19 +439,19 @@ GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags,
 	return tex;
 }
 
-void Gfx_UpdateTexture(GfxResourceID texId, int x, int y, struct Bitmap* part, int rowWidth, cc_bool mipmaps) {
+void Gfx_UpdateTexture(GfxTexture texId, int x, int y, struct Bitmap* part, int rowWidth, cc_bool mipmaps) {
  	struct GPUTexture* tex = (struct GPUTexture*)texId;
 	ToMortonTexture(&tex->texture, x, y, part, rowWidth);
 }
 
-void Gfx_DeleteTexture(GfxResourceID* texId) {
+void Gfx_DeleteTexture(GfxTexture* texId) {
 	GPUTexture_Unref(texId);
 }
 
 void Gfx_EnableMipmaps(void) { }
 void Gfx_DisableMipmaps(void) { }
 
-void Gfx_BindTexture(GfxResourceID texId) {
+void Gfx_BindTexture(GfxTexture texId) {
 	if (!texId) texId = white_square;
  	struct GPUTexture* tex = (struct GPUTexture*)texId;
 
@@ -636,7 +636,7 @@ static struct GPUBuffer* GPUBuffer_Alloc(int count, int elemSize) {
 }
 
 // can't delete buffers until not used in any frames
-static void GPUBuffer_Unref(GfxResourceID* resource) {
+static void GPUBuffer_Unref(GfxBuffer* resource) {
 	struct GPUBuffer* buf = (struct GPUBuffer*)(*resource);
 	if (!buf) return;
 	*resource = NULL;
@@ -684,7 +684,7 @@ static void GPUBuffers_DeleteUnreferenced(void) {
 *#########################################################################################################################*/
 static cc_uint16* gfx_indices;
 
-GfxResourceID Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
+GfxBuffer Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
 	if (!gfx_indices) {
 		gfx_indices = linearAlloc(count * sizeof(cc_uint16));
 		if (!gfx_indices) Process_Abort("Failed to allocate memory for index buffer");
@@ -694,12 +694,12 @@ GfxResourceID Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
 	return gfx_indices;
 }
 
-void Gfx_BindIb(GfxResourceID ib) {
+void Gfx_BindIb(GfxBuffer ib) {
 	u32 phys_addr = osConvertVirtToPhys(ib);
 	pica_set_index_buffer_address(phys_addr);
 }
 
-void Gfx_DeleteIb(GfxResourceID* ib) { }
+void Gfx_DeleteIb(GfxBuffer* ib) { }
 
 
 /*########################################################################################################################*
@@ -708,25 +708,25 @@ void Gfx_DeleteIb(GfxResourceID* ib) { }
 static cc_uint8* gfx_vertices;
 static int vb_size;
 
-static GfxResourceID Gfx_AllocStaticVb(VertexFormat fmt, int count) {
+static GfxBuffer Gfx_AllocStaticVb(VertexFormat fmt, int count) {
 	return GPUBuffer_Alloc(count, strideSizes[fmt]);
 }
 
-void Gfx_BindVb(GfxResourceID vb) {
+void Gfx_BindVb(GfxBuffer vb) {
 	struct GPUBuffer* buffer = (struct GPUBuffer*)vb;
 	buffer->lastFrame = frameCounter1;
 	gfx_vertices = buffer->data;
 }
 
-void Gfx_DeleteVb(GfxResourceID* vb) { GPUBuffer_Unref(vb); }
+void Gfx_DeleteVb(GfxBuffer* vb) { GPUBuffer_Unref(vb); }
 
-void* Gfx_LockVb(GfxResourceID vb, VertexFormat fmt, int count) {
+void* Gfx_LockVb(GfxBuffer vb, VertexFormat fmt, int count) {
 	struct GPUBuffer* buffer = (struct GPUBuffer*)vb;
 	vb_size = count * strideSizes[fmt];
 	return buffer->data;
 }
 
-void Gfx_UnlockVb(GfxResourceID vb) {
+void Gfx_UnlockVb(GfxBuffer vb) {
 	CPU_FlushDataCache(vb, vb_size);
 }
 

@@ -100,7 +100,7 @@ static void LoadProgram(struct ShaderProgram* prog, const cc_uint8* gsh) {
 }
 
 static GX2Sampler sampler;
-static GfxResourceID white_square;
+static GfxTexture white_square;
 static struct ShaderProgram* cur_PG;
 static int fog_func;
 
@@ -187,7 +187,7 @@ static void Gfx_RestoreState(void) {
 *#########################################################################################################################*/
 static GX2Texture* pendingTex;
 
-GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps) {
+GfxTexture Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps) {
 	GX2Texture* tex = Mem_TryAllocCleared(1, sizeof(GX2Texture));
 	if (!tex) return NULL;
 
@@ -214,7 +214,7 @@ GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags,
 	return tex;
 }
 
-void Gfx_UpdateTexture(GfxResourceID texId, int x, int y, struct Bitmap* part, int rowWidth, cc_bool mipmaps) {
+void Gfx_UpdateTexture(GfxTexture texId, int x, int y, struct Bitmap* part, int rowWidth, cc_bool mipmaps) {
 	GX2Texture* tex = (GX2Texture*)texId;
 	uint32_t* dst   = (uint32_t*)tex->surface.image + (y * tex->surface.pitch) + x;
 
@@ -224,7 +224,7 @@ void Gfx_UpdateTexture(GfxResourceID texId, int x, int y, struct Bitmap* part, i
 	GX2Invalidate(GX2_INVALIDATE_MODE_CPU_TEXTURE, tex->surface.image, tex->surface.imageSize);
 }
 
-void Gfx_BindTexture(GfxResourceID texId) {
+void Gfx_BindTexture(GfxTexture texId) {
 	if (!texId) texId = white_square;
 	pendingTex = (GX2Texture*)texId;
 	// Texture is bound to active shader, so might need to defer it in
@@ -240,7 +240,7 @@ static void BindPendingTexture(void) {
  	pendingTex = NULL;
 }
 
-void Gfx_DeleteTexture(GfxResourceID* texId) {
+void Gfx_DeleteTexture(GfxTexture* texId) {
 	GX2Texture* tex = (GX2Texture*)texId;
 	if (tex == pendingTex) pendingTex = NULL;
 	// TODO free memory ???
@@ -355,21 +355,21 @@ void Gfx_DepthOnlyRendering(cc_bool depthOnly) {
 /*########################################################################################################################*
 *-------------------------------------------------------Index buffers-----------------------------------------------------*
 *#########################################################################################################################*/
-GfxResourceID Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
+GfxBuffer Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
 	return (void*)1; // don't need index buffers.. ?
 }
 
-void Gfx_BindIb(GfxResourceID ib) {
+void Gfx_BindIb(GfxBuffer ib) {
 }
 
-void Gfx_DeleteIb(GfxResourceID* ib) {
+void Gfx_DeleteIb(GfxBuffer* ib) {
 }
 
 
 /*########################################################################################################################*
 *------------------------------------------------------Vertex buffers-----------------------------------------------------*
 *#########################################################################################################################*/
-static GfxResourceID Gfx_AllocStaticVb(VertexFormat fmt, int count) {
+static GfxBuffer Gfx_AllocStaticVb(VertexFormat fmt, int count) {
 	GX2RBuffer* buf = Mem_TryAllocCleared(1, sizeof(GX2RBuffer));
 	if (!buf) return NULL;
 
@@ -388,7 +388,7 @@ static GfxResourceID Gfx_AllocStaticVb(VertexFormat fmt, int count) {
 	return NULL;
 }
 
-void Gfx_DeleteVb(GfxResourceID* vb) {
+void Gfx_DeleteVb(GfxBuffer* vb) {
 	GX2RBuffer* buf = *vb;
 	if (!buf) return;
 
@@ -397,17 +397,17 @@ void Gfx_DeleteVb(GfxResourceID* vb) {
 	*vb = NULL;
 }
 
-void Gfx_BindVb(GfxResourceID vb) {
+void Gfx_BindVb(GfxBuffer vb) {
 	GX2RBuffer* buf = (GX2RBuffer*)vb;
 	GX2SetAttribBuffer(0, buf->elemSize * buf->elemCount, buf->elemSize, buf->buffer);
 }
 
-void* Gfx_LockVb(GfxResourceID vb, VertexFormat fmt, int count) {
+void* Gfx_LockVb(GfxBuffer vb, VertexFormat fmt, int count) {
 	GX2RBuffer* buf = (GX2RBuffer*)vb;
 	return buf->buffer;
 }
 
-void Gfx_UnlockVb(GfxResourceID vb) {
+void Gfx_UnlockVb(GfxBuffer vb) {
 	GX2RBuffer* buf = (GX2RBuffer*)vb;
 	GX2Invalidate(GX2_INVALIDATE_MODE_CPU_ATTRIBUTE_BUFFER, buf->buffer, buf->elemSize * buf->elemCount);
 }
@@ -531,7 +531,7 @@ void Gfx_ClearBuffers(GfxBuffers buffers) {
 }
 
 static int drc_ticks;
-static GfxResourceID drc_vb;
+static GfxBuffer drc_vb;
 static void CreateDRCTest(void) {
 	if (drc_vb) return;
 

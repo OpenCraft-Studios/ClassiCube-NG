@@ -253,7 +253,7 @@ static void Animations_ReadDescription(struct Stream* stream, const cc_string* p
 static void Animations_Update(int texLoc, struct Bitmap* bmp, int stride) {
 	int dstX = Atlas1D_Index(texLoc);
 	int dstY = Atlas1D_RowId(texLoc) * Atlas2D.TileSize;
-	GfxResourceID tex;
+	GfxTexture tex;
 
 	tex = Atlas1D.TexIds[dstX];
 	if (tex) Gfx_UpdateTexture(tex, 0, dstY, bmp, stride, Gfx.Mipmaps);

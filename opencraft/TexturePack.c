@@ -179,7 +179,7 @@ static void Atlas_Update(struct Bitmap* bmp) {
 	Atlas_Convert2DTo1D();
 }
 
-GfxResourceID Atlas2D_LoadTile(TextureLoc texLoc) {
+GfxTexture Atlas2D_LoadTile(TextureLoc texLoc) {
 	int size = Atlas2D.TileSize;
 	struct Bitmap tile;
 

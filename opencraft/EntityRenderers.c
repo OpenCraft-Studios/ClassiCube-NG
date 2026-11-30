@@ -18,8 +18,8 @@
 *------------------------------------------------------Entity Shadow------------------------------------------------------*
 *#########################################################################################################################*/
 static cc_bool shadows_boundTex;
-static GfxResourceID shadows_VB;
-static GfxResourceID shadows_tex;
+static GfxBuffer shadows_VB;
+static GfxTexture shadows_tex;
 static float shadow_radius, shadow_uvScale;
 struct ShadowData { float y; BlockID block; cc_uint8 alpha; };
 
@@ -287,7 +287,7 @@ void EntityShadows_Render(void) {
 /*########################################################################################################################*
 *-----------------------------------------------------Entity nametag------------------------------------------------------*
 *#########################################################################################################################*/
-static GfxResourceID names_VB;
+static GfxBuffer names_VB;
 #define NAME_IS_EMPTY -30000
 #define NAME_OFFSET 3 /* offset of back layer of name above an entity */
 

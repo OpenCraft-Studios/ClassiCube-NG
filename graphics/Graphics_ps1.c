@@ -155,7 +155,7 @@ static void SetupContexts(int w, int h) {
 /*########################################################################################################################*
 *----------------------------------------------------------General--------------------------------------------------------*
 *#########################################################################################################################*/
-static GfxResourceID white_square;
+static GfxTexture white_square;
 static cc_bool cullingEnabled;
 
 static void Gfx_RestoreState(void) {
@@ -525,7 +525,7 @@ static void* AllocTextureAt(int i, struct Bitmap* bmp, int rowWidth) {
 	return tex;
 }
 
-GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps) {
+GfxTexture Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps) {
 	for (int i = 0; i < TEXTURES_MAX_COUNT; i++)
 	{
 		if (textures[i].width) continue;
@@ -536,13 +536,13 @@ GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags,
 	return NULL;
 }
 
-void Gfx_BindTexture(GfxResourceID texId) {
+void Gfx_BindTexture(GfxTexture texId) {
 	if (!texId) texId = white_square;
 	curTex = (GPUTexture*)texId;
 }
 
-void Gfx_DeleteTexture(GfxResourceID* texId) {
-	GfxResourceID data = *texId;
+void Gfx_DeleteTexture(GfxTexture* texId) {
+	GfxTexture data = *texId;
 	if (!data) return;
 	GPUTexture* tex = (GPUTexture*)data;
 
@@ -551,7 +551,7 @@ void Gfx_DeleteTexture(GfxResourceID* texId) {
 	*texId = NULL;
 }
 
-void Gfx_UpdateTexture(GfxResourceID texId, int x, int y, struct Bitmap* part, int rowWidth, cc_bool mipmaps) {
+void Gfx_UpdateTexture(GfxTexture texId, int x, int y, struct Bitmap* part, int rowWidth, cc_bool mipmaps) {
 	// TODO
 }
 
@@ -619,12 +619,12 @@ void Gfx_DepthOnlyRendering(cc_bool depthOnly) {
 /*########################################################################################################################*
 *-------------------------------------------------------Index buffers-----------------------------------------------------*
 *#########################################################################################################################*/
-GfxResourceID Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
+GfxBuffer Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
 	return (void*)1;
 }
 
-void Gfx_BindIb(GfxResourceID ib) { }
-void Gfx_DeleteIb(GfxResourceID* ib) { }
+void Gfx_BindIb(GfxBuffer ib) { }
+void Gfx_DeleteIb(GfxBuffer* ib) { }
 
 
 /*########################################################################################################################*
@@ -718,25 +718,25 @@ static void PreprocessColouredVertices(void* vertices) {
 }
 
 
-static GfxResourceID Gfx_AllocStaticVb(VertexFormat fmt, int count) {
+static GfxBuffer Gfx_AllocStaticVb(VertexFormat fmt, int count) {
 	return Mem_TryAlloc(count, strideSizes[fmt]);
 }
 
-void Gfx_BindVb(GfxResourceID vb) { gfx_vertices = vb; }
+void Gfx_BindVb(GfxBuffer vb) { gfx_vertices = vb; }
 
-void Gfx_DeleteVb(GfxResourceID* vb) {
-	GfxResourceID data = *vb;
+void Gfx_DeleteVb(GfxBuffer* vb) {
+	GfxBuffer data = *vb;
 	if (data) Mem_Free(data);
 	*vb = 0;
 }
 
-void* Gfx_LockVb(GfxResourceID vb, VertexFormat fmt, int count) {
+void* Gfx_LockVb(GfxBuffer vb, VertexFormat fmt, int count) {
 	buf_fmt   = fmt;
 	buf_count = count;
 	return vb;
 }
 
-void Gfx_UnlockVb(GfxResourceID vb) {
+void Gfx_UnlockVb(GfxBuffer vb) {
 	if (buf_fmt == VERTEX_FORMAT_TEXTURED) {
 		PreprocessTexturedVertices(vb);
 	} else {

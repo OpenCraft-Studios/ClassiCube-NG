@@ -150,7 +150,7 @@ void Model_SetupState(struct Model* model, struct Entity* e) {
 void Model_ApplyTexture(struct Entity* e) {
 	struct Model* model = Models.Active;
 	struct ModelTex* data;
-	GfxResourceID tex;
+	GfxTexture tex;
 	cc_bool _64x64;
 
 	tex = (model->usesHumanSkin || e->NonHumanSkin) ? e->TextureId : 0;
@@ -182,7 +182,7 @@ void Model_UpdateVB(void) {
 
 /* Need to restore vertices array to keep third party plugins such as MoreModels working */
 static struct VertexTextured* real_vertices;
-static GfxResourceID modelVB;
+static GfxBuffer modelVB;
 
 void Model_LockVB(struct Entity* entity, int verticesCount) {
 #ifdef CC_BUILD_CONSOLE

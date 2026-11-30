@@ -141,7 +141,8 @@ void EnvRenderer_UpdateFog(void) {
 /*########################################################################################################################*
 *----------------------------------------------------------Clouds---------------------------------------------------------*
 *#########################################################################################################################*/
-static GfxResourceID clouds_vb, clouds_tex;
+static GfxBuffer clouds_vb;
+static GfxTexture clouds_tex;
 static int clouds_vertices;
 
 static void DrawCloudsY(int x1, int z1, int x2, int z2, int y, struct VertexTextured* v) {
@@ -218,7 +219,7 @@ void EnvRenderer_RenderClouds(void) {
 /*########################################################################################################################*
 *------------------------------------------------------------Sky----------------------------------------------------------*
 *#########################################################################################################################*/
-static GfxResourceID sky_vb;
+static GfxBuffer sky_vb;
 static int sky_vertices;
 
 static void DrawSkyY(int x1, int z1, int x2, int z2, int y, struct VertexColoured* v) {
@@ -297,7 +298,8 @@ void EnvRenderer_RenderSky(void) {
 /*########################################################################################################################*
 *----------------------------------------------------------Skybox---------------------------------------------------------*
 *#########################################################################################################################*/
-static GfxResourceID skybox_tex, skybox_vb;
+static GfxTexture skybox_tex;
+static GfxBuffer skybox_vb;
 #define SKYBOX_COUNT (6 * 4)
 cc_bool EnvRenderer_ShouldRenderSkybox(void) { return skybox_tex && !EnvRenderer_Minimal; }
 
@@ -375,7 +377,8 @@ void EnvRenderer_RenderSkybox(void) {
 *----------------------------------------------------------Weather--------------------------------------------------------*
 *#########################################################################################################################*/
 cc_int16* Weather_Heightmap;
-static GfxResourceID rain_tex, snow_tex, weather_vb;
+static GfxTexture rain_tex, snow_tex;
+static GfxBuffer weather_vb;
 static float weather_accumulator;
 static IVec3 lastPos;
 
@@ -595,12 +598,13 @@ void EnvRenderer_RenderWeather(float delta) {
 /*########################################################################################################################*
 *--------------------------------------------------------Sides/Edge-------------------------------------------------------*
 *#########################################################################################################################*/
-static GfxResourceID sides_vb, edges_vb, sides_tex, edges_tex;
+static GfxTexture sides_tex, edges_tex;
+static GfxBuffer sides_vb, edges_vb;
 static int sides_vertices, edges_vertices;
 static cc_bool sides_fullBright, edges_fullBright;
 static TextureLoc edges_lastTexLoc, sides_lastTexLoc;
 
-static void MakeBorderTex(GfxResourceID* texId, BlockID block) {
+static void MakeBorderTex(GfxTexture* texId, BlockID block) {
 	TextureLoc loc = Block_Tex(block, FACE_YMAX);
 	if (Gfx.LostContext) return;
 
@@ -796,7 +800,7 @@ static CC_NOINLINE void BuildMapEdges(void) {
 	Gfx_UnlockVb(edges_vb);
 }
 
-static void RenderBorders(BlockID block, GfxResourceID vb, GfxResourceID tex, int count) {
+static void RenderBorders(BlockID block, GfxBuffer vb, GfxTexture tex, int count) {
 	Gfx_SetupAlphaState(Blocks.Draw[block]);
 	Gfx_EnableMipmaps();
 

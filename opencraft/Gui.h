@@ -49,7 +49,7 @@ CC_VAR extern struct _GuiData {
 	/* Whether classic-style inventory is used */
 	cc_bool ClassicInventory;
 	float RawHotbarScale, RawChatScale, RawInventoryScale, RawCrosshairScale;
-	GfxResourceID GuiTex, GuiClassicTex, IconsTex, TouchTex;
+	GfxTexture GuiTex, GuiClassicTex, IconsTex, TouchTex;
 	int DefaultLines;
 	int _unused;
 	float RawTouchScale;
@@ -128,7 +128,7 @@ struct ScreenVTABLE {
 	cc_bool blocksWorld; /* Whether this screen completely and opaquely covers the game world behind it. */ \
 	cc_bool closable;    /* Whether this screen is automatically closed when pressing Escape */ \
 	cc_bool dirty;       /* Whether this screens needs to have its mesh rebuilt. */ \
-	int maxVertices; GfxResourceID vb; /* Vertex buffer storing the contents of the screen */ \
+	int maxVertices; GfxBuffer vb; /* Vertex buffer storing the contents of the screen */ \
 	struct Widget** widgets; int numWidgets; /* The widgets/individual elements in the screen */ \
 	int selectedI, maxWidgets, widgetsPerPage;
 

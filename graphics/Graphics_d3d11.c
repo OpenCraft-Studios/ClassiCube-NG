@@ -35,7 +35,7 @@ static const GUID guid_IDXGIFactory2   = { 0x50c83a1c, 0xe072, 0x4c48, { 0x87, 0
 //   https://gist.github.com/d7samurai/261c69490cce0620d0bfc93003cd1052
 
 static int depthBits; // TODO implement depthBits?? for ZNear calc
-static GfxResourceID white_square;
+static GfxTexture white_square;
 
 static ID3D11Device* device;
 static ID3D11DeviceContext* context;
@@ -281,7 +281,7 @@ static void D3D11_DoMipmaps(ID3D11Resource* texture, int x, int y, struct Bitmap
 	if (prev != bmp->scan0) Mem_Free(prev);
 }
 
-GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps) {
+GfxTexture Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps) {
 	ID3D11Texture2D* tex = NULL;
 	ID3D11ShaderResourceView* view = NULL;
 	HRESULT hr;
@@ -330,7 +330,7 @@ GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags,
 	return view;
 }
 
-void Gfx_UpdateTexture(GfxResourceID texId, int x, int y, struct Bitmap* part, int rowWidth, cc_bool mipmaps) {
+void Gfx_UpdateTexture(GfxTexture texId, int x, int y, struct Bitmap* part, int rowWidth, cc_bool mipmaps) {
 	ID3D11ShaderResourceView* view = (ID3D11ShaderResourceView*)texId;
 	ID3D11Resource* res = NULL;
 	D3D11_BOX box;
@@ -352,7 +352,7 @@ void Gfx_UpdateTexture(GfxResourceID texId, int x, int y, struct Bitmap* part, i
 	ID3D11Resource_Release(res);
 }
 
-void Gfx_DeleteTexture(GfxResourceID* texId) {
+void Gfx_DeleteTexture(GfxTexture* texId) {
 	ID3D11ShaderResourceView* view = (ID3D11ShaderResourceView*)(*texId);
 	ID3D11Resource* res = NULL;
 
@@ -372,7 +372,7 @@ void Gfx_DeleteTexture(GfxResourceID* texId) {
 /*########################################################################################################################*
 *-------------------------------------------------------Index buffers-----------------------------------------------------*
 *#########################################################################################################################*/
-GfxResourceID Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
+GfxBuffer Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
 	ID3D11Buffer* buffer = NULL;
 	cc_uint16 indices[GFX_MAX_INDICES];
 	fillFunc(indices, count, obj);
@@ -392,7 +392,7 @@ GfxResourceID Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
 	return buffer;
 }
 
-void Gfx_DeleteIb(GfxResourceID* ib) {
+void Gfx_DeleteIb(GfxBuffer* ib) {
 	ID3D11Buffer* buffer = (ID3D11Buffer*)(*ib);
 	if (buffer) ID3D11Buffer_Release(buffer);
 	*ib = NULL;
@@ -417,24 +417,24 @@ static ID3D11Buffer* CreateVertexBuffer(VertexFormat fmt, int count, cc_bool dyn
 	return buffer;
 }
 
-static GfxResourceID Gfx_AllocStaticVb(VertexFormat fmt, int count) {
+static GfxBuffer Gfx_AllocStaticVb(VertexFormat fmt, int count) {
 	/* TODO immutable? */
 	return CreateVertexBuffer(fmt, count, false);
 }
 
-void Gfx_DeleteVb(GfxResourceID* vb) {
+void Gfx_DeleteVb(GfxBuffer* vb) {
 	ID3D11Buffer* buffer = (ID3D11Buffer*)(*vb);
 	if (buffer) ID3D11Buffer_Release(buffer);
 	*vb = NULL;
 }
 
 static void* tmp;
-void* Gfx_LockVb(GfxResourceID vb, VertexFormat fmt, int count) {
+void* Gfx_LockVb(GfxBuffer vb, VertexFormat fmt, int count) {
 	tmp = Mem_TryAlloc(count, strideSizes[fmt]);
 	return tmp;
 }
 
-void Gfx_UnlockVb(GfxResourceID vb) {
+void Gfx_UnlockVb(GfxBuffer vb) {
 	ID3D11DeviceContext_UpdateSubresource(context, (ID3D11Resource*)vb, 0,
 											NULL, tmp, 0, 0);
 	Mem_Free(tmp);
@@ -445,18 +445,18 @@ void Gfx_UnlockVb(GfxResourceID vb) {
 /*########################################################################################################################*
 *--------------------------------------------------Dynamic vertex buffers-------------------------------------------------*
 *#########################################################################################################################*/
-static GfxResourceID Gfx_AllocDynamicVb(VertexFormat fmt, int maxVertices) {
+static GfxBuffer Gfx_AllocDynamicVb(VertexFormat fmt, int maxVertices) {
 	return CreateVertexBuffer(fmt, maxVertices, true);
 }
 
-void Gfx_DeleteDynamicVb(GfxResourceID* vb) {
+void Gfx_DeleteDynamicVb(GfxBuffer* vb) {
 	ID3D11Buffer* buffer = (ID3D11Buffer*)(*vb);
 	if (buffer) ID3D11Buffer_Release(buffer);
 	*vb = NULL;
 }
 
 static D3D11_MAPPED_SUBRESOURCE mapDesc;
-void* Gfx_LockDynamicVb(GfxResourceID vb, VertexFormat fmt, int count) {
+void* Gfx_LockDynamicVb(GfxBuffer vb, VertexFormat fmt, int count) {
 	ID3D11Buffer* buffer = (ID3D11Buffer*)vb;
 	mapDesc.pData = NULL;
 
@@ -466,7 +466,7 @@ void* Gfx_LockDynamicVb(GfxResourceID vb, VertexFormat fmt, int count) {
 	return mapDesc.pData;
 }
 
-void Gfx_UnlockDynamicVb(GfxResourceID vb) {
+void Gfx_UnlockDynamicVb(GfxBuffer vb) {
 	ID3D11DeviceContext_Unmap(context, (ID3D11Resource*)vb, 0);
 	Gfx_BindDynamicVb(vb);
 }
@@ -579,18 +579,18 @@ static void IA_Free(void) {
 	ID3D11InputLayout_Release(input_textured);
 }
 
-void Gfx_BindIb(GfxResourceID ib) {
+void Gfx_BindIb(GfxBuffer ib) {
 	ID3D11Buffer* buffer = (ID3D11Buffer*)ib;
 	ID3D11DeviceContext_IASetIndexBuffer(context, buffer, DXGI_FORMAT_R16_UINT, 0);
 }
 
-void Gfx_BindVb(GfxResourceID vb) {
+void Gfx_BindVb(GfxBuffer vb) {
 	ID3D11Buffer* buffer   = (ID3D11Buffer*)vb;
 	static UINT32 offset[] = { 0 };
 	ID3D11DeviceContext_IASetVertexBuffers(context, 0, 1, &buffer, &gfx_stride, offset);
 }
 
-void Gfx_BindDynamicVb(GfxResourceID vb) {
+void Gfx_BindDynamicVb(GfxBuffer vb) {
 	ID3D11Buffer* buffer   = (ID3D11Buffer*)vb;
 	static UINT32 offset[] = { 0 };
 	ID3D11DeviceContext_IASetVertexBuffers(context, 0, 1, &buffer, &gfx_stride, offset);
@@ -928,7 +928,7 @@ static void SetAlphaTest(cc_bool enabled) {
 // unnecessary? check if any performance is gained, probably irrelevant
 void Gfx_SetAlphaArgBlend(cc_bool enabled) { }
 
-void Gfx_BindTexture(GfxResourceID texId) {
+void Gfx_BindTexture(GfxTexture texId) {
 	/* defasult texture is otherwise transparent black */
 	if (!texId) texId = white_square;
 

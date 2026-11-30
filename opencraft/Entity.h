@@ -126,7 +126,7 @@ struct Entity {
 	cc_uint8 SkinType;
 	cc_uint8 SkinFetchState;
 	cc_bool NoShade, OnGround;
-	GfxResourceID TextureId;
+	GfxTexture TextureId;
 	cc_bool NonHumanSkin; /* Whether custom skin is also used on non humanoid models */
 	float uScale, vScale;
 
@@ -138,7 +138,7 @@ struct Entity {
 	/* Previous and next intended location of the entity */
 	/*  Current state is linearly interpolated between prev and next */
 	struct EntityLocation prev, next;
-	GfxResourceID ModelVB;
+	GfxBuffer ModelVB;
 
 	float PushStrength;
 };

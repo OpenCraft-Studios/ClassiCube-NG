@@ -78,22 +78,22 @@ static void* FastAllocTempMem(int size) {
 *--------------------------------------------Texture generation/binding/deletion------------------------------------------*
 *#########################################################################################################################*/
 /* Necessary to implement this way, so works on both little endian and big endian systems */
-typedef GfxResourceID (*GenGLTexture)(void);
-typedef void (*DelGLTexture)(GfxResourceID id);
-typedef void (*SetGLTexture)(GfxResourceID id);
+typedef GfxTexture (*GenGLTexture)(void);
+typedef void (*DelGLTexture)(GfxTexture id);
+typedef void (*SetGLTexture)(GfxTexture id);
 
-static GfxResourceID defaultGenTexture(void) {
+static GfxTexture defaultGenTexture(void) {
 	GLuint buf = 0;
 	_glGenTextures(1, &buf);
 	return uint_to_ptr(buf);
 }
 
-static void defaultDelTexture(GfxResourceID id) {
+static void defaultDelTexture(GfxTexture id) {
 	GLuint buf = ptr_to_uint(id);
 	_glDeleteTextures(1, &buf);
 }
 
-static void defaultSetTexture(GfxResourceID id) {
+static void defaultSetTexture(GfxTexture id) {
 	_glBindTexture(GL_TEXTURE_2D, ptr_to_uint(id));
 }
 
@@ -209,8 +209,8 @@ static CC_NOINLINE void UpdateTextureSlow(int x, int y, struct Bitmap* part, int
 	if (count > UPDATE_FAST_SIZE) Mem_Free(ptr);
 }
 
-GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps) {
-	GfxResourceID texId = genTexture();
+GfxTexture Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps) {
+	GfxTexture texId = genTexture();
 	setTexture(texId);
 	_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, (flags & TEXTURE_FLAG_BILINEAR) ? GL_LINEAR : GL_NEAREST);
 
@@ -234,7 +234,7 @@ GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags,
 	return texId;
 }
 
-void Gfx_UpdateTexture(GfxResourceID texId, int x, int y, struct Bitmap* part, int rowWidth, cc_bool mipmaps) {
+void Gfx_UpdateTexture(GfxTexture texId, int x, int y, struct Bitmap* part, int rowWidth, cc_bool mipmaps) {
 	setTexture(texId);
 
 	if (part->width == rowWidth) {
@@ -246,8 +246,8 @@ void Gfx_UpdateTexture(GfxResourceID texId, int x, int y, struct Bitmap* part, i
 	if (mipmaps) Gfx_DoMipmaps(x, y, part, rowWidth, true);
 }
 
-void Gfx_DeleteTexture(GfxResourceID* texId) {
-	GfxResourceID id = *texId;
+void Gfx_DeleteTexture(GfxTexture* texId) {
+	GfxTexture id = *texId;
 	if (id) delTexture(id);
 	*texId = 0;
 }
@@ -453,9 +453,9 @@ void Gfx_SetScissor(int x, int y, int w, int h) {
 	_glScissor(x, Game.Height - h - y, w, h);
 }
 
-static cc_bool UnlockVb(GfxResourceID vb);
+static cc_bool UnlockVb(GfxBuffer vb);
 
-void Gfx_UnlockVb(GfxResourceID vb) {
+void Gfx_UnlockVb(GfxBuffer vb) {
 	for (;;) {
 		if (UnlockVb(vb)) return;
 

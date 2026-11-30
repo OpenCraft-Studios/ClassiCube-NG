@@ -52,7 +52,7 @@ CC_VAR extern struct _Atlas1DData {
 	/* NOTE: The texture U coord that equals the size of one tile is 1. */
 	float InvTileSize;
 	/* Textures for each 1D atlas. Only Atlas1D_Count of these are valid. */
-	GfxResourceID TexIds[ATLAS1D_MAX_ATLASES];
+	GfxTexture TexIds[ATLAS1D_MAX_ATLASES];
 } Atlas1D;
 
 /* URL of the current custom texture pack, can be empty */
@@ -70,7 +70,7 @@ extern cc_bool TexturePack_DefaultMissing;
 #define Atlas1D_Index(texLoc) ((texLoc) >> Atlas1D.Shift) /* texLoc / Atlas1D_TilesPerAtlas */
 
 /* Loads the given tile into a new separate texture. */
-GfxResourceID Atlas2D_LoadTile(TextureLoc texLoc);
+GfxTexture Atlas2D_LoadTile(TextureLoc texLoc);
 /* Attempts to change the terrain atlas. (bitmap containing textures for all blocks) */
 cc_bool Atlas_TryChange(struct Bitmap* bmp);
 /* Returns the UV rectangle of the given tile id in the 1D atlases. */

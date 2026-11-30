@@ -13,7 +13,7 @@
 *---------------------------------------------------------General---------------------------------------------------------*
 *#########################################################################################################################*/
 static surface_t zbuffer;
-static GfxResourceID white_square;
+static GfxTexture white_square;
 
 void Gfx_Create(void) {
 	rspq_init();
@@ -180,7 +180,7 @@ typedef struct CCTexture {
 	cc_uint16 palette[MAX_PAL_4BPP_ENTRIES];
 } CCTexture;
 
-void Gfx_BindTexture(GfxResourceID texId) {
+void Gfx_BindTexture(GfxTexture texId) {
 	if (!texId) texId = white_square;
 	CCTexture* tex = (CCTexture*)texId;
 
@@ -214,7 +214,7 @@ static CC_INLINE int CalcTextureFormat(cc_bool bit16, int pal_count) {
 	return bit16 ? FMT_RGBA16 : FMT_RGBA32;
 }
 
-GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps) {
+GfxTexture Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps) {
 	cc_bool bit16  = flags & TEXTURE_FLAG_LOWRES;
 	// rows are actually 8 byte aligned in TMEM https://github.com/DragonMinded/libdragon/blob/f360fa1bb1fb3ff3d98f4ab58692d40c828636c9/src/rdpq/rdpq_tex.c#L132
 	// so even though width * height * pixel size may fit within 4096 bytes, after adjusting for 8 byte alignment, row pitch * height may exceed 4096 bytes
@@ -290,7 +290,7 @@ GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags,
 	return tex;
 }
 
-void Gfx_UpdateTexture(GfxResourceID texId, int x, int y, struct Bitmap* part, int rowWidth, cc_bool mipmaps) {
+void Gfx_UpdateTexture(GfxTexture texId, int x, int y, struct Bitmap* part, int rowWidth, cc_bool mipmaps) {
 	CCTexture* tex = (CCTexture*)texId;
 	surface_t* fb  = &tex->surface;
 
@@ -305,7 +305,7 @@ void Gfx_UpdateTexture(GfxResourceID texId, int x, int y, struct Bitmap* part, i
 	}
 }
 
-void Gfx_DeleteTexture(GfxResourceID* texId) {
+void Gfx_DeleteTexture(GfxTexture* texId) {
 	CCTexture* tex = (CCTexture*)(*texId);
 	if (!tex) return;
 
@@ -492,26 +492,26 @@ static rspq_block_t* VB_GetCached(struct VertexBuffer* vb, int offset, int count
 }
 
 
-GfxResourceID Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
+GfxBuffer Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
 	return (void*)1;
 }
 
-void Gfx_BindIb(GfxResourceID ib)    { }
-void Gfx_DeleteIb(GfxResourceID* ib) { }
+void Gfx_BindIb(GfxBuffer ib)    { }
+void Gfx_DeleteIb(GfxBuffer* ib) { }
 
 
-static GfxResourceID Gfx_AllocStaticVb(VertexFormat fmt, int count) {
+static GfxBuffer Gfx_AllocStaticVb(VertexFormat fmt, int count) {
 	struct VertexBuffer* vb = memalign(16, sizeof(struct VertexBufferCache) + count * strideSizes[fmt]);
 	if (vb) Mem_Set(&vb->cache, 0, sizeof(vb->cache));
 	return vb;
 }
 
-void Gfx_BindVb(GfxResourceID vb) {
+void Gfx_BindVb(GfxBuffer vb) {
 	gfx_vb = vb;
 }
 
-void Gfx_DeleteVb(GfxResourceID* vb) {
-	GfxResourceID data = *vb;
+void Gfx_DeleteVb(GfxBuffer* vb) {
+	GfxBuffer data = *vb;
 	if (!data) return;
 
 	VB_ClearCache(data);
@@ -520,13 +520,13 @@ void Gfx_DeleteVb(GfxResourceID* vb) {
 	*vb = NULL;
 }
 
-void* Gfx_LockVb(GfxResourceID vb, VertexFormat fmt, int count) {
+void* Gfx_LockVb(GfxBuffer vb, VertexFormat fmt, int count) {
 	vb_count = count;
 	vb_fmt   = fmt;
 	return ((struct VertexBuffer*)vb)->vertices;
 }
 
-void Gfx_UnlockVb(GfxResourceID vb) {
+void Gfx_UnlockVb(GfxBuffer vb) {
 	VB_ClearCache(vb); // data may have changed
 
 	void* ptr = ((struct VertexBuffer*)vb)->vertices;

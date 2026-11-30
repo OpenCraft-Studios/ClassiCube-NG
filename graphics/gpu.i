@@ -171,7 +171,7 @@ static int F2I(float value, int scale) {
 	return value * scale;
 }
 
-static void convert_textured_vertices(GfxResourceID vb, int count) {
+static void convert_textured_vertices(GfxBuffer vb, int count) {
 	struct VertexTextured* src = (struct VertexTextured*)vb;
 	struct rsp_vertex* dst     = (struct rsp_vertex*)vb;
 
@@ -191,7 +191,7 @@ static void convert_textured_vertices(GfxResourceID vb, int count) {
 	}
 }
 
-static void convert_coloured_vertices(GfxResourceID vb, int count) {
+static void convert_coloured_vertices(GfxBuffer vb, int count) {
 	struct VertexColoured* src = (struct VertexColoured*)vb;
 	struct rsp_vertex* dst     = (struct rsp_vertex*)vb;
 

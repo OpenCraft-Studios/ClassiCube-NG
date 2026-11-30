@@ -93,7 +93,7 @@ struct TableWidget {
 	int lastCreatedIndex;
 	int selectedIndex, cellSizeX, cellSizeY;
 	float normBlockSize, selBlockSize;
-	GfxResourceID vb;
+	GfxBuffer vb;
 	cc_bool pendingClose, everCreated;
 	float scale;
 

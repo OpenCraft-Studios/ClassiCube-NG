@@ -1073,7 +1073,7 @@ static void ChatScreen_DrawChatBackground(struct ChatScreen* s) {
 }
 
 static void ChatScreen_DrawChat(struct ChatScreen* s, float delta) {
-	GfxResourceID texID;
+	GfxTexture texID;
 	double now;
 	int i, logIdx;
 

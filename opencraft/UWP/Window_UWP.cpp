@@ -36,7 +36,7 @@ using namespace Windows::UI::Input;
 /*########################################################################################################################*
 *--------------------------------------------------Public implementation--------------------------------------------------*
 *#########################################################################################################################*/
-void Window_PreInit(void) { 
+void Window_PreInit(void) {
 	DisplayInfo.CursorVisible = true;
 }
 
@@ -196,7 +196,8 @@ cc_result Window_SaveFileDialog(const struct SaveFileDialogArgs* args) {
 	return OpenSaveFileDialog(&filters, args->Callback, false, fileExts, &args->defaultName);
 }
 
-static GfxResourceID fb_tex, fb_vb;
+static GfxTexture fb_tex;
+static GfxBuffer fb_vb;
 static void AllocateVB(void) {
 	Gfx_DeleteVb(&fb_vb);
 	fb_vb = Gfx_CreateVb(VERTEX_FORMAT_TEXTURED, 4);
@@ -257,7 +258,7 @@ void Window_FreeFramebuffer(struct Bitmap* bmp) {
 
 static cc_bool rawMouseInited, rawMouseSupported;
 static void InitRawMouse(void) {
-	
+
 }
 
 void OnscreenKeyboard_Open(struct OpenKeyboardArgs* args) { }
@@ -280,7 +281,7 @@ void Window_UpdateRawMouse(void) {
 	}
 }
 
-void Window_DisableRawMouse(void) { 
+void Window_DisableRawMouse(void) {
 	DefaultDisableRawMouse();
 }
 

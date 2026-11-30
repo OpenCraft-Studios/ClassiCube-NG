@@ -8,7 +8,7 @@
 #include "Camera.h"
 #include "Options.h"
 
-static GfxResourceID selOutline_vb;
+static GfxBuffer selOutline_vb;
 static float base_size;
 static PackedCol color;
 #define SELOUTLINE_NUM_VERTICES (16 * 6)

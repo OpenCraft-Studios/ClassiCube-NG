@@ -38,7 +38,7 @@ static cc_uint16 gl_indices[GFX_MAX_INDICES];
 #endif
 
 /* OpenGL functions use stdcall instead of cdecl on Windows */
-static void (APIENTRY *_glBindBuffer)(GLenum target, GfxResourceID buffer); /* NOTE: buffer is actually a GLuint in OpenGL */
+static void (APIENTRY *_glBindBuffer)(GLenum target, GfxBuffer buffer); /* NOTE: buffer is actually a GLuint in OpenGL */
 static void (APIENTRY *_glDeleteBuffers)(GLsizei n, const GLuint *buffers);
 static void (APIENTRY *_glGenBuffers)(GLsizei n, GLuint *buffers);
 static void (APIENTRY *_glBufferData)(GLenum target, cc_uintptr size, const GLvoid* data, GLenum usage);
@@ -105,16 +105,16 @@ void Gfx_Create(void) {
 *------------------------------------------------Buffer generation/deletion-----------------------------------------------*
 *#########################################################################################################################*/
 /* Necessary to implement this way, so works on both little endian and big endian systems */
-typedef GfxResourceID (*GenGLBuffer)(void);
-typedef void (*DelGLBuffer)(GfxResourceID id);
+typedef GfxBuffer (*GenGLBuffer)(void);
+typedef void (*DelGLBuffer)(GfxBuffer id);
 
-static GfxResourceID defaultGenBuffer(void) {
+static GfxBuffer defaultGenBuffer(void) {
 	GLuint buf = 0;
 	_glGenBuffers(1, &buf);
 	return uint_to_ptr(buf);
 }
 
-static void defaultDelBuffer(GfxResourceID id) {
+static void defaultDelBuffer(GfxBuffer id) {
 	GLuint buf = ptr_to_uint(id);
 	_glDeleteBuffers(1, &buf);
 }
@@ -126,11 +126,11 @@ static DelGLBuffer delBuffer = defaultDelBuffer;
 /*########################################################################################################################*
 *-------------------------------------------------------Index buffers-----------------------------------------------------*
 *#########################################################################################################################*/
-GfxResourceID Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
+GfxBuffer Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
 #ifndef GL_INDICES
 	cc_uint16 gl_indices[GFX_MAX_INDICES];
 #endif
-	GfxResourceID id = genBuffer();
+	GfxBuffer id = genBuffer();
 	cc_uint32 size   = count * sizeof(cc_uint16);
 
 	fillFunc(gl_indices, count, obj);
@@ -139,10 +139,10 @@ GfxResourceID Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
 	return id;
 }
 
-void Gfx_BindIb(GfxResourceID ib) { _glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ib); }
+void Gfx_BindIb(GfxBuffer ib) { _glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ib); }
 
-void Gfx_DeleteIb(GfxResourceID* ib) {
-	GfxResourceID id = *ib;
+void Gfx_DeleteIb(GfxBuffer* ib) {
+	GfxBuffer id = *ib;
 	if (!id) return;
 
 	delBuffer(id);
@@ -153,27 +153,27 @@ void Gfx_DeleteIb(GfxResourceID* ib) {
 /*########################################################################################################################*
 *------------------------------------------------------Vertex buffers-----------------------------------------------------*
 *#########################################################################################################################*/
-static GfxResourceID Gfx_AllocStaticVb(VertexFormat fmt, int count) {
-	GfxResourceID id = genBuffer();
+static GfxBuffer Gfx_AllocStaticVb(VertexFormat fmt, int count) {
+	GfxBuffer id = genBuffer();
 	_glBindBuffer(GL_ARRAY_BUFFER, id);
 	return id;
 }
 
-void Gfx_BindVb(GfxResourceID vb) {
+void Gfx_BindVb(GfxBuffer vb) {
 	_glBindBuffer(GL_ARRAY_BUFFER, vb);
 }
 
-void Gfx_DeleteVb(GfxResourceID* vb) {
-	GfxResourceID id = *vb;
+void Gfx_DeleteVb(GfxBuffer* vb) {
+	GfxBuffer id = *vb;
 	if (id) delBuffer(id);
 	*vb = 0;
 }
 
-void* Gfx_LockVb(GfxResourceID vb, VertexFormat fmt, int count) {
+void* Gfx_LockVb(GfxBuffer vb, VertexFormat fmt, int count) {
 	return FastAllocTempMem(count * strideSizes[fmt]);
 }
 
-static cc_bool UnlockVb(GfxResourceID vb) {
+static cc_bool UnlockVb(GfxBuffer vb) {
 	_glBufferData(GL_ARRAY_BUFFER, tmpSize, tmpData, GL_STATIC_DRAW);
 #if defined CC_BUILD_SYMBIAN
 	return _glGetError() != GL_OUT_OF_MEMORY;
@@ -186,8 +186,8 @@ static cc_bool UnlockVb(GfxResourceID vb) {
 /*########################################################################################################################*
 *--------------------------------------------------Dynamic vertex buffers-------------------------------------------------*
 *#########################################################################################################################*/
-static GfxResourceID Gfx_AllocDynamicVb(VertexFormat fmt, int maxVertices) {
-	GfxResourceID id = genBuffer();
+static GfxBuffer Gfx_AllocDynamicVb(VertexFormat fmt, int maxVertices) {
+	GfxBuffer id = genBuffer();
 	cc_uint32 size   = maxVertices * strideSizes[fmt];
 
 	_glBindBuffer(GL_ARRAY_BUFFER, id);
@@ -195,26 +195,26 @@ static GfxResourceID Gfx_AllocDynamicVb(VertexFormat fmt, int maxVertices) {
 	return id;
 }
 
-void Gfx_BindDynamicVb(GfxResourceID vb) {
+void Gfx_BindDynamicVb(GfxBuffer vb) {
 	_glBindBuffer(GL_ARRAY_BUFFER, vb);
 }
 
-void Gfx_DeleteDynamicVb(GfxResourceID* vb) {
-	GfxResourceID id = *vb;
+void Gfx_DeleteDynamicVb(GfxBuffer* vb) {
+	GfxBuffer id = *vb;
 	if (id) delBuffer(id);
 	*vb = 0;
 }
 
-void* Gfx_LockDynamicVb(GfxResourceID vb, VertexFormat fmt, int count) {
+void* Gfx_LockDynamicVb(GfxBuffer vb, VertexFormat fmt, int count) {
 	return FastAllocTempMem(count * strideSizes[fmt]);
 }
 
-void Gfx_UnlockDynamicVb(GfxResourceID vb) {
+void Gfx_UnlockDynamicVb(GfxBuffer vb) {
 	_glBindBuffer(GL_ARRAY_BUFFER, vb);
 	_glBufferSubData(GL_ARRAY_BUFFER, 0, tmpSize, tmpData);
 }
 
-void Gfx_SetDynamicVbData(GfxResourceID vb, void* vertices, int vCount) {
+void Gfx_SetDynamicVbData(GfxBuffer vb, void* vertices, int vCount) {
 	cc_uint32 size = vCount * gfx_stride;
 	_glBindBuffer(GL_ARRAY_BUFFER, vb);
 	_glBufferSubData(GL_ARRAY_BUFFER, 0, size, vertices);
@@ -299,7 +299,7 @@ void Gfx_DrawIndexedTris_T2fC4b(int verticesCount, int startVertex, DrawHints hi
 /*########################################################################################################################*
 *---------------------------------------------------------Textures--------------------------------------------------------*
 *#########################################################################################################################*/
-void Gfx_BindTexture(GfxResourceID texID) { setTexture(texID); }
+void Gfx_BindTexture(GfxTexture texID) { setTexture(texID); }
 
 
 /*########################################################################################################################*
@@ -502,15 +502,15 @@ static legacy_buffer* cur_ib;
 static legacy_buffer* cur_vb;
 #define legacy_GetBuffer(target) (target == GL_ELEMENT_ARRAY_BUFFER ? &cur_ib : &cur_vb);
 
-static GfxResourceID legacy_genBuffer(void) {
+static GfxBuffer legacy_genBuffer(void) {
 	return Mem_TryAllocCleared(1, sizeof(legacy_buffer));
 }
 
-static void legacy_deleteBuffer(GfxResourceID id) {
+static void legacy_deleteBuffer(GfxBuffer id) {
 	Mem_Free(id);
 }
 
-static void APIENTRY legacy_bindBuffer(GLenum target, GfxResourceID src) {
+static void APIENTRY legacy_bindBuffer(GLenum target, GfxBuffer src) {
 	legacy_buffer** buffer = legacy_GetBuffer(target);
 	*buffer = (legacy_buffer*)src;
 }
@@ -535,7 +535,7 @@ struct GL10Texture {
 };
 static struct GL10Texture* gl10_tex;
 
-static void gl10_bindTexture(GfxResourceID texID) {
+static void gl10_bindTexture(GfxTexture texID) {
 	gl10_tex = (struct GL10Texture*)texID;
 	if (gl10_tex && gl10_tex->pixels) {
 		_glTexImage2D(GL_TEXTURE_2D, 0, 4, gl10_tex->width, gl10_tex->height, 0, GL_RGBA, GL_UNSIGNED_BYTE, gl10_tex->pixels);
@@ -545,13 +545,13 @@ static void gl10_bindTexture(GfxResourceID texID) {
 	}
 }
 
-static void gl10_deleteTexture(GfxResourceID id) {
+static void gl10_deleteTexture(GfxTexture id) {
 	struct GL10Texture* tex = (struct GL10Texture*)id;
 	if (tex->pixels) Mem_Free(tex->pixels);
 	if (tex) Mem_Free(tex);
 }
 
-static GfxResourceID gl10_genTexture(void) {
+static GfxTexture gl10_genTexture(void) {
 	return Mem_AllocCleared(1, sizeof(struct GL10Texture), "GL 1.0 texture");
 }
 

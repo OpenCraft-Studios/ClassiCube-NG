@@ -175,7 +175,7 @@ static void ButtonWidget_Render(void* widget) {
 }
 
 static PackedCol ButtonWidget_BackColor(struct ButtonWidget* w) {
-	GfxResourceID id = Gui.ClassicTexture ? Gui.GuiClassicTex : Gui.GuiTex;
+	GfxTexture id = Gui.ClassicTexture ? Gui.GuiClassicTex : Gui.GuiTex;
 	struct LauncherTheme theme;
 
 	if (id) return w->color;
@@ -467,7 +467,7 @@ static void HotbarWidget_BuildMesh(void* widget, struct VertexTextured** vertice
 
 
 static void HotbarWidget_RenderOutline(struct HotbarWidget* w, int offset) {
-	GfxResourceID tex;
+	GfxTexture tex;
 	tex = Gui.ClassicTexture ? Gui.GuiClassicTex : Gui.GuiTex;
 
 	Gfx_BindTexture(tex);

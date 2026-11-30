@@ -108,7 +108,7 @@ static void CalcDists(struct SelectionBox* box, Vec3 P) {
 static int selections_count;
 static struct SelectionBox selections_list[SELECTIONS_MAX];
 static cc_uint8 selections_ids[SELECTIONS_MAX];
-static GfxResourceID selections_VB, selections_LineVB;
+static GfxBuffer selections_VB, selections_LineVB;
 
 void Selections_Add(cc_uint8 id, const IVec3* p1, const IVec3* p2, PackedCol color) {
 	struct SelectionBox sel;

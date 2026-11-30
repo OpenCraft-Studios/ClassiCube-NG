@@ -50,7 +50,7 @@ static qword_t* Q;
 #define DRAWCTX_0 0
 #define DRAWCTX_1 1
 
-static GfxResourceID white_square;
+static GfxTexture white_square;
 
 static void Gfx_RestoreState(void) {
 	InitDefaultResources();
@@ -592,7 +592,7 @@ static void GPUTexture_Init(struct GPUTexture* tex, struct Bitmap* bmp) {
 	tex->log2_h = Log2Dimension(bmp->height);
 }
 
-GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps) {
+GfxTexture Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps) {
 	BitmapCol palette[MAX_PAL_4BPP_ENTRIES] QWORD_ALIGNED;
 	int pal_count = 0;
 
@@ -675,7 +675,7 @@ static qword_t* UpdateTextureBuffer(qword_t* q, struct GPUTexture* tex, unsigned
 	return q;
 }
 
-void Gfx_BindTexture(GfxResourceID texId) {
+void Gfx_BindTexture(GfxTexture texId) {
 	if (!texId) texId = white_square;
 	struct GPUTexture* tex = (struct GPUTexture*)texId;
 
@@ -692,7 +692,7 @@ void Gfx_BindTexture(GfxResourceID texId) {
 	Q = UpdateTextureBuffer(Q, tex, dst_addr);
 }
 
-void Gfx_DeleteTexture(GfxResourceID* texId) {
+void Gfx_DeleteTexture(GfxTexture* texId) {
 	struct GPUTexture* tex = (struct GPUTexture*)(*texId);
 	if (!tex) return;
 
@@ -707,7 +707,7 @@ void Gfx_DeleteTexture(GfxResourceID* texId) {
 	*texId = NULL;
 }
 
-void Gfx_UpdateTexture(GfxResourceID texId, int x, int y, struct Bitmap* part, int rowWidth, cc_bool mipmaps) {
+void Gfx_UpdateTexture(GfxTexture texId, int x, int y, struct Bitmap* part, int rowWidth, cc_bool mipmaps) {
 	struct GPUTexture* tex = (struct GPUTexture*)texId;
 	BitmapCol* dst = (tex->pixels + x) + y * tex->width;
 
@@ -865,12 +865,12 @@ void Gfx_DepthOnlyRendering(cc_bool depthOnly) {
 /*########################################################################################################################*
 *-------------------------------------------------------Index buffers-----------------------------------------------------*
 *#########################################################################################################################*/
-GfxResourceID Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
+GfxBuffer Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
 	return (void*)1;
 }
 
-void Gfx_BindIb(GfxResourceID ib) { }
-void Gfx_DeleteIb(GfxResourceID* ib) { }
+void Gfx_BindIb(GfxBuffer ib) { }
+void Gfx_DeleteIb(GfxBuffer* ib) { }
 
 
 /*########################################################################################################################*
@@ -918,28 +918,28 @@ static void PreprocessColouredVertices(void* vertices) {
 	}
 }
 
-static GfxResourceID Gfx_AllocStaticVb(VertexFormat fmt, int count) {
+static GfxBuffer Gfx_AllocStaticVb(VertexFormat fmt, int count) {
 	//return Mem_TryAlloc(count, strideSizes[fmt]);
 	return memalign(16, count * strideSizes[fmt]);
 	// align to 16 bytes, so DrawTexturedQuad/DrawColouredQuad can
 	//  load vertices using the "load quad (16 bytes)" instruction
 }
 
-void Gfx_BindVb(GfxResourceID vb) { gfx_vertices = vb; }
+void Gfx_BindVb(GfxBuffer vb) { gfx_vertices = vb; }
 
-void Gfx_DeleteVb(GfxResourceID* vb) {
-	GfxResourceID data = *vb;
+void Gfx_DeleteVb(GfxBuffer* vb) {
+	GfxBuffer data = *vb;
 	if (data) Mem_Free(data);
 	*vb = 0;
 }
 
-void* Gfx_LockVb(GfxResourceID vb, VertexFormat fmt, int count) {
+void* Gfx_LockVb(GfxBuffer vb, VertexFormat fmt, int count) {
 	buf_fmt   = fmt;
 	buf_count = count;
 	return vb;
 }
 
-void Gfx_UnlockVb(GfxResourceID vb) {
+void Gfx_UnlockVb(GfxBuffer vb) {
 	if (buf_fmt == VERTEX_FORMAT_TEXTURED) {
 		PreprocessTexturedVertices(vb);
 	} else {
