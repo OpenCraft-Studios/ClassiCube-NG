@@ -1,7 +1,7 @@
 ### OpenCraft Build System, Powered by GNU Make
 ### Copyleft 🄯 OpenCraft Studios (2026)
 
-.PHONY: clean full-clean env
+.PHONY: clean dist-clean env
 
 # ——— Project settings ————————————————————————————————————————————————————————
 
@@ -9,7 +9,7 @@ PKGCONF     ?= pkg-config
 NINJA       ?= ninja
 
 TARGET      := OpenCraft
-USE         := linux gl2 x11 openal openssl
+override USE := $(shell misc/useparse.sh linux gl2 x11 openal openssl $(USE))
 VERSION     := $(shell git describe --always --tags --dirty="*" --abbrev=1)
 
 oc.build     = /tmp/$(plat.USE)-opencraft
@@ -23,6 +23,13 @@ override OBJS  = $(patsubst $(oc.src)/%.c,$(oc.build)/%.c.o,$(SRCS))
 include misc/logging.mk
 include $(oc.src)/platform.mk
 include $(oc.src)/certs.mk
+
+LTO      ?= 0
+
+ifeq ($(LTO),1)
+override COMMON_FLAGS += -flto
+override LDFLAGS      += -flto
+endif
 
 AUDIO    ?= 1
 ifneq ($(AUDIO), 0)
@@ -55,7 +62,7 @@ $(oc.build):
 
 .PHONY: config.ninja
 
-$(oc.build)/bearssl.o: config.ninja
+$(oc.build)/bearssl.o: config.ninja | $(oc.build)
 	$(NINJA) -Cbearssl $@
 
 config.ninja:
@@ -82,13 +89,12 @@ clean:
 
 ## Performs a basic clean and deletes files that git doesn't track
 ## ! Use with precaution
-full-clean: clean
-	git clean -fd
-	git clean -fdX
+dist-clean: clean
+	git clean -fdx
 
 ## Helps with git bisect run
 ## * Execute [`git bisect run make bisect`] to find bugs easily
-bisect: $(TARGET) .WAIT full-clean
+bisect: $(TARGET) .WAIT dist-clean
 
 ## Detects the system toolchain
 ## * Execute [`eval "$(make env)"`] to setup your environment
@@ -103,7 +109,7 @@ env:
 
 # ——— Clangd configuration ————————————————————————————————————————————————————
 
-PHONY: .clangd
+.PHONY: .clangd
 .clangd:
 	$(file >$@,CompileFlags:)
 	$(file >>$@,  Compiler: $(CC))
