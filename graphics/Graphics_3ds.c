@@ -528,8 +528,8 @@ static void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
 /*########################################################################################################################*
 *-----------------------------------------------------------Misc----------------------------------------------------------*
 *#########################################################################################################################*/
-static BitmapCol* _3DS_GetRow(struct Bitmap* bmp, int y, void* ctx) {
-	u8* fb    = (u8*)ctx;
+
+static BitmapCol* _3DS_GetRow(struct Bitmap* bmp, int y, u8* fb) {
 	// Framebuffer is rotated 90 degrees
 	int width = bmp->width, height = bmp->height;
 
@@ -555,7 +555,7 @@ cc_result Gfx_TakeScreenshot(struct Stream* output) {
 	bmp.width  = height;
 	bmp.height = width;
 
-	return Png_Encode(&bmp, output, _3DS_GetRow, false, fb);
+	return Png_Encode(&bmp, output, (Png_RowGetter) _3DS_GetRow, false, fb);
 }
 
 void Gfx_GetApiInfo(cc_string* info) {
@@ -1058,4 +1058,3 @@ void Gfx_Draw2DTexture(const struct Texture* tex, PackedCol color) {
 		C3D_ImmSendAttrib(v[0].U, v[0].V, 0.0f, 0.0f);
 	C3D_ImmDrawEnd();
 }
-
