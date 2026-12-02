@@ -50,7 +50,6 @@ struct IGameComponent Http_Component = {
 #else
 #include "_HttpBase.h"
 
-#if CC_NET_BACKEND == CC_NET_BACKEND_BUILTIN
 #include "Errors.h"
 #include "PackedCol.h"
 #include "SSL.h"
@@ -110,7 +109,7 @@ static void HttpUrl_Parse(const cc_string* src, struct HttpUrl* url) {
 
 	String_InitArray(url->address, url->_addressBuffer);
 	/* Converts e.g. "dl.dropbox.com" into "dl.dropboxusercontent.com" */
-	for (i = 0; i < Array_Elems(url_rewrite_srcs); i++) 
+	for (i = 0; i < Array_Elems(url_rewrite_srcs); i++)
 	{
 		if (!String_Equals(&addr, &url_rewrite_srcs[i])) continue;
 
@@ -127,10 +126,10 @@ static void HttpUrl_Parse(const cc_string* src, struct HttpUrl* url) {
 
 static cc_result HttpUrl_ResolveRedirect(struct HttpUrl* parts, const cc_string* url) {
 	/* absolute URL */
-	if (String_IndexOfConst(url, "http://") == 0 || String_IndexOfConst(url, "https://") == 0) {		
+	if (String_IndexOfConst(url, "http://") == 0 || String_IndexOfConst(url, "https://") == 0) {
 		HttpUrl_Parse(url, parts);
 		return 0;
-	} 
+	}
 
 	/* Root relative URL */
 	if (url->buffer[0] == '/' && (url->length == 1 || url->buffer[1] != '/')) {
@@ -264,7 +263,7 @@ static cc_result HttpPlain_Tick(struct HttpConnection* conn, struct CallbackIOSt
 }
 
 static cc_result HttpConnection_Tick(struct HttpConnection* conn, struct CallbackIOState* io) {
-	if (conn->sslCtx) 
+	if (conn->sslCtx)
 		return SSL_Tick(conn->sslCtx, io);
 	else
 		return HttpPlain_Tick(conn, io);
@@ -394,7 +393,7 @@ static void HttpClient_Serialise(struct HttpClientState* state, cc_string* dst) 
 
 	Http_SetRequestHeaders(req, dst);
 	String_AppendConst(dst, "\r\n");
-	
+
 	/* Write request message body */
 	if (req->data) {
 		String_AppendAll(dst, req->data, req->size);
@@ -437,7 +436,7 @@ static cc_bool HttpClient_HasBody(struct HttpRequest* req) {
 static int HttpClient_BeginBody(struct HttpRequest* req, struct HttpClientState* state) {
 	if (!HttpClient_HasBody(req))
 		return HTTP_RESPONSE_STATE_DONE;
-	
+
 	if (state->chunked)
 		return HTTP_RESPONSE_STATE_CHUNK_HEADER;
 	if (req->contentLength)
@@ -451,7 +450,7 @@ static int HttpClient_BeginBody(struct HttpRequest* req, struct HttpClientState*
 static int HttpClient_GetChunkLength(const cc_string* line) {
 	int length = 0, i, part;
 
-	for (i = 0; i < line->length; i++) 
+	for (i = 0; i < line->length; i++)
 	{
 		char c = line->buffer[i];
 		/* RFC 7230, section 4.1.1 - Chunk Extensions */
@@ -478,17 +477,17 @@ static cc_result HttpClient_Process(struct HttpClientState* state, const char* b
 
 		case HTTP_RESPONSE_STATE_HEADER:
 		{
-			for (; offset < total;) 
+			for (; offset < total;)
 			{
 				char c = buffer[offset++];
 				if (c == '\r') continue;
 				if (c != '\n') {
 					/* Warn when a header would be truncated */
-					if (state->header.length == HTTP_HEADER_MAX_LENGTH) 
+					if (state->header.length == HTTP_HEADER_MAX_LENGTH)
 						return HTTP_ERR_TRUNCATED;
 
-					String_Append(&state->header, c); 
-					continue; 
+					String_Append(&state->header, c);
+					continue;
 				}
 
 				/* Zero length header = end of message headers */
@@ -521,7 +520,7 @@ static cc_result HttpClient_Process(struct HttpClientState* state, const char* b
 			if (!req->data) Process_Abort("Http state broken, please report this");
 
 			Mem_Copy(req->data + req->size, buffer + offset, read);
-			Http_BufferExpanded(req, read); 
+			Http_BufferExpanded(req, read);
 
 			state->dataLeft -= read;
 			offset += read;
@@ -536,7 +535,7 @@ static cc_result HttpClient_Process(struct HttpClientState* state, const char* b
 		/* RFC 7230, section 4.1 - Chunked Transfer Coding */
 		case HTTP_RESPONSE_STATE_CHUNK_HEADER:
 		{
-			for (; offset < total;) 
+			for (; offset < total;)
 			{
 				char c = buffer[offset++];
 				if (c == '\r') continue;
@@ -576,7 +575,7 @@ static cc_result HttpClient_Process(struct HttpClientState* state, const char* b
 		/* RFC 7230, section 4.1.2 - Chunked Trailer Part */
 		case HTTP_RESPONSE_STATE_CHUNK_TRAILERS:
 		{
-			for (; offset < total;) 
+			for (; offset < total;)
 			{
 				char c = buffer[offset++];
 				if (c == '\r') continue;
@@ -589,7 +588,7 @@ static cc_result HttpClient_Process(struct HttpClientState* state, const char* b
 				}
 				state->header.length = 0;
 			}
-		} 
+		}
 		break;
 
 		default:
@@ -622,7 +621,7 @@ static void HttpBackend_Init(void) {
 }
 
 static cc_result HttpBackend_RecvData(cc_pointer io_ctx, cc_uint8* data, cc_uint32 count, cc_uint32* bytesRead) {
-	cc_result res = Socket_Read(io_ctx.val, data, count, bytesRead);	
+	cc_result res = Socket_Read(io_ctx.val, data, count, bytesRead);
 	if (res) return res;
 
 	/* In case socket has been partially closed (i.e. can't be read from anymore) */
@@ -647,7 +646,7 @@ static cc_result HttpBackend_RecvCallbackGeneric(void* ctx, cc_uint8* buf, cc_ui
 static cc_result HttpBackend_RecvCallbackDirect(void* ctx, cc_uint8* buf, cc_uint32 len) {
 	struct HttpClientState* state = (struct HttpClientState*)ctx;
 
-	Http_BufferExpanded(state->req, len); 
+	Http_BufferExpanded(state->req, len);
 	state->dataLeft -= len;
 	return 0;
 }
@@ -672,7 +671,7 @@ static cc_result HttpBackend_Run(struct HttpClientState* state, struct CallbackI
 		} else {
 			io->recv_buf  = buffer;
 			io->recv_size = INPUT_BUFFER_LEN;
-			io->recv_cb   = HttpBackend_RecvCallbackGeneric;	
+			io->recv_cb   = HttpBackend_RecvCallbackGeneric;
 		}
 
 		res = HttpConnection_Tick(state->conn, io);
@@ -719,7 +718,7 @@ static cc_result HttpBackend_Do(struct HttpRequest* req) {
 	HttpClientState_Init(&state, req);
 
 	for (;;) {
-		Platform_Log4("Fetching %c%s%s (%c)", state.url.https ? "https://" : "http://", 
+		Platform_Log4("Fetching %c%s%s (%c)", state.url.https ? "https://" : "http://",
 					&state.url.address, &state.url.resource, verbs[req->requestType]);
 
 		res = HttpBackend_PerformRequest(&state);
@@ -926,7 +925,6 @@ static void Http_Init(void) {
 	pendingMutex    = Mutex_Create("HTTP pending");
 	processedMutex  = Mutex_Create("HTTP processed");
 	curRequestMutex = Mutex_Create("HTTP current");
-	
+
 	Thread_Run(&workerThread, WorkerLoop, 128 * 1024, "HTTP");
 }
-#endif
