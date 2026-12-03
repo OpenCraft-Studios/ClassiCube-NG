@@ -940,11 +940,13 @@ void Gfx_NextFramebuffer(void) {
 void Gfx_EndFrame(void) {
 	in_scene = false;
 	sceGxmEndScene(gxm_context, NULL, NULL);
+}
 
+void Gfx_PresentFrame(void) {
 	Gfx_NextFramebuffer();
 }
 
-void Gfx_OnWindowResize(int width, int height) { }
+void Gfx_OnWindowResize(void) { }
 
 // NOTE: beginScene resets viewport and clip region
 void Gfx_SetViewport(int x, int y, int w, int h) { 
