@@ -31,16 +31,14 @@ jobs:
           submodules: recursive
 
       - name: 🛠️ Setup MinGW toolchain
-        shell: bash
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            gcc-mingw-w64-x86-64
+        uses: ./.github/actions/mingw-toolchain
+        with:
+          arch: ${{ matrix.arch }}
 
       - name: 🔨 Compile
         shell: bash
         run: |
-          set -- --cc '${{ matrix.arch }}-w64-mingw32-gcc' \
+          set -- --cc "$CC" \
             --cflags '${{ env.CFLAGS }}' \
             --ldflags '${{ env.LDFLAGS }}'
 
