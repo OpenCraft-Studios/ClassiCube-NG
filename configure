@@ -12,7 +12,7 @@ for a; do ORIGINAL_ARGS="$ORIGINAL_ARGS $(quote "$a")"; done
 while [ $# -gt 0 ]; do
 	case $1 in
 		--cc)       CC=${2?missing value for $1};       shift 2 ;;
-		--ld)       LD=${2?missing value for $1};       shift 2 ;;
+		--fuse-ld)  USELD=${2?missing value for $1};    shift 2 ;;
 		--cppflags) CPPFLAGS=${2?missing value for $1}; shift 2 ;;
 		--cflags)   CFLAGS=${2?missing value for $1};   shift 2 ;;
 		--ldflags)  LDFLAGS=${2?missing value for $1};  shift 2 ;;
@@ -25,7 +25,7 @@ while [ $# -gt 0 ]; do
 done
 
 : "${CC=$(command -v clang || command -v gcc || command -v cc)}"
-: "${LD=mold}"
+: "${USELD=}"
 : "${CPPFLAGS=}"
 : "${CFLAGS=-Os -g0 -fno-ident -fvisibility=hidden -ffunction-sections -fdata-sections}"
 : "${LDFLAGS=-s -Wl,--gc-sections}"
@@ -42,7 +42,7 @@ USE=$(misc/getuse x11 gl2 openal "$@")
 var builddir "$BUILDDIR"
 var version  "$(git describe --always --tags --abbrev=1 --dirty='*')"
 var cc       "$CC"
-var ld       "$LD"
+var fuseld   "${USELD:+-fuse-ld=$USELD}"
 var cppflags "$CPPFLAGS"
 var cflags   "$CFLAGS"
 var ldflags  "$LDFLAGS"

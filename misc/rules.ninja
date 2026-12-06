@@ -13,7 +13,7 @@ rule cc
   description     = ${HEADER}   Compiling${RESET} $in ${DIM}$version${RESET}
 
 rule link
-  command         = $cc -fuse-ld=$ld $ldflags @$out.rsp $ldpath $ldlibs -o $out
+  command         = $cc $fuseld $ldflags @$out.rsp $ldpath $ldlibs -o $out
   rspfile         = $out.rsp
   rspfile_content = $in
   description     = ${CYAN}     Linking ${RESET}$out

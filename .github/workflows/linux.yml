@@ -34,9 +34,10 @@ jobs:
       - name: 🔨 Compile
         run: |
           set -o pipefail
-          ./configure --cc "$CC" \
-          	--ld mold \
-           --cflags '-Weverything -Wno-unsafe-buffer-usage' -- -gl1 gl2
+          set -- --cc "$CC" --fuse-ld mold \
+           --cflags '-Weverything -Wno-unsafe-buffer-usage'
+
+          ./configure "$@" -- -gl1 gl2
           ninja 2>&1 | tee build.log
           mv OpenCraft "${{ matrix.output }}"
 
