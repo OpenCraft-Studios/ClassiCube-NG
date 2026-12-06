@@ -13,11 +13,11 @@ jobs:
         include:
           - arch: i386
             cflags: -m32 -march=i386 -mtune=bonnell --target=i386-linux-gnu
-            output: OpenCraft-i386
+            output: OpenCraft-Linux-glibc-i386
 
           - arch: x86_64
             cflags: -m64 -march=x86-64 -mtune=bonnell --target=x86_64-linux-gnu
-            output: OpenCraft-x86_64v1
+            output: OpenCraft-Linux-glibc-x86_64v1
 
     steps:
       - name: 📥 Fetch OpenCraft source code
@@ -80,3 +80,4 @@ jobs:
         with:
           name: ${{ matrix.output }}
           path: ${{ matrix.output }}
+          archive: false
