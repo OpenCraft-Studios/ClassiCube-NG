@@ -34,5 +34,11 @@ rule thin_ar
   description     = ${MAGENTA}   Archiving ${RESET}$out
 
 rule clangd
-  command         = { printf 'CompileFlags:\n  CompilationDatabase: build' } > $out
-  description     = ${YELLOW}  Generating ${RESET}$out
+  command = { printf 'CompileFlags:\n'; $
+              printf '  CompilationDatabase: build\n'; $
+              printf '  Add:\n'; $
+              printf '  - %s\n' $cflags $extra_cflags; $
+              printf '  - -D_CLANGD\n'; $
+              printf '  - -ferror-limit=200\n'; $
+            } > $out
+  description = ${YELLOW}  Generating ${RESET}$out
