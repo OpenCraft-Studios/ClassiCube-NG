@@ -84,10 +84,20 @@ set_aud_backend() {
 	aud=$1
 }
 
+set_crt_backend() {
+	case $1 in
+		openssl|applesec|android|wincrypto) ;;
+		*) return 1 ;;
+	esac
+	add_cppflag "-DCC_CRT_BACKEND=CC_CRT_BACKEND_$(upper "$1")"
+	aud=$1
+}
+
 for flag in $USE; do
 	printf '\n## -> %s\n' "$flag"
 	set_gfx_backend "$flag" && continue
 	set_aud_backend "$flag" && continue
+	set_crt_backend "$flag" && continue
 
 	echo "$0: unknown flag '$flag'" >&2
 	exit 1
