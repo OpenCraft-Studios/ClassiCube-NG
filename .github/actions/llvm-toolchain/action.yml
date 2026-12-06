@@ -1,0 +1,59 @@
+name: Setup LLVM toolchain (with ccache)
+description: Setup LLVM toolchain and development dependencies
+
+inputs:
+  architecture:
+    description: Additional architecture support to install (i386 or x86_64)
+    required: false
+    default: "x86_64"
+  cflags:
+      description: Additional flags for clang
+      required: false
+      default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Install prerequisites
+      if: always()
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends mold ccache
+
+    - name: Setup OpenGL SDK
+      uses: ./.github/actions/install-opengl-sdk
+      with:
+        architecture: ${{ inputs.architecture }}
+
+    - name: Create compiler wrapper
+      shell: bash
+      run: |
+        mkdir -p "$RUNNER_TEMP/bin"
+        echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+        CC="$RUNNER_TEMP/bin/${{ inputs.architecture }}-linux-llvm-clang"
+        cat > "$CC" << EOF
+        #!/bin/sh
+        exec ccache clang ${{ inputs.cflags }} "\$@"
+        EOF
+
+        chmod +x "$CC"
+        echo "CC=$CC" >> "$GITHUB_ENV"
+        echo "NINJA_STATUS=" >> "$GITHUB_ENV"
+
+    - name: Configure ccache
+      shell: bash
+      run: |
+        mkdir -p "$HOME/.cache/ccache"
+        ccache --set-config cache_dir="$HOME/.cache/ccache"
+        ccache --set-config max_size=5G
+        ccache --set-config compression=true
+
+    - name: Cache ccache
+      uses: actions/cache@v6.1.0
+      with:
+        path: ~/.cache/ccache
+        key: ccache-${{ runner.os }}-${{ inputs.architecture }}
+        restore-keys: |
+          ccache-${{ runner.os }}-${{ inputs.architecture }}

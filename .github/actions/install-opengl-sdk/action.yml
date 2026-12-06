@@ -1,0 +1,30 @@
+name: 'Install X11 and OpenGL SDK'
+description: 'Installs X11 and OpenGL development headers'
+
+inputs:
+  architecture:
+    description: 'Target architecture (x86_64 or i386)'
+    required: false
+    default: 'x86_64'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Install X11 and OpenGL SDK (x86_64)
+      if: inputs.architecture == 'x86_64'
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends \
+          libxi-dev libglvnd-dev
+
+    - name: Install X11 and OpenGL SDK (i386)
+      if: inputs.architecture == 'i386'
+      shell: bash
+      run: |
+        sudo dpkg --add-architecture i386
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends \
+          gcc-multilib \
+          libxi-dev libxi-dev:i386 \
+          libglvnd-dev libglvnd-dev:i386

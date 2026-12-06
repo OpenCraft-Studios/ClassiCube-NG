@@ -1,0 +1,81 @@
+on: [workflow_call]
+
+jobs:
+  build:
+    timeout-minutes: 7
+    name: ${{ matrix.arch }}
+    runs-on: ubuntu-latest
+    environment: Canary
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: i386
+            cflags: -m32 -march=i386 -mtune=bonnell --target=i386-linux-gnu
+            output: OpenCraft-i386
+
+          - arch: x86_64
+            cflags: -m64 -march=x86-64 -mtune=bonnell --target=x86_64-linux-gnu
+            output: OpenCraft-x86_64v1
+
+    steps:
+      - name: 📥 Fetch OpenCraft source code
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: 🛠️ Setup LLVM toolchain
+        uses: ./.github/actions/llvm-toolchain
+        with:
+          architecture: ${{ matrix.arch }}
+          cflags: ${{ matrix.cflags }}
+
+      - name: 🔨 Compile
+        run: |
+          set -o pipefail
+          ./configure --cc "$CC" \
+          	--ld mold \
+           --cflags '-Weverything -Wno-unsafe-buffer-usage' -- -gl1 gl2
+          ninja 2>&1 | tee build.log
+          mv OpenCraft "${{ matrix.output }}"
+
+      - name: 📊 Compiler Diagnostics Report
+        if: hashFiles('build.log') != ''
+        run: |
+          awk '
+          {
+              while (match($0, /\[-W[^]]+\]/)) {
+                  w = substr($0, RSTART + 1, RLENGTH - 2)
+                  count[w]++
+                  total++
+                  $0 = substr($0, RSTART + RLENGTH)
+              }
+          }
+          END {
+              for (w in count)
+                  order[++n] = w
+
+              for (i = 1; i <= n; i++)
+                  for (j = i + 1; j <= n; j++)
+                      if (count[order[j]] > count[order[i]]) {
+                          tmp = order[i]
+                          order[i] = order[j]
+                          order[j] = tmp
+                      }
+
+              print "| Count | Percentage | Warning |"
+              print "|------:|-----------:|:--------|"
+
+              for (i = 1; i <= n; i++) {
+                  w = order[i]
+                  printf "| %d | %.2f%% | `%s` |\n",
+                      count[w], count[w] * 100 / total, w
+              }
+          }' build.log >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 📦 Upload binaries
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.output }}
+          path: ${{ matrix.output }}
