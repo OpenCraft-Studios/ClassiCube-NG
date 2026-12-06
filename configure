@@ -50,23 +50,27 @@ var ldpath   "$LDPATH"
 var ldlibs   "$LDLIBS"
 
 cat << RULE
+
 build config.ninja: regenerate configure misc/getuse
   args = $ORIGINAL_ARGS
 RULE
 
 upper()        { echo "$*" | tr '[:lower:]' '[:upper:]'; }
-add_cppflags() { [ -z "$*" ] && return 0; printf 'cppflags = $cppflags %s\n' "$*"; }
-add_ldlibs()   { [ -z "$*" ] && return 0; printf 'ldlibs   = $ldlibs   %s\n' "$*"; }
+add() {
+	[ -z "$2" ] && return 0
+	printf '%-9s= $%-9s' "$1" "$1"; shift
+	printf '%s\n' "$*"
+}
 
 # pkg WIN sdl2 <libs>
 pkg() {
 	printf '%-9s= %s\n' "$1USE" "$2"
-	add_cppflags "-DCC_$1_BACKEND=CC_$1_BACKEND_$(upper "$2")"
+	add cppflags "-DCC_$1_BACKEND=CC_$1_BACKEND_$(upper "$2")"
 	shift 2
 
 	[ $# -eq 0 ] && return 0
-	add_cppflags "$(pkgconf --cflags $@)"
-	add_ldlibs   "$(pkgconf --libs $@)"
+	add cppflags "$(pkgconf --cflags "$@" 2>/dev/null || true)"
+	add ldlibs   "$(pkgconf --libs "$@" 2>/dev/null || true)"
 }
 
 USE=$(misc/getuse openssl x11 gl2 openal "$@")
@@ -78,11 +82,17 @@ do
 		sdl3)    pkg WIN "$use" sdl3;;
 		x11)     pkg WIN "$use" x11 xi;;
 		wayland) pkg WIN "$use" wayland-client wayland-cursor wayland-egl xkbcommon egl gl;;
+		win32)
+			pkg AUD 'winmm'
+			pkg WIN "$use"
+			add cppflags '-DUNICODE'
+			add ldflags  '-mwindows'
+			add ldlibs   '-lwinmm';;
 
 		gl*)     pkg GFX "$use" gl;;
 		soft*)   pkg GFX "$use";;
 
-		openal|sles|winmm|null) pkg AUD "$use";;
+		openal|sles|null) pkg AUD "$use";;
 		openssl|applesec|android|wincrypto) pkg CRT "$use";;
 	esac
 done
