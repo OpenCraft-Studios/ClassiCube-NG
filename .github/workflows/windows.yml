@@ -3,17 +3,27 @@ on: [workflow_call]
 jobs:
   build:
     timeout-minutes: 7
-    name: ${{ matrix.arch }}
+    name: ${{ matrix.arch }} - ${{ matrix.gfx }}
     runs-on: ubuntu-latest
     environment: Canary
+
+    env:
+      CFLAGS: -fno-stack-protector -DCC_NOMAIN -fno-ident
+      LDFLAGS: -nostartfiles -Wl,-emain_real
 
     strategy:
       fail-fast: false
       matrix:
+        arch: [x86_64]
+        gfx: [DirectX9, DirectX11, GL1]
         include:
-          - arch: x86_64
-            cflags: -fno-stack-protector -DCC_NOMAIN -fno-ident
-            ldflags: -nostartfiles -Wl,-emain_real
+          - gfx: DirectX9
+            gfxuse: d3d9
+          - gfx: DirectX11
+            gfxuse: d3d11
+          - gfx: GL1
+            gfxuse: gl1
+
     steps:
       - name: 📥 Fetch OpenCraft source code
         uses: actions/checkout@v7
@@ -31,38 +41,15 @@ jobs:
         shell: bash
         run: |
           set -- --cc '${{ matrix.arch }}-w64-mingw32-gcc' \
-            --cflags '${{ matrix.cflags }}' \
-            --ldflags '${{ matrix.ldflags }}'
+            --cflags '${{ env.CFLAGS }}' \
+            --ldflags '${{ env.LDFLAGS }}'
 
-          ./configure "$@" -- -* win32 d3d9
+          ./configure "$@" -- -* win32 ${{ matrix.gfxuse }}
           ninja
-          mv OpenCraft.exe OpenCraft-DirectX9.exe
-
-          ./configure "$@" -- -* win32 d3d11
-          ninja
-          mv OpenCraft.exe OpenCraft-DirectX11.exe
-
-          ./configure "$@" -- -* win32 gl1
-          ninja
-          mv OpenCraft.exe OpenCraft-GL1.exe
 
       - name: 📦 Upload binaries
         uses: actions/upload-artifact@v7
         with:
-          name: OpenCraft-DirectX9.exe
-          path: OpenCraft-DirectX9.exe
-          archive: false
-
-      - name: 📦 Upload binaries
-        uses: actions/upload-artifact@v7
-        with:
-          name: OpenCraft-DirectX11.exe
-          path: OpenCraft-DirectX11.exe
-          archive: false
-
-      - name: 📦 Upload binaries
-        uses: actions/upload-artifact@v7
-        with:
-          name: OpenCraft-GL1.exe
-          path: OpenCraft-GL1.exe
+          path: OpenCraft.exe
+          name: OpenCraft-${{ matrix.gfx }}.exe
           archive: false
