@@ -36,25 +36,23 @@ done
 
 exec > config.ninja.tmp
 
+var() { [ -n "$2" ] && printf '%-9s= %s\n' "$1" "$2" || printf '# variable %s is not set.\n' "$1"; }
 USE=$(misc/getuse x11 gl2 openal "$@")
 
-cat << VARIABLES
-builddir = $BUILDDIR
-version  = $(git describe --always --tags --abbrev=1 --dirty='*')
+var builddir "$BUILDDIR"
+var version  "$(git describe --always --tags --abbrev=1 --dirty='*')"
+var cc       "$CC"
+var ld       "$LD"
+var cppflags "$CPPFLAGS"
+var cflags   "$CFLAGS"
+var ldflags  "$LDFLAGS"
+var ldpath   "$LDPATH"
+var ldlibs   "$LDLIBS"
 
-cc       = $CC
-ld       = $LD
-
-cppflags = $CPPFLAGS
-cflags   = $CFLAGS
-
-ldflags  = $LDFLAGS
-ldpath   = $LDPATH
-ldlibs   = $LDLIBS
-
+cat << RULE
 build config.ninja: regenerate configure misc/getuse
   args = $ORIGINAL_ARGS
-VARIABLES
+RULE
 
 upper()        { echo "$*" | tr '[:lower:]' '[:upper:]'; }
 add_cppflags() { [ -z "$*" ] && return 0; printf 'cppflags = $cppflags %s\n' "$*"; }
