@@ -231,3 +231,5 @@ UpgradeLog*.htm
 
 # Watcom
 *.err
+
+config.ninja

@@ -1,0 +1,30 @@
+## Multiplatform graphic implementations
+
+build $builddir/Graphics_d3d11.o:   cc src/Graphics_D3D11.c
+build $builddir/Graphics_d3d9.o:    cc src/Graphics_D3D9.c
+build $builddir/Graphics_gl1.o:     cc src/Graphics_GL1.c
+build $builddir/Graphics_gl11.o:    cc src/Graphics_GL11.c
+build $builddir/Graphics_gl2.o:     cc src/Graphics_GL2.c
+build $builddir/Graphics_softfp.o:  cc src/Graphics_SoftFP.c
+build $builddir/Graphics_softgpu.o: cc src/Graphics_SoftGPU.c
+build $builddir/Graphics_softmin.o: cc src/Graphics_SoftMin.c
+
+## Platform specific APIs
+
+build $builddir/Graphics_3ds.o:       cc src/3ds/Graphics_3DS.c
+build $builddir/Graphics_dreamcast.o: cc src/dreamcast/Graphics_Dreamcast.c
+build $builddir/Graphics_gcwii.o:     cc src/gcwii/Graphics_GCWii.c
+build $builddir/Graphics_n64.o:       cc src/N64/Graphics_N64.c
+build $builddir/Graphics_nds.o:       cc src/NDS/Graphics_NDS.c
+build $builddir/Graphics_ps1.o:       cc src/ps1/Graphics_PS1.c
+build $builddir/Graphics_ps2.o:       cc src/ps2/Graphics_PS2.c
+build $builddir/Graphics_ps3.o:       cc src/ps3/Graphics_PS3.c
+build $builddir/Graphics_psp.o:       cc src/psp/Graphics_PSP.c
+build $builddir/Graphics_psvita.o:    cc src/psvita/Graphics_PSVita.c
+build $builddir/Graphics_saturn.o:    cc src/saturn/Graphics_Saturn.c
+build $builddir/Graphics_wiiu.o:      cc src/wiiu/Graphics_WiiU.c
+build $builddir/Graphics_xbox.o:      cc src/xbox/Graphics_Xbox.c
+build $builddir/Graphics_xbox360.o:   cc src/xbox360/Graphics_Xbox360.c
+
+# TODO: Implement Objective-C compilation
+# build $builddir/Graphics_metal.o: objc src/darwin/Graphics_Metal.m

@@ -1,0 +1,99 @@
+#!/bin/sh
+set -eu
+set -f
+
+trap 'rm -f config.ninja.tmp' EXIT
+
+quote() { printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g; s/\\\$/\$\$/g")"; }
+
+ORIGINAL_ARGS=
+for a; do ORIGINAL_ARGS="$ORIGINAL_ARGS $(quote "$a")"; done
+
+while [ $# -gt 0 ]; do
+	case $1 in
+		--cc)       CC=${2?missing value for $1};       shift 2 ;;
+		--ld)       LD=${2?missing value for $1};       shift 2 ;;
+		--cppflags) CPPFLAGS=${2?missing value for $1}; shift 2 ;;
+		--cflags)   CFLAGS=${2?missing value for $1};   shift 2 ;;
+		--ldflags)  LDFLAGS=${2?missing value for $1};  shift 2 ;;
+		--ldlibs)   LDLIBS=${2?missing value for $1};   shift 2 ;;
+		--builddir) BUILDDIR=${2?missing value for $1}; shift 2 ;;
+		--)         shift; break ;;
+		-*)         echo "$0: unrecognized option '$1'" >&2; exit 1 ;;
+		*)          break ;;
+	esac
+done
+
+: "${CC=$(command -v clang || command -v gcc || command -v cc)}"
+: "${LD=mold}"
+: "${CPPFLAGS=}"
+: "${CFLAGS=-Os -g0 -fno-ident -fvisibility=hidden -ffunction-sections -fdata-sections}"
+: "${LDFLAGS=-s -Wl,--gc-sections}"
+: "${LDLIBS=$(pkgconf --libs x11 xi)}"
+: "${LDPATH=}"
+: "${BUILDDIR=build}"
+: "${CC:?no C compiler found}"
+
+exec > config.ninja.tmp
+
+USE=$(misc/getuse gl1 openal "$@")
+
+cat << VARIABLES
+builddir = $BUILDDIR
+version  = $(git describe --always --tags --abbrev=1 --dirty='*')
+
+cc       = $CC
+ld       = $LD
+
+cppflags = $CPPFLAGS
+cflags   = $CFLAGS
+
+ldflags  = $LDFLAGS
+ldpath   = $LDPATH
+ldlibs   = $LDLIBS
+
+build config.ninja: regenerate configure misc/getuse
+  args = $ORIGINAL_ARGS
+VARIABLES
+
+upper()       { printf '%s' "$1" | tr a-z A-Z; }
+add_cppflag() { [ -z "$*" ] && return 0; printf 'cppflags = $cppflags %s\n' "$*"; }
+add_cflag()   { [ -z "$*" ] && return 0; printf 'cflags = $cflags %s\n' "$*"; }
+add_lib()     { [ -z "$*" ] && return 0; printf 'ldlibs = $ldlibs %s\n' "$*"; }
+
+gfx= aud=
+
+set_gfx_backend() {
+	case $1 in
+		gl1|gl11|gl2)
+			add_cppflag "$(pkgconf --cflags gl)"
+			add_lib     "$(pkgconf --libs gl)" ;;
+		d3d9|d3d11|softgpu|softfp|softmin) ;;
+		*) return 1 ;;
+	esac
+	add_cppflag "-DCC_GFX_BACKEND=CC_GFX_BACKEND_$(upper "$1")"
+	gfx=$1
+}
+
+set_aud_backend() {
+	case $1 in
+		openal|sles|winmm|null) ;;
+		*) return 1 ;;
+	esac
+	add_cppflag "-DCC_AUD_BACKEND=CC_AUD_BACKEND_$(upper "$1")"
+	aud=$1
+}
+
+for flag in $USE; do
+	printf '\n## -> %s\n' "$flag"
+	set_gfx_backend "$flag" && continue
+	set_aud_backend "$flag" && continue
+
+	echo "$0: unknown flag '$flag'" >&2
+	exit 1
+done
+
+: "${gfx:?no graphics backend}" "${aud:?no audio backend}"
+printf '\nGFXUSE = %s\nAUDUSE = %s\n' "$gfx" "$aud"
+
+mv config.ninja.tmp config.ninja

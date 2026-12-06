@@ -1,0 +1,21 @@
+ninja_required_version = 1.10
+include misc/rules.ninja
+include config.ninja
+
+## MODULES ---------------->
+include src/core.ninja
+include bearssl/module.ninja
+
+build OpenCraft: link $builddir/core.a $builddir/bearssl.a
+  ldlibs = -lm $ldlibs
+
+default OpenCraft
+
+# Everything to start coding right now
+build dev: phony .clangd $builddir/compile_commands.json
+
+build .clangd: clangd
+build $builddir/compile_commands.json: compdb build.ninja config.ninja src/core.ninja bearssl/module.ninja
+
+# Build root
+build all: phony OpenCraft dev

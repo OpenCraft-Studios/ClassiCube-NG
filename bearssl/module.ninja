@@ -1,0 +1,229 @@
+build $builddir/aes_big_cbcdec.o: cc bearssl/aes_big_cbcdec.c
+build $builddir/aes_big_cbcenc.o: cc bearssl/aes_big_cbcenc.c
+build $builddir/aes_big_ctr.o: cc bearssl/aes_big_ctr.c
+build $builddir/aes_big_ctrcbc.o: cc bearssl/aes_big_ctrcbc.c
+build $builddir/aes_big_dec.o: cc bearssl/aes_big_dec.c
+build $builddir/aes_big_enc.o: cc bearssl/aes_big_enc.c
+build $builddir/aes_common.o: cc bearssl/aes_common.c
+build $builddir/aes_x86ni.o: cc bearssl/aes_x86ni.c
+build $builddir/aes_x86ni_cbcdec.o: cc bearssl/aes_x86ni_cbcdec.c
+build $builddir/aes_x86ni_cbcenc.o: cc bearssl/aes_x86ni_cbcenc.c
+build $builddir/aes_x86ni_ctr.o: cc bearssl/aes_x86ni_ctr.c
+build $builddir/aes_x86ni_ctrcbc.o: cc bearssl/aes_x86ni_ctrcbc.c
+build $builddir/aesctr_drbg.o: cc bearssl/aesctr_drbg.c
+build $builddir/asn1enc.o: cc bearssl/asn1enc.c
+build $builddir/ccm.o: cc bearssl/ccm.c
+build $builddir/ccopy.o: cc bearssl/ccopy.c
+build $builddir/chacha20_ct.o: cc bearssl/chacha20_ct.c
+build $builddir/chacha20_sse2.o: cc bearssl/chacha20_sse2.c
+build $builddir/dec32be.o: cc bearssl/dec32be.c
+build $builddir/dec32le.o: cc bearssl/dec32le.c
+build $builddir/dec64be.o: cc bearssl/dec64be.c
+build $builddir/dec64le.o: cc bearssl/dec64le.c
+build $builddir/ec_all_m31.o: cc bearssl/ec_all_m31.c
+build $builddir/ec_c25519_i31.o: cc bearssl/ec_c25519_i31.c
+build $builddir/ec_c25519_m31.o: cc bearssl/ec_c25519_m31.c
+build $builddir/ec_c25519_m62.o: cc bearssl/ec_c25519_m62.c
+build $builddir/ec_c25519_m64.o: cc bearssl/ec_c25519_m64.c
+build $builddir/ec_curve25519.o: cc bearssl/ec_curve25519.c
+build $builddir/ec_default.o: cc bearssl/ec_default.c
+build $builddir/ec_p256_m31.o: cc bearssl/ec_p256_m31.c
+build $builddir/ec_p256_m62.o: cc bearssl/ec_p256_m62.c
+build $builddir/ec_p256_m64.o: cc bearssl/ec_p256_m64.c
+build $builddir/ec_prime_i31.o: cc bearssl/ec_prime_i31.c
+build $builddir/ec_secp256r1.o: cc bearssl/ec_secp256r1.c
+build $builddir/ec_secp384r1.o: cc bearssl/ec_secp384r1.c
+build $builddir/ec_secp521r1.o: cc bearssl/ec_secp521r1.c
+build $builddir/ecdsa_atr.o: cc bearssl/ecdsa_atr.c
+build $builddir/ecdsa_default_vrfy_asn1.o: cc bearssl/ecdsa_default_vrfy_asn1.c
+build $builddir/ecdsa_default_vrfy_raw.o: cc bearssl/ecdsa_default_vrfy_raw.c
+build $builddir/ecdsa_i31_bits.o: cc bearssl/ecdsa_i31_bits.c
+build $builddir/ecdsa_i31_vrfy_asn1.o: cc bearssl/ecdsa_i31_vrfy_asn1.c
+build $builddir/ecdsa_i31_vrfy_raw.o: cc bearssl/ecdsa_i31_vrfy_raw.c
+build $builddir/enc32be.o: cc bearssl/enc32be.c
+build $builddir/enc32le.o: cc bearssl/enc32le.c
+build $builddir/enc64be.o: cc bearssl/enc64be.c
+build $builddir/enc64le.o: cc bearssl/enc64le.c
+build $builddir/gcm.o: cc bearssl/gcm.c
+build $builddir/ghash_ctmul.o: cc bearssl/ghash_ctmul.c
+build $builddir/ghash_ctmul64.o: cc bearssl/ghash_ctmul64.c
+build $builddir/ghash_pclmul.o: cc bearssl/ghash_pclmul.c
+build $builddir/hmac.o: cc bearssl/hmac.c
+build $builddir/hmac_ct.o: cc bearssl/hmac_ct.c
+build $builddir/hmac_drbg.o: cc bearssl/hmac_drbg.c
+build $builddir/i31_add.o: cc bearssl/i31_add.c
+build $builddir/i31_bitlen.o: cc bearssl/i31_bitlen.c
+build $builddir/i31_decmod.o: cc bearssl/i31_decmod.c
+build $builddir/i31_decode.o: cc bearssl/i31_decode.c
+build $builddir/i31_decred.o: cc bearssl/i31_decred.c
+build $builddir/i31_encode.o: cc bearssl/i31_encode.c
+build $builddir/i31_fmont.o: cc bearssl/i31_fmont.c
+build $builddir/i31_iszero.o: cc bearssl/i31_iszero.c
+build $builddir/i31_moddiv.o: cc bearssl/i31_moddiv.c
+build $builddir/i31_modpow.o: cc bearssl/i31_modpow.c
+build $builddir/i31_modpow2.o: cc bearssl/i31_modpow2.c
+build $builddir/i31_montmul.o: cc bearssl/i31_montmul.c
+build $builddir/i31_mulacc.o: cc bearssl/i31_mulacc.c
+build $builddir/i31_muladd.o: cc bearssl/i31_muladd.c
+build $builddir/i31_ninv31.o: cc bearssl/i31_ninv31.c
+build $builddir/i31_reduce.o: cc bearssl/i31_reduce.c
+build $builddir/i31_rshift.o: cc bearssl/i31_rshift.c
+build $builddir/i31_sub.o: cc bearssl/i31_sub.c
+build $builddir/i31_tmont.o: cc bearssl/i31_tmont.c
+build $builddir/i32_div32.o: cc bearssl/i32_div32.c
+build $builddir/i62_modpow2.o: cc bearssl/i62_modpow2.c
+build $builddir/md5.o: cc bearssl/md5.c
+build $builddir/multihash.o: cc bearssl/multihash.c
+build $builddir/poly1305_ctmul.o: cc bearssl/poly1305_ctmul.c
+build $builddir/poly1305_ctmulq.o: cc bearssl/poly1305_ctmulq.c
+build $builddir/prf.o: cc bearssl/prf.c
+build $builddir/prf_md5sha1.o: cc bearssl/prf_md5sha1.c
+build $builddir/prf_sha256.o: cc bearssl/prf_sha256.c
+build $builddir/prf_sha384.o: cc bearssl/prf_sha384.c
+build $builddir/rsa_default_pkcs1_vrfy.o: cc bearssl/rsa_default_pkcs1_vrfy.c
+build $builddir/rsa_default_priv.o: cc bearssl/rsa_default_priv.c
+build $builddir/rsa_default_pub.o: cc bearssl/rsa_default_pub.c
+build $builddir/rsa_i31_pkcs1_vrfy.o: cc bearssl/rsa_i31_pkcs1_vrfy.c
+build $builddir/rsa_i31_priv.o: cc bearssl/rsa_i31_priv.c
+build $builddir/rsa_i31_pub.o: cc bearssl/rsa_i31_pub.c
+build $builddir/rsa_i62_pkcs1_vrfy.o: cc bearssl/rsa_i62_pkcs1_vrfy.c
+build $builddir/rsa_i62_priv.o: cc bearssl/rsa_i62_priv.c
+build $builddir/rsa_i62_pub.o: cc bearssl/rsa_i62_pub.c
+build $builddir/rsa_pkcs1_sig_unpad.o: cc bearssl/rsa_pkcs1_sig_unpad.c
+build $builddir/sha1.o: cc bearssl/sha1.c
+build $builddir/sha2big.o: cc bearssl/sha2big.c
+build $builddir/sha2small.o: cc bearssl/sha2small.c
+build $builddir/ssl_client.o: cc bearssl/ssl_client.c
+build $builddir/ssl_client_default_rsapub.o: cc bearssl/ssl_client_default_rsapub.c
+build $builddir/ssl_client_full.o: cc bearssl/ssl_client_full.c
+build $builddir/ssl_engine.o: cc bearssl/ssl_engine.c
+build $builddir/ssl_engine_default_aescbc.o: cc bearssl/ssl_engine_default_aescbc.c
+build $builddir/ssl_engine_default_aesccm.o: cc bearssl/ssl_engine_default_aesccm.c
+build $builddir/ssl_engine_default_aesgcm.o: cc bearssl/ssl_engine_default_aesgcm.c
+build $builddir/ssl_engine_default_chapol.o: cc bearssl/ssl_engine_default_chapol.c
+build $builddir/ssl_engine_default_ec.o: cc bearssl/ssl_engine_default_ec.c
+build $builddir/ssl_engine_default_ecdsa.o: cc bearssl/ssl_engine_default_ecdsa.c
+build $builddir/ssl_engine_default_rsavrfy.o: cc bearssl/ssl_engine_default_rsavrfy.c
+build $builddir/ssl_hashes.o: cc bearssl/ssl_hashes.c
+build $builddir/ssl_hs_client.o: cc bearssl/ssl_hs_client.c
+build $builddir/ssl_rec_cbc.o: cc bearssl/ssl_rec_cbc.c
+build $builddir/ssl_rec_ccm.o: cc bearssl/ssl_rec_ccm.c
+build $builddir/ssl_rec_chapol.o: cc bearssl/ssl_rec_chapol.c
+build $builddir/ssl_rec_gcm.o: cc bearssl/ssl_rec_gcm.c
+build $builddir/x509_minimal.o: cc bearssl/x509_minimal.c
+build $builddir/x509_minimal_full.o: cc bearssl/x509_minimal_full.c
+
+build $builddir/bearssl.a: thin_ar $builddir/aes_big_cbcdec.o $
+  $builddir/aes_big_cbcenc.o $
+  $builddir/aes_big_ctr.o $
+  $builddir/aes_big_ctrcbc.o $
+  $builddir/aes_big_dec.o $
+  $builddir/aes_big_enc.o $
+  $builddir/aes_common.o $
+  $builddir/aes_x86ni.o $
+  $builddir/aes_x86ni_cbcdec.o $
+  $builddir/aes_x86ni_cbcenc.o $
+  $builddir/aes_x86ni_ctr.o $
+  $builddir/aes_x86ni_ctrcbc.o $
+  $builddir/aesctr_drbg.o $
+  $builddir/asn1enc.o $
+  $builddir/ccm.o $
+  $builddir/ccopy.o $
+  $builddir/chacha20_ct.o $
+  $builddir/chacha20_sse2.o $
+  $builddir/dec32be.o $
+  $builddir/dec32le.o $
+  $builddir/dec64be.o $
+  $builddir/dec64le.o $
+  $builddir/ec_all_m31.o $
+  $builddir/ec_c25519_i31.o $
+  $builddir/ec_c25519_m31.o $
+  $builddir/ec_c25519_m62.o $
+  $builddir/ec_c25519_m64.o $
+  $builddir/ec_curve25519.o $
+  $builddir/ec_default.o $
+  $builddir/ec_p256_m31.o $
+  $builddir/ec_p256_m62.o $
+  $builddir/ec_p256_m64.o $
+  $builddir/ec_prime_i31.o $
+  $builddir/ec_secp256r1.o $
+  $builddir/ec_secp384r1.o $
+  $builddir/ec_secp521r1.o $
+  $builddir/ecdsa_atr.o $
+  $builddir/ecdsa_default_vrfy_asn1.o $
+  $builddir/ecdsa_default_vrfy_raw.o $
+  $builddir/ecdsa_i31_bits.o $
+  $builddir/ecdsa_i31_vrfy_asn1.o $
+  $builddir/ecdsa_i31_vrfy_raw.o $
+  $builddir/enc32be.o $
+  $builddir/enc32le.o $
+  $builddir/enc64be.o $
+  $builddir/enc64le.o $
+  $builddir/gcm.o $
+  $builddir/ghash_ctmul.o $
+  $builddir/ghash_ctmul64.o $
+  $builddir/ghash_pclmul.o $
+  $builddir/hmac.o $
+  $builddir/hmac_ct.o $
+  $builddir/hmac_drbg.o $
+  $builddir/i31_add.o $
+  $builddir/i31_bitlen.o $
+  $builddir/i31_decmod.o $
+  $builddir/i31_decode.o $
+  $builddir/i31_decred.o $
+  $builddir/i31_encode.o $
+  $builddir/i31_fmont.o $
+  $builddir/i31_iszero.o $
+  $builddir/i31_moddiv.o $
+  $builddir/i31_modpow.o $
+  $builddir/i31_modpow2.o $
+  $builddir/i31_montmul.o $
+  $builddir/i31_mulacc.o $
+  $builddir/i31_muladd.o $
+  $builddir/i31_ninv31.o $
+  $builddir/i31_reduce.o $
+  $builddir/i31_rshift.o $
+  $builddir/i31_sub.o $
+  $builddir/i31_tmont.o $
+  $builddir/i32_div32.o $
+  $builddir/i62_modpow2.o $
+  $builddir/md5.o $
+  $builddir/multihash.o $
+  $builddir/poly1305_ctmul.o $
+  $builddir/poly1305_ctmulq.o $
+  $builddir/prf.o $
+  $builddir/prf_md5sha1.o $
+  $builddir/prf_sha256.o $
+  $builddir/prf_sha384.o $
+  $builddir/rsa_default_pkcs1_vrfy.o $
+  $builddir/rsa_default_priv.o $
+  $builddir/rsa_default_pub.o $
+  $builddir/rsa_i31_pkcs1_vrfy.o $
+  $builddir/rsa_i31_priv.o $
+  $builddir/rsa_i31_pub.o $
+  $builddir/rsa_i62_pkcs1_vrfy.o $
+  $builddir/rsa_i62_priv.o $
+  $builddir/rsa_i62_pub.o $
+  $builddir/rsa_pkcs1_sig_unpad.o $
+  $builddir/sha1.o $
+  $builddir/sha2big.o $
+  $builddir/sha2small.o $
+  $builddir/ssl_client.o $
+  $builddir/ssl_client_default_rsapub.o $
+  $builddir/ssl_client_full.o $
+  $builddir/ssl_engine.o $
+  $builddir/ssl_engine_default_aescbc.o $
+  $builddir/ssl_engine_default_aesccm.o $
+  $builddir/ssl_engine_default_aesgcm.o $
+  $builddir/ssl_engine_default_chapol.o $
+  $builddir/ssl_engine_default_ec.o $
+  $builddir/ssl_engine_default_ecdsa.o $
+  $builddir/ssl_engine_default_rsavrfy.o $
+  $builddir/ssl_hashes.o $
+  $builddir/ssl_hs_client.o $
+  $builddir/ssl_rec_cbc.o $
+  $builddir/ssl_rec_ccm.o $
+  $builddir/ssl_rec_chapol.o $
+  $builddir/ssl_rec_gcm.o $
+  $builddir/x509_minimal.o $
+  $builddir/x509_minimal_full.o

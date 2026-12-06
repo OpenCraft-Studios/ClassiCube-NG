@@ -1,0 +1,5 @@
+build $builddir/Audio.o:        cc src/Audio.c
+build $builddir/Audio_null.o:   cc src/Audio_Null.c
+build $builddir/Audio_openal.o: cc src/Audio_OpenAL.c
+build $builddir/Audio_sles.o:   cc src/Audio_SLES.c
+build $builddir/Audio_winmm.o:  cc src/Audio_WinMM.c

@@ -1,0 +1,185 @@
+include src/audio.ninja
+include src/graphics.ninja
+
+build $builddir/Animations.o: cc src/Animations.c
+build $builddir/AxisLinesRenderer.o: cc src/AxisLinesRenderer.c
+build $builddir/Bitmap.o: cc src/Bitmap.c
+build $builddir/Block.o: cc src/Block.c
+build $builddir/BlockPhysics.o: cc src/BlockPhysics.c
+build $builddir/Builder.o: cc src/Builder.c
+build $builddir/Camera.o: cc src/Camera.c
+build $builddir/Certs.o: cc src/Certs.c
+build $builddir/Chat.o: cc src/Chat.c
+build $builddir/Commands.o: cc src/Commands.c
+build $builddir/Deflate.o: cc src/Deflate.c
+build $builddir/Drawer.o: cc src/Drawer.c
+build $builddir/Drawer2D.o: cc src/Drawer2D.c
+build $builddir/Entity.o: cc src/Entity.c
+build $builddir/EntityComponents.o: cc src/EntityComponents.c
+build $builddir/EntityRenderers.o: cc src/EntityRenderers.c
+build $builddir/EnvRenderer.o: cc src/EnvRenderer.c
+build $builddir/Event.o: cc src/Event.c
+build $builddir/ExtMath.o: cc src/ExtMath.c
+build $builddir/FancyLighting.o: cc src/FancyLighting.c
+build $builddir/Formats.o: cc src/Formats.c
+build $builddir/Game.o: cc src/Game.c
+build $builddir/GameVersion.o: cc src/GameVersion.c
+build $builddir/Generator.o: cc src/Generator.c
+build $builddir/Gui.o: cc src/Gui.c
+build $builddir/HeldBlockRenderer.o: cc src/HeldBlockRenderer.c
+build $builddir/Http_Worker.o: cc src/Http_Worker.c
+build $builddir/Input.o: cc src/Input.c
+build $builddir/InputHandler.o: cc src/InputHandler.c
+build $builddir/Inventory.o: cc src/Inventory.c
+build $builddir/IsometricDrawer.o: cc src/IsometricDrawer.c
+build $builddir/LBackend.o: cc src/LBackend.c
+build $builddir/LBackend_Android.o: cc src/LBackend_Android.c
+build $builddir/LScreens.o: cc src/LScreens.c
+build $builddir/LWeb.o: cc src/LWeb.c
+build $builddir/LWidgets.o: cc src/LWidgets.c
+build $builddir/Launcher.o: cc src/Launcher.c
+build $builddir/Lighting.o: cc src/Lighting.c
+build $builddir/Logger.o: cc src/Logger.c
+build $builddir/MapRenderer.o: cc src/MapRenderer.c
+build $builddir/MenuOptions.o: cc src/MenuOptions.c
+build $builddir/Menus.o: cc src/Menus.c
+build $builddir/Model.o: cc src/Model.c
+build $builddir/Options.o: cc src/Options.c
+build $builddir/PackedCol.o: cc src/PackedCol.c
+build $builddir/Particle.o: cc src/Particle.c
+build $builddir/Physics.o: cc src/Physics.c
+build $builddir/Picking.o: cc src/Picking.c
+build $builddir/Platform_Posix.o: cc src/Platform_Posix.c
+build $builddir/Platform_Windows.o: cc src/Platform_Windows.c
+build $builddir/PluginAPI.o: cc src/PluginAPI.c
+build $builddir/Protocol.o: cc src/Protocol.c
+build $builddir/Queue.o: cc src/Queue.c
+build $builddir/Resources.o: cc src/Resources.c
+build $builddir/SSL.o: cc src/SSL.c
+build $builddir/Screens.o: cc src/Screens.c
+build $builddir/SelOutlineRenderer.o: cc src/SelOutlineRenderer.c
+build $builddir/SelectionBox.o: cc src/SelectionBox.c
+build $builddir/Server.o: cc src/Server.c
+build $builddir/Stream.o: cc src/Stream.c
+build $builddir/String.o: cc src/String.c
+build $builddir/SystemFonts.o: cc src/SystemFonts.c
+build $builddir/TexturePack.o: cc src/TexturePack.c
+build $builddir/TouchUI.o: cc src/TouchUI.c
+build $builddir/Utils.o: cc src/Utils.c
+build $builddir/Vectors.o: cc src/Vectors.c
+build $builddir/Vorbis.o: cc src/Vorbis.c
+build $builddir/Widgets.o: cc src/Widgets.c
+build $builddir/Window_SDL2.o: cc src/Window_SDL2.c
+build $builddir/Window_SDL3.o: cc src/Window_SDL3.c
+build $builddir/Window_Terminal.o: cc src/Window_Terminal.c
+build $builddir/Window_Wayland.o: cc src/Window_Wayland.c
+build $builddir/Window_Win.o: cc src/Window_Win.c
+build $builddir/Window_X11.o: cc src/Window_X11.c
+build $builddir/World.o: cc src/World.c
+build $builddir/_autofit.o: cc src/_autofit.c
+build $builddir/_cff.o: cc src/_cff.c
+build $builddir/_ftbase.o: cc src/_ftbase.c
+build $builddir/_ftbitmap.o: cc src/_ftbitmap.c
+build $builddir/_ftglyph.o: cc src/_ftglyph.c
+build $builddir/_ftinit.o: cc src/_ftinit.c
+build $builddir/_ftsynth.o: cc src/_ftsynth.c
+build $builddir/_psaux.o: cc src/_psaux.c
+build $builddir/_pshinter.o: cc src/_pshinter.c
+build $builddir/_psmodule.o: cc src/_psmodule.c
+build $builddir/_sfnt.o: cc src/_sfnt.c
+build $builddir/_smooth.o: cc src/_smooth.c
+build $builddir/_truetype.o: cc src/_truetype.c
+build $builddir/_type1.o: cc src/_type1.c
+
+build $builddir/core.a: thin_ar $builddir/Animations.o $
+  $builddir/Audio.o $
+  $builddir/Audio_${AUDUSE}.o $
+  $builddir/AxisLinesRenderer.o $
+  $builddir/Bitmap.o $
+  $builddir/Block.o $
+  $builddir/BlockPhysics.o $
+  $builddir/Builder.o $
+  $builddir/Camera.o $
+  $builddir/Certs.o $
+  $builddir/Chat.o $
+  $builddir/Commands.o $
+  $builddir/Deflate.o $
+  $builddir/Drawer.o $
+  $builddir/Drawer2D.o $
+  $builddir/Entity.o $
+  $builddir/EntityComponents.o $
+  $builddir/EntityRenderers.o $
+  $builddir/EnvRenderer.o $
+  $builddir/Event.o $
+  $builddir/ExtMath.o $
+  $builddir/FancyLighting.o $
+  $builddir/Formats.o $
+  $builddir/Game.o $
+  $builddir/GameVersion.o $
+  $builddir/Generator.o $
+  $builddir/Graphics_${GFXUSE}.o $
+  $builddir/Gui.o $
+  $builddir/HeldBlockRenderer.o $
+  $builddir/Http_Worker.o $
+  $builddir/Input.o $
+  $builddir/InputHandler.o $
+  $builddir/Inventory.o $
+  $builddir/IsometricDrawer.o $
+  $builddir/LBackend.o $
+  $builddir/LBackend_Android.o $
+  $builddir/LScreens.o $
+  $builddir/LWeb.o $
+  $builddir/LWidgets.o $
+  $builddir/Launcher.o $
+  $builddir/Lighting.o $
+  $builddir/Logger.o $
+  $builddir/MapRenderer.o $
+  $builddir/MenuOptions.o $
+  $builddir/Menus.o $
+  $builddir/Model.o $
+  $builddir/Options.o $
+  $builddir/PackedCol.o $
+  $builddir/Particle.o $
+  $builddir/Physics.o $
+  $builddir/Picking.o $
+  $builddir/Platform_Posix.o $
+  $builddir/Platform_Windows.o $
+  $builddir/PluginAPI.o $
+  $builddir/Protocol.o $
+  $builddir/Queue.o $
+  $builddir/Resources.o $
+  $builddir/SSL.o $
+  $builddir/Screens.o $
+  $builddir/SelOutlineRenderer.o $
+  $builddir/SelectionBox.o $
+  $builddir/Server.o $
+  $builddir/Stream.o $
+  $builddir/String.o $
+  $builddir/SystemFonts.o $
+  $builddir/TexturePack.o $
+  $builddir/TouchUI.o $
+  $builddir/Utils.o $
+  $builddir/Vectors.o $
+  $builddir/Vorbis.o $
+  $builddir/Widgets.o $
+  $builddir/Window_SDL2.o $
+  $builddir/Window_SDL3.o $
+  $builddir/Window_Terminal.o $
+  $builddir/Window_Wayland.o $
+  $builddir/Window_Win.o $
+  $builddir/Window_X11.o $
+  $builddir/World.o $
+  $builddir/_autofit.o $
+  $builddir/_cff.o $
+  $builddir/_ftbase.o $
+  $builddir/_ftbitmap.o $
+  $builddir/_ftglyph.o $
+  $builddir/_ftinit.o $
+  $builddir/_ftsynth.o $
+  $builddir/_psaux.o $
+  $builddir/_pshinter.o $
+  $builddir/_psmodule.o $
+  $builddir/_sfnt.o $
+  $builddir/_smooth.o $
+  $builddir/_truetype.o $
+  $builddir/_type1.o

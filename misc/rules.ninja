@@ -1,0 +1,38 @@
+# Colors!
+RESET    = [0m
+HEADER   = [1;92m
+CYAN     = [1;96m
+MAGENTA  = [1;95m
+YELLOW   = [1;93m
+DIM      = [2m
+
+rule cc
+  command         = $cc $cppflags $cflags -MMD -MF $out.d -c $in -o $out
+  depfile         = $out.d
+  deps            = gcc
+  description     = ${HEADER}   Compiling${RESET} $in ${DIM}$version${RESET}
+
+rule link
+  command         = $cc -fuse-ld=$ld $ldflags @$out.rsp $ldpath $ldlibs -o $out
+  rspfile         = $out.rsp
+  rspfile_content = $in
+  description     = ${CYAN}     Linking ${RESET}$out
+
+rule regenerate
+  command         = ./configure $args
+  generator       = 1
+  description     = ${YELLOW}  Generating ${RESET}$out
+
+rule compdb
+  command         = ninja -t compdb cc > $out
+  description     = ${MAGENTA}    Indexing ${RESET}$out
+
+rule thin_ar
+  command         = rm -f $out && ar rcsT $out @$out.rsp
+  rspfile         = $out.rsp
+  rspfile_content = $in
+  description     = ${MAGENTA}   Archiving ${RESET}$out
+
+rule clangd
+  command         = { printf 'CompileFlags:\n  CompilationDatabase: build' } > $out
+  description     = ${YELLOW}  Generating ${RESET}$out
