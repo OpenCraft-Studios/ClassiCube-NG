@@ -1,5 +1,6 @@
 include src/audio.ninja
 include src/graphics.ninja
+include src/window.ninja
 
 build $builddir/Animations.o: cc src/Animations.c
 build $builddir/AxisLinesRenderer.o: cc src/AxisLinesRenderer.c
@@ -69,12 +70,6 @@ build $builddir/Utils.o: cc src/Utils.c
 build $builddir/Vectors.o: cc src/Vectors.c
 build $builddir/Vorbis.o: cc src/Vorbis.c
 build $builddir/Widgets.o: cc src/Widgets.c
-build $builddir/Window_SDL2.o: cc src/Window_SDL2.c
-build $builddir/Window_SDL3.o: cc src/Window_SDL3.c
-build $builddir/Window_Terminal.o: cc src/Window_Terminal.c
-build $builddir/Window_Wayland.o: cc src/Window_Wayland.c
-build $builddir/Window_Win.o: cc src/Window_Win.c
-build $builddir/Window_X11.o: cc src/Window_X11.c
 build $builddir/World.o: cc src/World.c
 build $builddir/_autofit.o: cc src/_autofit.c
 build $builddir/_cff.o: cc src/_cff.c
@@ -91,9 +86,12 @@ build $builddir/_smooth.o: cc src/_smooth.c
 build $builddir/_truetype.o: cc src/_truetype.c
 build $builddir/_type1.o: cc src/_type1.c
 
-build $builddir/core.a: thin_ar $builddir/Animations.o $
-  $builddir/Audio.o $
+build $builddir/core.a: thin_ar $
   $builddir/Audio_${AUDUSE}.o $
+  $builddir/Graphics_${GFXUSE}.o $
+  $builddir/Window_${WINUSE}.o $
+  $builddir/Animations.o $
+  $builddir/Audio.o $
   $builddir/AxisLinesRenderer.o $
   $builddir/Bitmap.o $
   $builddir/Block.o $
@@ -117,7 +115,6 @@ build $builddir/core.a: thin_ar $builddir/Animations.o $
   $builddir/Game.o $
   $builddir/GameVersion.o $
   $builddir/Generator.o $
-  $builddir/Graphics_${GFXUSE}.o $
   $builddir/Gui.o $
   $builddir/HeldBlockRenderer.o $
   $builddir/Http_Worker.o $
@@ -162,12 +159,6 @@ build $builddir/core.a: thin_ar $builddir/Animations.o $
   $builddir/Vectors.o $
   $builddir/Vorbis.o $
   $builddir/Widgets.o $
-  $builddir/Window_SDL2.o $
-  $builddir/Window_SDL3.o $
-  $builddir/Window_Terminal.o $
-  $builddir/Window_Wayland.o $
-  $builddir/Window_Win.o $
-  $builddir/Window_X11.o $
   $builddir/World.o $
   $builddir/_autofit.o $
   $builddir/_cff.o $

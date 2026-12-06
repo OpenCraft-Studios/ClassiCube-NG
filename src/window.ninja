@@ -1,0 +1,42 @@
+## Generic graphic implementations
+build $builddir/Window_sdl2.o:     cc src/Window_SDL2.c
+build $builddir/Window_sdl3.o:     cc src/Window_SDL3.c
+build $builddir/Window_terminal.o: cc src/Window_Terminal.c
+build $builddir/Window_wayland.o:  cc src/Window_Wayland.c
+build $builddir/Window_win32.o:    cc src/Window_Win.c
+build $builddir/Window_x11.o:      cc src/Window_X11.c
+
+## Platform specific APIs
+build $builddir/Window_3ds.o:         cc src/3ds/Window_3DS.c
+build $builddir/Window_32x.o:         cc src/32x/Window_32x.c
+build $builddir/Window_amiga.o:       cc src/amiga/Window_Amiga.c
+build $builddir/Window_android.o:     cc src/android/Window_Android.c
+build $builddir/Window_atari.o:       cc src/atari_st/Window_Atari.c
+build $builddir/Window_dreamcast.o:   cc src/dreamcast/Window_Dreamcast.c
+build $builddir/Window_gba.o:         cc src/gba/Window_GBA.c
+build $builddir/Window_gcwii.o:       cc src/gcwii/Window_GCWii.c
+build $builddir/Window_mac-classic.o: cc src/macclassic/Window_MacClassic.c
+build $builddir/Window_msdos.o:       cc src/msdos/Window_MSDOS.c
+build $builddir/Window_n64.o:         cc src/n64/Window_N64.c
+build $builddir/Window_nds.o:         cc src/nds/Window_NDS.c
+build $builddir/Window_os2.o:         cc src/os2/Window_OS2.c
+build $builddir/Window_ps1.o:         cc src/ps1/Window_PS1.c
+build $builddir/Window_ps2.o:         cc src/ps2/Window_PS2.c
+build $builddir/Window_ps3.o:         cc src/ps3/Window_PS3.c
+build $builddir/Window_ps4.o:         cc src/ps4/Window_PS4.c
+build $builddir/Window_psp.o:         cc src/psp/Window_PSP.c
+build $builddir/Window_psvita.o:      cc src/psvita/Window_PSVita.c
+build $builddir/Window_saturn.o:      cc src/saturn/Window_Saturn.c
+build $builddir/Window_switch.o:      cc src/switch/Window_Switch.c
+build $builddir/Window_symbian.o:     cc src/symbian/Window_Symbian.c
+build $builddir/Window_web.o:         cc src/webclient/Window_Web.c
+build $builddir/Window_wiiu.o:        cc src/wiiu/Window_WiiU.c
+build $builddir/Window_wince.o:       cc src/wince/Window_WinCE.c
+build $builddir/Window_xbox.o:        cc src/xbox/Window_Xbox.c
+build $builddir/Window_xbox360.o:     cc src/xbox/Window_Xbox360.c
+
+
+# TODO: build $builddir/Window_cocoa.o: cc src/macos/Window_cocoa.m
+# TODO: build $builddir/Window_beos.o: cxx src/beos/Window_BeOS.cpp
+# TODO: build $builddir/Window_ios.o: objc src/ios/Window_ios.c
+# TODO: build $builddir/Window_uwp.o: cxx src/UWP/Window_UWP.cpp

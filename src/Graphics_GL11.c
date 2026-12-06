@@ -6,7 +6,7 @@
 #include "Window.h"
 #define CC_SCRATCH_VBS_ARE_DYNAMIC
 
-/* 
+/*
   This is the OpenGL 1.1 specific backend, that uses display lists for static geometry.
   Although the normal OpenGL can fallback to a 1.1 mode, it uses client side vertex arrays.
   So this backend may potentially be faster on a small number of old GPUs.
@@ -65,12 +65,12 @@ void Gfx_DeleteIb(GfxResourceID* ib) { }
 /*########################################################################################################################*
 *------------------------------------------------------Vertex buffers-----------------------------------------------------*
 *#########################################################################################################################*/
-static GfxResourceID Gfx_AllocStaticVb(VertexFormat fmt, int count) { 
-	return uint_to_ptr(glGenLists(1)); 
+static GfxResourceID Gfx_AllocStaticVb(VertexFormat fmt, int count) {
+	return uint_to_ptr(glGenLists(1));
 }
 
-void Gfx_BindVb(GfxResourceID vb) { 
-	activeList = ptr_to_uint(vb); 
+void Gfx_BindVb(GfxResourceID vb) {
+	activeList = ptr_to_uint(vb);
 }
 
 void Gfx_DeleteVb(GfxResourceID* vb) {
@@ -214,8 +214,8 @@ void Gfx_DrawVb_IndexedTris(int verticesCount) {
 	glDrawElements(GL_TRIANGLES, ICOUNT(verticesCount), GL_UNSIGNED_SHORT, gl_indices);
 }
 
-void Gfx_DrawIndexedTris_T2fC4b(int verticesCount, int startVertex, DrawHints hints) { 
-	glCallList(activeList); 
+void Gfx_DrawIndexedTris_T2fC4b(int verticesCount, int startVertex, DrawHints hints) {
+	glCallList(activeList);
 }
 
 
@@ -223,7 +223,7 @@ void Gfx_DrawIndexedTris_T2fC4b(int verticesCount, int startVertex, DrawHints hi
 *---------------------------------------------------------Textures--------------------------------------------------------*
 *#########################################################################################################################*/
 void Gfx_BindTexture(GfxResourceID texId) {
-	glBindTexture(GL_TEXTURE_2D, ptr_to_uint(id));
+	glBindTexture(GL_TEXTURE_2D, ptr_to_uint(texId));
 }
 
 
@@ -237,9 +237,9 @@ void Gfx_SetFog(cc_bool enabled) {
 
 static void SetFogColor(PackedCol color) {
 	float rgba[4];
-	rgba[0] = PackedCol_R(color) / 255.0f; 
+	rgba[0] = PackedCol_R(color) / 255.0f;
 	rgba[1] = PackedCol_G(color) / 255.0f;
-	rgba[2] = PackedCol_B(color) / 255.0f; 
+	rgba[2] = PackedCol_B(color) / 255.0f;
 	rgba[3] = PackedCol_A(color) / 255.0f;
 
 	glFogfv(GL_FOG_COLOR, rgba);
@@ -264,7 +264,7 @@ static void SetAlphaTest(cc_bool enabled) {
 
 void Gfx_DepthOnlyRendering(cc_bool depthOnly) {
     DefaultDepthOnlyRendering(depthOnly);
-	
+
 	if (depthOnly) { glDisable(GL_TEXTURE_2D); } else { glEnable(GL_TEXTURE_2D); }
 }
 
