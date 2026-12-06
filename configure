@@ -89,8 +89,9 @@ do
 			add ldflags  '-mwindows'
 			add ldlibs   '-lwinmm';;
 
-		gl*)     pkg GFX "$use" gl;;
-		soft*)   pkg GFX "$use";;
+		d3d9|d3d11) pkg GFX "$use";;
+		gl*)        pkg GFX "$use" gl;;
+		soft*)      pkg GFX "$use";;
 
 		openal|sles|null) pkg AUD "$use";;
 		openssl|applesec|android|wincrypto) pkg CRT "$use";;
