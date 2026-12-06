@@ -56,77 +56,37 @@ build config.ninja: regenerate configure misc/getuse
   args = $ORIGINAL_ARGS
 VARIABLES
 
-upper()        { printf '%s' "$1" | tr a-z A-Z; }
+upper()        { echo "$*" | tr '[:lower:]' '[:upper:]'; }
 add_cppflags() { [ -z "$*" ] && return 0; printf 'cppflags = $cppflags %s\n' "$*"; }
-add_cflags()   { [ -z "$*" ] && return 0; printf 'cflags = $cflags %s\n' "$*"; }
-add_ldlibs()   { [ -z "$*" ] && return 0; printf 'ldlibs = $ldlibs %s\n' "$*"; }
-add_libs()     { add_ldlibs "$(pkgconf --libs $@)"; }
-add_libflags() { add_cppflags "$(pkgconf --cflags $@)"; }
+add_ldlibs()   { [ -z "$*" ] && return 0; printf 'ldlibs   = $ldlibs   %s\n' "$*"; }
 
-gfx= aud= win=
+# pkg WIN sdl2 <libs>
+pkg() {
+	printf '%-9s= %s\n' "$1USE" "$2"
+	add_cppflags "-DCC_$1_BACKEND=CC_$1_BACKEND_$(upper "$2")"
+	shift 2
 
-set_gfx_backend() {
-	case $1 in
-		gl1|gl11|gl2)
-			add_libflags gl
-			add_libs     gl ;;
-		d3d9|d3d11|softgpu|softfp|softmin) ;;
-		*) return 1 ;;
-	esac
-	add_cppflags "-DCC_GFX_BACKEND=CC_GFX_BACKEND_$(upper "$1")"
-	gfx=$1
+	[ $# -eq 0 ] && return 0
+	add_cppflags "$(pkgconf --cflags $@)"
+	add_ldlibs   "$(pkgconf --libs $@)"
 }
 
-set_aud_backend() {
-	case $1 in
-		openal|sles|winmm|null) ;;
-		*) return 1 ;;
+USE=$(misc/getuse openssl x11 gl2 openal "$@")
+for use in $USE
+do
+	printf '\n## -> %s\n' "$use"
+	case "$use" in
+		sdl2)    pkg WIN "$use" sdl2;;
+		sdl3)    pkg WIN "$use" sdl3;;
+		x11)     pkg WIN "$use" x11 xi;;
+		wayland) pkg WIN "$use" wayland-client wayland-cursor wayland-egl xkbcommon egl gl;;
+
+		gl*)     pkg GFX "$use" gl;;
+		soft*)   pkg GFX "$use";;
+
+		openal|sles|winmm|null) pkg AUD "$use";;
+		openssl|applesec|android|wincrypto) pkg CRT "$use";;
 	esac
-	add_cppflags "-DCC_AUD_BACKEND=CC_AUD_BACKEND_$(upper "$1")"
-	aud=$1
-}
-
-set_win_backend() {
-	case $1 in
-		sdl2)
-			add_libflags sdl2
-			add_libs     sdl2 ;;
-		sdl3)
-			add_libflags sdl3
-			add_libs     sdl3 ;;
-		wayland)
-			add_cppflags '-DCC_BUILD_EGL'
-			add_libs     'wayland-client' 'wayland-cursor' 'wayland-egl' 'xkbcommon' 'egl' 'gl'
-			add_ldlibs   '-lpthread' '-lcurl' '-ldl' ;;
-		x11)
-			add_libs 'x11' 'xi' ;;
-		*) return 1 ;;
-	esac
-	add_cppflags "-DCC_WIN_BACKEND=CC_WIN_BACKEND_$(upper "$1")"
-	win=$1
-}
-
-set_crt_backend() {
-	case $1 in
-		openssl|applesec|android|wincrypto) ;;
-		*) return 1 ;;
-	esac
-	add_cppflags "-DCC_CRT_BACKEND=CC_CRT_BACKEND_$(upper "$1")"
-	aud=$1
-}
-
-for flag in $USE; do
-	printf '\n## -> %s\n' "$flag"
-	set_gfx_backend "$flag" && continue
-	set_aud_backend "$flag" && continue
-	set_crt_backend "$flag" && continue
-	set_win_backend "$flag" && continue
-
-	echo "$0: unknown flag '$flag'" >&2
-	exit 1
 done
-
-: "${gfx:?no graphics backend}" "${aud:?no audio backend}" "${win:?no window backend}"
-printf '\nGFXUSE = %s\nAUDUSE = %s\nWINUSE = %s\n' "$gfx" "$aud" "$win"
 
 mv config.ninja.tmp config.ninja
