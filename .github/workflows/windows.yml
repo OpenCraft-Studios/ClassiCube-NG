@@ -1,0 +1,68 @@
+on: [workflow_call]
+
+jobs:
+  build:
+    timeout-minutes: 7
+    name: ${{ matrix.arch }}
+    runs-on: ubuntu-latest
+    environment: Canary
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            cflags: -fno-stack-protector -DCC_NOMAIN -fno-ident
+            ldflags: -nostartfiles -Wl,-emain_real
+    steps:
+      - name: 📥 Fetch OpenCraft source code
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: 🛠️ Setup MinGW toolchain
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gcc-mingw-w64-x86-64
+
+      - name: 🔨 Compile
+        shell: bash
+        run: |
+          set -- --cc '${{ matrix.arch }}-w64-mingw32-gcc' \
+            --cflags '${{ matrix.cflags }}' \
+            --ldflags '${{ matrix.ldflags }}'
+
+          ./configure "$@" -- -* win32 d3d9
+          ninja
+          mv OpenCraft.exe OpenCraft-DirectX9.exe
+
+          ./configure "$@" -- -* win32 d3d11
+          ninja
+          mv OpenCraft.exe OpenCraft-DirectX11.exe
+
+          ./configure "$@" -- -* win32 gl1
+          ninja
+          mv OpenCraft.exe OpenCraft-GL1.exe
+
+      - name: 📦 Upload binaries
+        uses: actions/upload-artifact@v7
+        with:
+          name: OpenCraft-DirectX9.exe
+          path: OpenCraft-DirectX9.exe
+          archive: false
+
+      - name: 📦 Upload binaries
+        uses: actions/upload-artifact@v7
+        with:
+          name: OpenCraft-DirectX11.exe
+          path: OpenCraft-DirectX11.exe
+          archive: false
+
+      - name: 📦 Upload binaries
+        uses: actions/upload-artifact@v7
+        with:
+          name: OpenCraft-GL1.exe
+          path: OpenCraft-GL1.exe
+          archive: false
