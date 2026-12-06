@@ -1,0 +1,32 @@
+name: Audit Request
+description: Some file may need a double check
+title: "[AUDIT] "
+type: "Audit Request"
+
+body:
+  - type: input
+    id: target-file
+    attributes:
+      label: Which one?
+      placeholder: "src/example.cpp"
+    validations:
+      required: true
+
+  - type: textarea
+    id: reason
+    attributes:
+      label: Explain why this needs audit
+      description: What looks wrong? Bad code, questionable design, potential bugs, or just something that feels off?
+      placeholder: |
+        This file looks a bit messy...
+        Maybe there's something worth looking into.
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Anything else?
+      description: Do you got something else to add?
+    validations:
+      required: false
