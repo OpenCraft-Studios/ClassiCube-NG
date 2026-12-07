@@ -40,7 +40,7 @@ static void VP_Load(VertexProgram* vp, const u8* source) {
 	rsxVertexProgram* prog = (rsxVertexProgram*)source;
 	vp->prog = prog;
 
-	RSX_upload_VS(context, &vp->offset, 
+	RSX_upload_VS(context, &vp->offset,
 					source + prog->ucode_off,
 					prog->num_insn * VS_INS_SIZE);
 }
@@ -54,11 +54,11 @@ static void LoadVertexPrograms(void) {
 static void VP_SwitchActive(void) {
 	int index = gfx_format == VERTEX_FORMAT_TEXTURED ? 1 : 0;
 	if (textureOffseting) index = 2;
-	
+
 	VertexProgram* VP = &VP_list[index];
 	if (VP == VP_active) return;
 	VP_active = VP;
-	
+
 	RSX_set_active_VS(context, VP->offset, VP->prog);
 }
 
@@ -81,6 +81,7 @@ extern const u8 ps_coloured_exp_fpo[];
 
 static FragmentProgram  FP_list[8];
 static FragmentProgram* FP_active;
+static void* active_tex;
 
 
 static void FP_Load(FragmentProgram* fp, const u8* source) {
@@ -89,7 +90,7 @@ static void FP_Load(FragmentProgram* fp, const u8* source) {
 
 	u32 size    = prog->num_insn * 16;
 	void* ucode = source + prog->ucode_off;
-	
+
 	u32* buffer = (u32*)rsxMemalign(128, size);
 	Mem_Copy(buffer, ucode, size);
 	gcmAddressToOffset(buffer, &fp->offset);
@@ -118,20 +119,22 @@ static void FP_UpdateUniforms(void) {
 	values[3] = gfx_fogMode == FOG_LINEAR ? (1.0f / gfx_fogEnd) : -gfx_fogDensity;
 	// TODO: use rsxSetFogMode and rsxSetFogParams? is it actually any faster?
 
-	rsxSetFragmentProgramParameter(context, FP->prog, FP->fog_state, 
+	rsxSetFragmentProgramParameter(context, FP->prog, FP->fog_state,
 									values, FP->offset, GCM_LOCATION_RSX);
 }
 
 static void FP_SwitchActive(void) {
+	int textured = gfx_format == VERTEX_FORMAT_TEXTURED && active_tex;
+
 	int fog   = gfx_fogEnabled ? (gfx_fogMode + 1) : 0;
-	int base  = gfx_format == VERTEX_FORMAT_TEXTURED ? 4 : 0;
+	int base  = textured ? 4 : 0;
 	int index = base + fog;
 
 	FragmentProgram* FP = &FP_list[index];
 	if (!FP) Process_Abort2(index, "missing FP shader");
 	if (FP == FP_active) return;
 	FP_active = FP;
-	
+
 	rsxLoadFragmentProgramLocation(context, FP->prog, FP->offset, GCM_LOCATION_RSX);
 	FP_UpdateUniforms();
 }
@@ -189,7 +192,7 @@ static void WaitRSXIdle(void) {
 }
 
 static void ConfigureVideo(void) {
-    WaitRSXIdle();
+	WaitRSXIdle();
 
 	videoState state;
 	videoGetState(0, 0, &state);
@@ -198,7 +201,7 @@ static void ConfigureVideo(void) {
 	vconfig.resolution = state.displayMode.resolution;
 	vconfig.format     = VIDEO_BUFFER_FORMAT_XRGB;
 	vconfig.pitch      = DisplayInfo.Width * sizeof(u32);
-	
+
 	videoConfigure(0, &vconfig, NULL, 0);
 }
 
@@ -210,7 +213,7 @@ static void SetupBlendingState(void) {
 static void AllocColorSurface(u32 i) {
 	color_pitch     = DisplayInfo.Width * 4;
 	color_buffer[i] = (u32*)rsxMemalign(64, DisplayInfo.Height * color_pitch);
-	
+
 	gcmAddressToOffset(color_buffer[i], &color_offset[i]);
 	gcmSetDisplayBuffer(i, color_offset[i], color_pitch,
 		DisplayInfo.Width, DisplayInfo.Height);
@@ -219,7 +222,7 @@ static void AllocColorSurface(u32 i) {
 static void AllocDepthSurface(void) {
 	depth_pitch  = DisplayInfo.Width * 4;
 	depth_buffer = (u32*)rsxMemalign(64, DisplayInfo.Height * depth_pitch);
-	
+
 	gcmAddressToOffset(depth_buffer, &depth_offset);
 }
 
@@ -267,20 +270,20 @@ static void InitGfxContext(void) {
 	Gfx.MaxTexHeight = 2048;
 	Gfx.MaxTexSize   = 1024 * 1024;
 	Gfx.Created      = true;
-	
+
 	// https://github.com/ps3dev/PSL1GHT/blob/master/ppu/include/rsx/rsx.h#L30
 	CreateContext();
 	ConfigureVideo();
 	gcmSetFlipMode(GCM_FLIP_VSYNC);
-	
+
 	AllocColorSurface(0);
 	AllocColorSurface(1);
 	AllocDepthSurface();
 	gcmResetFlipStatus();
-	
+
 	SetupBlendingState();
 	SetRenderTarget(cur_fb);
-	
+
 	LoadVertexPrograms();
 	LoadFragmentPrograms();
 }
@@ -289,7 +292,7 @@ static GfxResourceID white_square;
 void Gfx_Create(void) {
 	// TODO rethink all this
 	if (!Gfx.Created) InitGfxContext();
-	
+
 	gfx_format = -1;
 	Gfx.NonPowTwoTexturesSupport = GFX_NONPOW2_UPLOAD;
 }
@@ -303,7 +306,7 @@ cc_bool Gfx_GetUIOptions(struct MenuOptionsScreen* s) { return false; }
 
 static void Gfx_RestoreState(void) {
 	InitDefaultResources();
-	
+
 	// 1x1 dummy white texture
 	struct Bitmap bmp;
 	BitmapCol pixels[1] = { BITMAPCOLOR_WHITE };
@@ -312,7 +315,7 @@ static void Gfx_RestoreState(void) {
 }
 
 static void Gfx_FreeState(void) {
-	FreeDefaultResources(); 
+	FreeDefaultResources();
 	Gfx_DeleteTexture(&white_square);
 }
 
@@ -326,7 +329,7 @@ u32* Gfx_AllocImage(u32* offset, s32 w, s32 h) {
 void Gfx_TransferImage(u32 offset, s32 w, s32 h) {
 	rsxSetTransferImage(context, GCM_TRANSFER_LOCAL_TO_LOCAL,
 		color_offset[cur_fb], color_pitch, 0, 0,
-		offset,               w * 4,       0, 0, 
+		offset,               w * 4,       0, 0,
 		w, h, 4);
 }
 
@@ -370,7 +373,7 @@ static void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
 }
 
 void Gfx_DepthOnlyRendering(cc_bool depthOnly) {
-    DefaultDepthOnlyRendering(depthOnly);
+	DefaultDepthOnlyRendering(depthOnly);
 }
 
 
@@ -410,109 +413,6 @@ void Gfx_CalcPerspectiveMatrix(struct Matrix* matrix, float fov, float aspect, f
 
 
 /*########################################################################################################################*
-*-----------------------------------------------------------Misc----------------------------------------------------------*
-*#########################################################################################################################*/
-cc_result Gfx_TakeScreenshot(struct Stream* output) {
-	return ERR_NOT_SUPPORTED;
-}
-
-void Gfx_GetApiInfo(cc_string* info) {
-	int pointerSize = sizeof(void*) * 8;
-
-	String_Format1(info, "-- Using PS3 (%i bit) --\n", &pointerSize);
-	PrintMaxTextureInfo(info);
-}
-
-void Gfx_SetVSync(cc_bool vsync) {
-	gfx_vsync = vsync;
-}
-
-static void ResetFrameState(void) {
-	// Seems these states aren't persisted across frames
-	// TODO: Why is that
-	rsxSetAlphaFunc(context, GCM_GREATER, 0.5f);
-	rsxSetBlendFunc(context, GCM_SRC_ALPHA, GCM_ONE_MINUS_SRC_ALPHA, GCM_SRC_ALPHA, GCM_ONE_MINUS_SRC_ALPHA);
-        rsxSetBlendEquation(context, GCM_FUNC_ADD, GCM_FUNC_ADD);
-        
-	rsxSetColorMaskMrt(context, 0);
-	rsxSetClearColor(context, clearColor);
-	rsxSetClearDepthStencil(context, 0xFFFFFFFF);
-
-	RSX_set_depth_func(context, GCM_LEQUAL);	
-	RSX_set_depth_write(context, true);
-	RSX_set_depth_test(context,  true);
-	
-	rsxSetUserClipPlaneControl(context, GCM_USER_CLIP_PLANE_DISABLE,
-						GCM_USER_CLIP_PLANE_DISABLE,
-						GCM_USER_CLIP_PLANE_DISABLE,
-						GCM_USER_CLIP_PLANE_DISABLE,
-						GCM_USER_CLIP_PLANE_DISABLE,
-						GCM_USER_CLIP_PLANE_DISABLE);
-        
-	// NOTE: Must be called each frame, otherwise renders upside down at 4x zoom
-	Gfx_SetViewport(0, 0, Gfx.TargetWidth, Gfx.TargetHeight);
-	Gfx_SetScissor (0, 0, Gfx.TargetWidth, Gfx.TargetHeight);
-}
-
-// https://github.com/ps3dev/PSL1GHT/blob/master/ppu/include/rsx/rsx.h#L30
-static cc_bool everFlipped;
-void Gfx_WaitFlip(void) {
-	if (everFlipped) {
-		while (gcmGetFlipStatus() != 0) sysUsleep(200);
-	}
-	
-	everFlipped = true;
-	gcmResetFlipStatus();
-}
-
-void Gfx_BeginFrame(void) {
-	Gfx_WaitFlip();
-	ResetFrameState();
-}
-
-void Gfx_ClearBuffers(GfxBuffers buffers) {
-	RSX_clear_buffers(context, buffers & GFX_BUFFER_COLOR, buffers & GFX_BUFFER_DEPTH);
-}
-
-void Gfx_EndFrame(void) { }
-
-void Gfx_PresentFrame(void) {
-	gcmSetFlip(context, cur_fb);
-	rsxFlushBuffer(context);
-	gcmSetWaitFlip(context);
-
-	cur_fb ^= 1;
-	SetRenderTarget(cur_fb);
-}
-
-void Gfx_OnWindowResize(void) {
-	Gfx_SetViewport(0, 0, Gfx.TargetWidth, Gfx.TargetHeight);
-	Gfx_SetScissor (0, 0, Gfx.TargetWidth, Gfx.TargetHeight);
-}
-
-void Gfx_SetViewport(int x, int y, int w, int h) {
-	f32 scale[4], offset[4];
-	f32 zmin = 0.0f;
-	f32 zmax = 1.0f;
-	
-	scale[0]  = w *  0.5f;
-	scale[1]  = h * -0.5f;
-	scale[2]  = (zmax - zmin) * 0.5f;
-	scale[3]  = 0.0f;
-	offset[0] = x + w * 0.5f;
-	offset[1] = y + h * 0.5f;
-	offset[2] = (zmax + zmin) * 0.5f;
-	offset[3] = 0.0f;
-
-	rsxSetViewport(context, x, y, w, h, zmin, zmax, scale, offset);
-}
-
-void Gfx_SetScissor(int x, int y, int w, int h) {
-	RSX_set_scissor_rect(context, x, y, w, h);
-}
-
-
-/*########################################################################################################################*
 *-------------------------------------------------------Index buffers-----------------------------------------------------*
 *#########################################################################################################################*/
 static int vb_size;
@@ -532,21 +432,21 @@ static GfxResourceID Gfx_AllocStaticVb(VertexFormat fmt, int count) {
 	return rsxMemalign(128, count * strideSizes[fmt]);
 }
 
-void Gfx_BindVb(GfxResourceID vb) { 
+void Gfx_BindVb(GfxResourceID vb) {
 	u32 offset;
 	gcmAddressToOffset(vb, &offset);
-	
+
 	if (gfx_format == VERTEX_FORMAT_TEXTURED) {
-		rsxBindVertexArrayAttrib(context, GCM_VERTEX_ATTRIB_POS,    0, offset, 
+		rsxBindVertexArrayAttrib(context, GCM_VERTEX_ATTRIB_POS,    0, offset,
 			SIZEOF_VERTEX_TEXTURED, 3, GCM_VERTEX_DATA_TYPE_F32, GCM_LOCATION_RSX);
-		rsxBindVertexArrayAttrib(context, GCM_VERTEX_ATTRIB_COLOR0, 0, offset + 12, 
+		rsxBindVertexArrayAttrib(context, GCM_VERTEX_ATTRIB_COLOR0, 0, offset + 12,
 			SIZEOF_VERTEX_TEXTURED, 4, GCM_VERTEX_DATA_TYPE_U8,  GCM_LOCATION_RSX);
 		rsxBindVertexArrayAttrib(context, GCM_VERTEX_ATTRIB_TEX0,   0, offset + 16,
 			SIZEOF_VERTEX_TEXTURED, 2, GCM_VERTEX_DATA_TYPE_F32, GCM_LOCATION_RSX);
 	} else {
-		rsxBindVertexArrayAttrib(context, GCM_VERTEX_ATTRIB_POS,    0, offset, 
+		rsxBindVertexArrayAttrib(context, GCM_VERTEX_ATTRIB_POS,    0, offset,
 			SIZEOF_VERTEX_COLOURED, 3, GCM_VERTEX_DATA_TYPE_F32, GCM_LOCATION_RSX);
-		rsxBindVertexArrayAttrib(context, GCM_VERTEX_ATTRIB_COLOR0, 0, offset + 12, 
+		rsxBindVertexArrayAttrib(context, GCM_VERTEX_ATTRIB_COLOR0, 0, offset + 12,
 			SIZEOF_VERTEX_COLOURED, 4, GCM_VERTEX_DATA_TYPE_U8,  GCM_LOCATION_RSX);
 	}
 }
@@ -578,7 +478,7 @@ typedef struct CCTexture_ {
 
 // See Graphics_Dreamcast.c for twiddling explanation
 // (only difference is dreamcast is XY while xbox is YX)
-static CC_INLINE void TwiddleCalcFactors(unsigned w, unsigned h, 
+static CC_INLINE void TwiddleCalcFactors(unsigned w, unsigned h,
 										unsigned* maskX, unsigned* maskY) {
 	*maskX = 0;
 	*maskY = 0;
@@ -594,11 +494,11 @@ static CC_INLINE void TwiddleCalcFactors(unsigned w, unsigned h,
 		} else if (w > 1) {
 			// Add a linear X bit
 			*maskX += 0x01 << shift;
-			shift  += 1;		
+			shift  += 1;
 		} else if (h > 1) {
 			// Add a linear Y bit
 			*maskY += 0x01 << shift;
-			shift  += 1;		
+			shift  += 1;
 		}
 	}
 }
@@ -609,7 +509,7 @@ GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags,
 	int size  = dst_w * dst_h * 4;
 
 	CCTexture* tex = (CCTexture*)rsxMemalign(128, 128 + size);
-	
+
 	tex->width  = dst_w;
 	tex->height = dst_h;
 	cc_uint32* dst = tex->pixels;
@@ -618,12 +518,12 @@ GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags,
 	unsigned maskX, maskY;
 	unsigned X = 0, Y = 0;
 	TwiddleCalcFactors(dst_w, dst_h, &maskX, &maskY);
-	
+
 	for (int y = 0; y < src_h; y++)
 	{
 		cc_uint32* src = bmp->scan0 + y * rowWidth;
 		X = 0;
-		
+
 		for (int x = 0; x < src_w; x++, src++)
 		{
 			dst[X | Y] = *src;
@@ -634,11 +534,7 @@ GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags,
 	return tex;
 }
 
-void Gfx_BindTexture(GfxResourceID texId) {
-	CCTexture* tex = (CCTexture*)texId;
-	if (!tex) tex  = white_square; 
-	/* TODO */
-	
+static void ApplyTexture(CCTexture* tex) {
 	u32 offset;
 	gcmAddressToOffset(tex->pixels, &offset);
 	gcmTexture texture;
@@ -647,7 +543,8 @@ void Gfx_BindTexture(GfxResourceID texId) {
 	texture.mipmap		= 1;
 	texture.dimension	= GCM_TEXTURE_DIMS_2D;
 	texture.cubemap	= GCM_FALSE;
-	texture.remap		= 		  ((GCM_TEXTURE_REMAP_TYPE_REMAP << GCM_TEXTURE_REMAP_TYPE_B_SHIFT) |
+	texture.remap		=
+						  ((GCM_TEXTURE_REMAP_TYPE_REMAP << GCM_TEXTURE_REMAP_TYPE_B_SHIFT) |
 						   (GCM_TEXTURE_REMAP_TYPE_REMAP << GCM_TEXTURE_REMAP_TYPE_G_SHIFT) |
 						   (GCM_TEXTURE_REMAP_TYPE_REMAP << GCM_TEXTURE_REMAP_TYPE_R_SHIFT) |
 						   (GCM_TEXTURE_REMAP_TYPE_REMAP << GCM_TEXTURE_REMAP_TYPE_A_SHIFT) |
@@ -661,14 +558,34 @@ void Gfx_BindTexture(GfxResourceID texId) {
 	texture.location	= GCM_LOCATION_RSX;
 	texture.pitch		= tex->width * 4;
 	texture.offset		= offset;
-	
-	rsxInvalidateTextureCache(context, GCM_INVALIDATE_TEXTURE); // TODO needed
-	
+
+	rsxInvalidateTextureCache(context, GCM_INVALIDATE_TEXTURE); // TODO is this needed?
+
 	rsxLoadTexture(context,    0, &texture);
 	rsxTextureControl(context, 0, GCM_TRUE, 0<<8, 12<<8, GCM_TEXTURE_MAX_ANISO_1);
 	rsxTextureFilter(context, 0, 0, GCM_TEXTURE_NEAREST, GCM_TEXTURE_NEAREST,
-		GCM_TEXTURE_CONVOLUTION_QUINCUNX);			
+		GCM_TEXTURE_CONVOLUTION_QUINCUNX);
 	rsxTextureWrapMode(context, 0, GCM_TEXTURE_REPEAT, GCM_TEXTURE_REPEAT, GCM_TEXTURE_REPEAT, 0, GCM_TEXTURE_ZFUNC_LESS, 0);
+}
+
+void Gfx_BindTexture(GfxResourceID texId) {
+	CCTexture* tex = (CCTexture*)texId;
+	if (tex) ApplyTexture(tex);
+
+	active_tex = tex;
+	FP_SwitchActive();
+}
+
+void Gfx_DeleteTexture(GfxResourceID* texId) {
+	GfxResourceID data = *texId;
+	if (data) {
+		if (data == active_tex) {
+			active_tex = NULL;
+			FP_SwitchActive();
+		}
+		rsxFree(data);
+	}
+	*texId = NULL;
 }
 
 void Gfx_DeleteTexture(GfxResourceID* texId) {
@@ -678,9 +595,9 @@ void Gfx_DeleteTexture(GfxResourceID* texId) {
 }
 
 void Gfx_UpdateTexture(GfxResourceID texId, int originX, int originY, struct Bitmap* part, int rowWidth, cc_bool mipmaps) {
-	CCTexture* tex = (CCTexture*)texId;	
+	CCTexture* tex = (CCTexture*)texId;
 	cc_uint32* dst = tex->pixels;
-	
+
 	int width = part->width, height = part->height;
 	unsigned maskX, maskY;
 	unsigned X = 0, Y = 0;
@@ -690,12 +607,12 @@ void Gfx_UpdateTexture(GfxResourceID texId, int originX, int originY, struct Bit
 	for (int x = 0; x < originX; x++) { X = (X - maskX) & maskX; }
 	for (int y = 0; y < originY; y++) { Y = (Y - maskY) & maskY; }
 	unsigned startX = X;
-	
+
 	for (int y = 0; y < height; y++)
 	{
 		cc_uint32* src = part->scan0 + rowWidth * y;
 		X = startX;
-		
+
 		for (int x = 0; x < width; x++, src++)
 		{
 			dst[X | Y] = *src;
@@ -703,7 +620,7 @@ void Gfx_UpdateTexture(GfxResourceID texId, int originX, int originY, struct Bit
 		}
 		Y = (Y - maskY) & maskY;
 	}
-	
+
 	rsxInvalidateTextureCache(context, GCM_INVALIDATE_TEXTURE);
 	/* TODO */
 }
@@ -715,7 +632,7 @@ void Gfx_DisableMipmaps(void) { }
 /*########################################################################################################################*
 *-----------------------------------------------------State management----------------------------------------------------*
 *#########################################################################################################################*/
-void Gfx_SetFog(cc_bool enabled)  { 
+void Gfx_SetFog(cc_bool enabled)  {
 	gfx_fogEnabled = enabled;
 	FP_SwitchActive();
 }
@@ -750,7 +667,7 @@ void Gfx_EnableTextureOffset(float x, float y) {
 	textureOffseting = true;
 	textureOffset[0] = x;
 	textureOffset[1] = y;
-	
+
 	VP_SwitchActive();
 	RSX_upload_VS_constants(context, VS_CONST_OFST, textureOffset, 4);
 }
@@ -783,4 +700,107 @@ void Gfx_DrawVb_IndexedTris(int verticesCount) {
 
 void Gfx_DrawIndexedTris_T2fC4b(int verticesCount, int startVertex, DrawHints hints) {
 	rsxDrawVertexArray(context, GCM_TYPE_QUADS, startVertex, verticesCount);
+}
+
+
+/*########################################################################################################################*
+*-----------------------------------------------------------Misc----------------------------------------------------------*
+*#########################################################################################################################*/
+cc_result Gfx_TakeScreenshot(struct Stream* output) {
+	return ERR_NOT_SUPPORTED;
+}
+
+void Gfx_GetApiInfo(cc_string* info) {
+	int pointerSize = sizeof(void*) * 8;
+
+	String_Format1(info, "-- Using PS3 (%i bit) --\n", &pointerSize);
+	PrintMaxTextureInfo(info);
+}
+
+void Gfx_SetVSync(cc_bool vsync) {
+	gfx_vsync = vsync;
+}
+
+static void ResetFrameState(void) {
+	// Seems these states aren't persisted across frames
+	// TODO: Why is that
+	rsxSetAlphaFunc(context, GCM_GREATER, 0.5f);
+	rsxSetBlendFunc(context, GCM_SRC_ALPHA, GCM_ONE_MINUS_SRC_ALPHA, GCM_SRC_ALPHA, GCM_ONE_MINUS_SRC_ALPHA);
+		rsxSetBlendEquation(context, GCM_FUNC_ADD, GCM_FUNC_ADD);
+
+	rsxSetColorMaskMrt(context, 0);
+	rsxSetClearColor(context, clearColor);
+	rsxSetClearDepthStencil(context, 0xFFFFFFFF);
+
+	RSX_set_depth_func(context, GCM_LEQUAL);
+	RSX_set_depth_write(context, true);
+	RSX_set_depth_test(context,  true);
+
+	rsxSetUserClipPlaneControl(context, GCM_USER_CLIP_PLANE_DISABLE,
+						GCM_USER_CLIP_PLANE_DISABLE,
+						GCM_USER_CLIP_PLANE_DISABLE,
+						GCM_USER_CLIP_PLANE_DISABLE,
+						GCM_USER_CLIP_PLANE_DISABLE,
+						GCM_USER_CLIP_PLANE_DISABLE);
+
+	// NOTE: Must be called each frame, otherwise renders upside down at 4x zoom
+	Gfx_SetViewport(0, 0, Gfx.TargetWidth, Gfx.TargetHeight);
+	Gfx_SetScissor (0, 0, Gfx.TargetWidth, Gfx.TargetHeight);
+}
+
+// https://github.com/ps3dev/PSL1GHT/blob/master/ppu/include/rsx/rsx.h#L30
+static cc_bool everFlipped;
+void Gfx_WaitFlip(void) {
+	if (everFlipped) {
+		while (gcmGetFlipStatus() != 0) sysUsleep(200);
+	}
+
+	everFlipped = true;
+	gcmResetFlipStatus();
+}
+
+void Gfx_BeginFrame(void) {
+	Gfx_WaitFlip();
+	ResetFrameState();
+}
+
+void Gfx_ClearBuffers(GfxBuffers buffers) {
+	RSX_clear_buffers(context, buffers & GFX_BUFFER_COLOR, buffers & GFX_BUFFER_DEPTH);
+}
+
+void Gfx_EndFrame(void) { }
+
+void Gfx_PresentFrame(void) {
+	gcmSetFlip(context, cur_fb);
+	rsxFlushBuffer(context);
+	gcmSetWaitFlip(context);
+
+	cur_fb ^= 1;
+	SetRenderTarget(cur_fb);
+}
+
+void Gfx_OnWindowResize(void) {
+	Gfx_SetViewport(0, 0, Gfx.TargetWidth, Gfx.TargetHeight);
+	Gfx_SetScissor (0, 0, Gfx.TargetWidth, Gfx.TargetHeight);
+}
+
+void Gfx_SetViewport(int x, int y, int w, int h) {
+	f32 scale[4], offset[4];
+	f32 zmin = 0.0f;
+	f32 zmax = 1.0f;
+
+	scale[0]  = w *  0.5f;
+	scale[1]  = h * -0.5f;
+	scale[2]  = (zmax - zmin) * 0.5f;
+	scale[3]  = 0.0f;
+	offset[0] = x + w * 0.5f;
+	offset[1] = y + h * 0.5f;
+	offset[2] = (zmax + zmin) * 0.5f;
+	offset[3] = 0.0f;
+
+	rsxSetViewport(context, x, y, w, h, zmin, zmax, scale, offset);
+}
+
+void Gfx_SetScissor(int x, int y, int w, int h) {
+	RSX_set_scissor_rect(context, x, y, w, h);
 }

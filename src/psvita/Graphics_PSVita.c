@@ -71,34 +71,34 @@ void* AllocGPUMemory(int size, int type, int gpu_access, SceUID* ret_uid, const 
 	char buffer[128];
 	cc_string str;
 	void* addr;
-	
+
 	if (type == SCE_KERNEL_MEMBLOCK_TYPE_USER_CDRAM_RW) {
 		size = CC_ALIGNUP(size, 256 * 1024);
 	} else {
 		size = CC_ALIGNUP(size, 4 * 1024);
 	}
 	String_InitArray_NT(str, buffer);
-	
+
 	// https://wiki.henkaku.xyz/vita/SceSysmem
 	SceUID uid = sceKernelAllocMemBlock(memType, type, size, NULL);
 	if (uid < 0) {
 		String_Format2(&str, "Failed to allocate GPU memory block for %c (%i bytes)%N", memType, &size);
 		Process_Abort2(uid, buffer);
 	}
-		
+
 	int res1 = sceKernelGetMemBlockBase(uid, &addr);
 	if (res1 < 0) {
 		String_Format1(&str, "Failed to get base of GPU memory block for %c%N", memType);
 		Process_Abort2(res1, buffer);
 	}
-		
+
 	int res2 = sceGxmMapMemory(addr, size, gpu_access);
 	if (res2 < 0) {
 		String_Format2(&str, "Failed to map memory for GPU usage for %c (%i bytes)%N", memType, &size);
 		Process_Abort2(res2, buffer);
 	}
 	// https://wiki.henkaku.xyz/vita/GPU
-	
+
 	*ret_uid = uid;
 	return addr;
 }
@@ -176,19 +176,19 @@ static SceGxmVertexProgram* VP_BuildColoured(const uint8_t* src) {
 
 	SceGxmVertexAttribute attribs[2];
 	SceGxmVertexStream vertex_stream;
-	
+
 	attribs[0].streamIndex    = 0;
 	attribs[0].offset         = offsetof(struct VertexColoured, x);
 	attribs[0].format         = SCE_GXM_ATTRIBUTE_FORMAT_F32;
 	attribs[0].componentCount = 3;
 	attribs[0].regIndex       = VS_INPUT_REG_POS;
-		
+
 	attribs[1].streamIndex    = 0;
 	attribs[1].offset         = offsetof(struct VertexColoured, Col);
 	attribs[1].format         = SCE_GXM_ATTRIBUTE_FORMAT_U8N;
 	attribs[1].componentCount = 4;
 	attribs[1].regIndex       = VS_INPUT_REG_COL;
-		
+
 	vertex_stream.stride      = SIZEOF_VERTEX_COLOURED;
 	vertex_stream.indexSource = SCE_GXM_INDEX_SOURCE_INDEX_16BIT;
 
@@ -206,26 +206,26 @@ static SceGxmVertexProgram* VP_BuildTextured(const uint8_t* src) {
 
 	SceGxmVertexAttribute attribs[3];
 	SceGxmVertexStream vertex_stream;
-	
+
 	attribs[0].streamIndex    = 0;
 
 	attribs[0].offset         = offsetof(struct VertexTextured, x);
 	attribs[0].format         = SCE_GXM_ATTRIBUTE_FORMAT_F32;
 	attribs[0].componentCount = 3;
 	attribs[0].regIndex       = VS_INPUT_REG_POS;
-		
+
 	attribs[1].streamIndex    = 0;
 	attribs[1].offset         = offsetof(struct VertexTextured, Col);
 	attribs[1].format         = SCE_GXM_ATTRIBUTE_FORMAT_U8N;
 	attribs[1].componentCount = 4;
 	attribs[1].regIndex       = VS_INPUT_REG_COL;
-		
+
 	attribs[2].streamIndex    = 0;
 	attribs[2].offset         = offsetof(struct VertexTextured, U);
 	attribs[2].format         = SCE_GXM_ATTRIBUTE_FORMAT_F32;
 	attribs[2].componentCount = 2;
 	attribs[2].regIndex       = VS_INPUT_REG_TEX;
-		
+
 	vertex_stream.stride      = SIZEOF_VERTEX_TEXTURED;
 	vertex_stream.indexSource = SCE_GXM_INDEX_SOURCE_INDEX_16BIT;
 
@@ -265,7 +265,7 @@ static void VP_UpdateUniforms(void) {
 	//   results in SCE_GXM_ERROR_NOT_WITHIN_SCENE on real hardware
 	if (!VP || !in_scene) return;
 	void *uniform_buffer = NULL;
-		
+
 	int ret = sceGxmReserveVertexDefaultUniformBuffer(gxm_context, &uniform_buffer);
 	if (ret) Process_Abort2(ret, "Reserving uniform buffer");
 
@@ -280,11 +280,11 @@ static void VP_SwitchActive(void) {
 	if (gfx_format == VERTEX_FORMAT_TEXTURED) {
 		index = (texOffset.x == 0.0f && texOffset.y == 0.0f) ? 1 : 2;
 	}
-	
+
 	SceGxmVertexProgram* VP = VP_list[index];
 	if (VP == VP_Active) return;
 	VP_Active = VP;
-	
+
 	sceGxmSetVertexProgram(gxm_context, VP);
 	VP_UpdateUniforms(); // TODO: really need to update uniforms after switching program?
 }
@@ -367,6 +367,7 @@ static const uint8_t* FP_shader_sources[] = {
 #define FP_STATES_COUNT (2 * FP_BLEND)
 static SceGxmFragmentProgram* FP_list[FP_STATES_COUNT];
 static SceGxmFragmentProgram* FP_Active;
+static void* active_tex;
 
 static void FP_BuildFor(int index) {
 	SceGxmBlendInfo blend;
@@ -376,10 +377,10 @@ static void FP_BuildFor(int index) {
 	if (!shader) Process_Abort2(index, "missing FP shader");
 
 	blend.colorMask =
-    	((index & FP_WRITE_R) ? SCE_GXM_COLOR_MASK_R : 0) |
-    	((index & FP_WRITE_G) ? SCE_GXM_COLOR_MASK_G : 0) |
-    	((index & FP_WRITE_B) ? SCE_GXM_COLOR_MASK_B : 0) |
-    	((index & FP_WRITE_A) ? SCE_GXM_COLOR_MASK_A : 0);
+		((index & FP_WRITE_R) ? SCE_GXM_COLOR_MASK_R : 0) |
+		((index & FP_WRITE_G) ? SCE_GXM_COLOR_MASK_G : 0) |
+		((index & FP_WRITE_B) ? SCE_GXM_COLOR_MASK_B : 0) |
+		((index & FP_WRITE_A) ? SCE_GXM_COLOR_MASK_A : 0);
 
 	blend.colorFunc = blending ? SCE_GXM_BLEND_FUNC_ADD  : SCE_GXM_BLEND_FUNC_NONE;
 	blend.alphaFunc = blending ? SCE_GXM_BLEND_FUNC_ADD  : SCE_GXM_BLEND_FUNC_NONE;
@@ -397,7 +398,7 @@ static void FP_UpdateUniforms(void) {
 	//   results in SCE_GXM_ERROR_NOT_WITHIN_SCENE on real hardware
 	if (!FP || !in_scene) return;
 	void *uniform_buffer = NULL;
-		
+
 	int ret = sceGxmReserveFragmentDefaultUniformBuffer(gxm_context, &uniform_buffer);
 	if (!uniform_buffer) return; // non-fog shaders have no uniform buffer
 	if (ret) Process_Abort2(ret, "Reserving uniform buffer");
@@ -410,24 +411,24 @@ static void FP_UpdateUniforms(void) {
 }
 
 static void FP_SwitchActive(void) {
-	int textured = gfx_format == VERTEX_FORMAT_TEXTURED;
+	int textured = gfx_format == VERTEX_FORMAT_TEXTURED && active_tex;
 	int fogMode  = gfx_fogEnabled ? (gfx_fogMode + 1) : 0;
 
 	// TODO still not working properly?
-    int index = fogMode |
+	int index = fogMode |
 		(gfx_alphaTest  ? FP_ATEST    : 0) |
 		(textured       ? FP_TEXTURED : 0) |
-    	(gfx_R          ? FP_WRITE_R  : 0) |
-    	(gfx_G          ? FP_WRITE_G  : 0) |
-    	(gfx_B          ? FP_WRITE_B  : 0) |
-    	(gfx_A          ? FP_WRITE_A  : 0) |
-    	(gfx_alphaBlend ? FP_BLEND    : 0);
+		(gfx_R          ? FP_WRITE_R  : 0) |
+		(gfx_G          ? FP_WRITE_G  : 0) |
+		(gfx_B          ? FP_WRITE_B  : 0) |
+		(gfx_A          ? FP_WRITE_A  : 0) |
+		(gfx_alphaBlend ? FP_BLEND    : 0);
 	if (FP_list[index] == NULL) FP_BuildFor(index);
 
 	SceGxmFragmentProgram* FP = FP_list[index];
 	if (FP == FP_Active) return;
 	FP_Active = FP;
-	
+
 	sceGxmSetFragmentProgram(gxm_context, FP);
 	FP_UpdateUniforms(); // TODO: need to update uniforms after switching program?
 }
@@ -441,14 +442,14 @@ void (*DQ_OnNextFrame)(void* fb);
 
 static void DQ_OnNextFrame3D(void* fb) {
 	if (gfx_vsync) sceDisplayWaitVblankStart();
-	
+
 	GPUBuffers_DeleteUnreferenced();
 	GPUTextures_DeleteUnreferenced();
 	frameCounter++;
 }
 
 static void DQCallback(const void *callback_data) {
-	SceDisplayFrameBuf fb = { 0 }; 
+	SceDisplayFrameBuf fb = { 0 };
 
 	fb.size   = sizeof(SceDisplayFrameBuf);
 	fb.base   = ((struct DQCallbackData*)callback_data)->addr;
@@ -463,12 +464,12 @@ static void DQCallback(const void *callback_data) {
 
 void Gfx_InitGXM(void) { // called from Window_Init
 	SceGxmInitializeParams params = { 0 };
-	
+
 	params.displayQueueMaxPendingCount  = MAX_PENDING_SWAPS;
 	params.displayQueueCallback         = DQCallback;
 	params.displayQueueCallbackDataSize = sizeof(struct DQCallbackData);
 	params.parameterBufferSize = SCE_GXM_DEFAULT_PARAMETER_BUFFER_SIZE;
-	
+
 	sceGxmInitialize(&params);
 }
 
@@ -491,19 +492,19 @@ static void AllocRingBuffers(void) {
 
 static void AllocGXMContext(void) {
 	SceGxmContextParams params = { 0 };
-	
+
 	params.hostMem     = Mem_Alloc(1, SCE_GXM_MINIMUM_CONTEXT_HOST_MEM_SIZE, "Host memory");
 	params.hostMemSize = SCE_GXM_MINIMUM_CONTEXT_HOST_MEM_SIZE;
-	
+
 	params.vdmRingBufferMem     = vdm_ring_buffer_addr;
 	params.vdmRingBufferMemSize = SCE_GXM_DEFAULT_VDM_RING_BUFFER_SIZE;
-	
+
 	params.vertexRingBufferMem     = vertex_ring_buffer_addr;
 	params.vertexRingBufferMemSize = SCE_GXM_DEFAULT_VERTEX_RING_BUFFER_SIZE;
-	
+
 	params.fragmentRingBufferMem     = fragment_ring_buffer_addr;
 	params.fragmentRingBufferMemSize = SCE_GXM_DEFAULT_FRAGMENT_RING_BUFFER_SIZE;
-	
+
 	params.fragmentUsseRingBufferMem     = fragment_usse_ring_buffer_addr;
 	params.fragmentUsseRingBufferMemSize = SCE_GXM_DEFAULT_FRAGMENT_USSE_RING_BUFFER_SIZE;
 	params.fragmentUsseRingBufferOffset  = fragment_usse_offset;
@@ -513,7 +514,7 @@ static void AllocGXMContext(void) {
 
 static void AllocRenderTarget(void) {
 	SceGxmRenderTargetParams params = { 0 };
-	
+
 	params.width  = DISPLAY_WIDTH;
 	params.height = DISPLAY_HEIGHT;
 	params.scenesPerFrame = 1;
@@ -524,7 +525,7 @@ static void AllocRenderTarget(void) {
 
 static void AllocColorBuffer(int i) {
 	int size = CC_ALIGNUP(4 * DISPLAY_STRIDE * DISPLAY_HEIGHT, 1 * 1024 * 1024);
-	
+
 	gxm_color_surfaces_addr[i] = AllocGPUMemory(size, SCE_KERNEL_MEMBLOCK_TYPE_USER_CDRAM_RW,
 									SCE_GXM_MEMORY_ATTRIB_RW, &gxm_color_surfaces_uid[i], "color buffer");
 
@@ -554,7 +555,7 @@ static void AllocDepthBuffer(void) {
 }
 
 static void AllocShaderPatcherMemory(void) {
-	gxm_shader_patcher_buffer_addr = AllocGPUMemory(shader_patcher_buffer_size, 
+	gxm_shader_patcher_buffer_addr = AllocGPUMemory(shader_patcher_buffer_size,
 		SCE_KERNEL_MEMBLOCK_TYPE_USER_CDRAM_RW, SCE_GXM_MEMORY_ATTRIB_READ,
 		&gxm_shader_patcher_buffer_uid, "shader patcher");
 
@@ -571,14 +572,14 @@ static void AllocShaderPatcher(void) {
 	SceGxmShaderPatcherParams params = { 0 };
 	params.hostAllocCallback = AllocShaderPatcherMem;
 	params.hostFreeCallback  = FreeShaderPatcherMem;
-	
+
 	params.bufferMem     = gxm_shader_patcher_buffer_addr;
 	params.bufferMemSize = shader_patcher_buffer_size;
-	
+
 	params.vertexUsseMem     = gxm_shader_patcher_vertex_usse_addr;
 	params.vertexUsseMemSize = shader_patcher_vertex_usse_size;
 	params.vertexUsseOffset  = shader_patcher_vertex_usse_offset;
-	
+
 	params.fragmentUsseMem     = gxm_shader_patcher_fragment_usse_addr;
 	params.fragmentUsseMemSize = shader_patcher_fragment_usse_size;
 	params.fragmentUsseOffset  = shader_patcher_fragment_usse_offset;
@@ -596,12 +597,12 @@ static void SetDefaultStates(void) {
 }
 
 void Gfx_AllocFramebuffers(void) { // called from Window_Init
-	for (int i = 0; i < NUM_DISPLAY_BUFFERS; i++) 
+	for (int i = 0; i < NUM_DISPLAY_BUFFERS; i++)
 	{
 		AllocColorBuffer(i);
 	}
 	AllocDepthBuffer();
-	
+
 	frontBufferIndex = NUM_DISPLAY_BUFFERS - 1;
 	backBufferIndex  = 0;
 }
@@ -609,7 +610,7 @@ void Gfx_AllocFramebuffers(void) { // called from Window_Init
 static void InitGPU(void) {
 	AllocRingBuffers();
 	AllocGXMContext();
-	
+
 	AllocRenderTarget();
 	AllocShaderPatcherMemory();
 	AllocShaderPatcher();
@@ -621,19 +622,19 @@ void Gfx_Create(void) {
 	DQ_OnNextFrame = DQ_OnNextFrame3D;
 	if (!Gfx.Created) InitGPU();
 	in_scene = false;
-	
+
 	Gfx.MaxTexWidth  = 1024;
 	Gfx.MaxTexHeight = 1024;
 	Gfx.MaxTexSize   = 512 * 512;
 	Gfx.Created      = true;
 	gfx_vsync        = true;
-	
+
 	Gfx_SetVertexFormat(VERTEX_FORMAT_COLOURED);
 
 	Gfx.NonPowTwoTexturesSupport = GFX_NONPOW2_UPLOAD;
 }
 
-void Gfx_Free(void) { 
+void Gfx_Free(void) {
 	Gfx_FreeState();
 }
 
@@ -641,7 +642,7 @@ cc_bool Gfx_TryRestoreContext(void) { return true; }
 
 static void Gfx_RestoreState(void) {
 	InitDefaultResources();
-	
+
 	// 1x1 dummy white texture
 	struct Bitmap bmp;
 	BitmapCol pixels[1] = { BITMAPCOLOR_WHITE };
@@ -650,7 +651,7 @@ static void Gfx_RestoreState(void) {
 }
 
 static void Gfx_FreeState(void) {
-	FreeDefaultResources(); 
+	FreeDefaultResources();
 	Gfx_DeleteTexture(&white_square);
 }
 
@@ -671,8 +672,8 @@ static struct GPUTexture* del_textures_tail;
 
 struct GPUTexture* GPUTexture_Alloc(int size) {
 	struct GPUTexture* tex = Mem_AllocCleared(1, sizeof(struct GPUTexture), "GPU texture");
-	
-	tex->data = AllocGPUMemory(size, 
+
+	tex->data = AllocGPUMemory(size,
 		SCE_KERNEL_MEMBLOCK_TYPE_USER_CDRAM_RW, SCE_GXM_MEMORY_ATTRIB_READ,
 		&tex->uid, "texture");
 	return tex;
@@ -694,30 +695,30 @@ static void GPUTexture_Free(struct GPUTexture* tex) {
 
 static void GPUTextures_DeleteUnreferenced(void) {
 	if (!del_textures_head) return;
-	
+
 	struct GPUTexture* tex;
 	struct GPUTexture* next;
 	struct GPUTexture* prev = NULL;
-	
+
 	for (tex = del_textures_head; tex != NULL; tex = next)
 	{
 		next = tex->next;
-		
+
 		if (tex->lastFrame + 4 > frameCounter) {
 			// texture was used within last 4 fames
 			prev = tex;
 		} else {
 			// advance the head of the linked list
-			if (del_textures_head == tex) 
+			if (del_textures_head == tex)
 				del_textures_head = next;
 
 			// update end of linked list if necessary
 			if (del_textures_tail == tex)
 				del_textures_tail = prev;
-			
+
 			// unlink this texture from the linked list
 			if (prev) prev->next = next;
-			
+
 			GPUTexture_Free(tex);
 		}
 	}
@@ -743,11 +744,11 @@ static CC_INLINE void TwiddleCalcFactors(unsigned w, unsigned h, unsigned* maskX
 		} else if (w > 1) {
 			// Add a linear X bit
 			*maskX += 0x01 << shift;
-			shift  += 1;		
+			shift  += 1;
 		} else if (h > 1) {
 			// Add a linear Y bit
 			*maskY += 0x01 << shift;
-			shift  += 1;		
+			shift  += 1;
 		}
 	}
 }
@@ -757,12 +758,12 @@ static CC_INLINE void UploadFullTexture(struct Bitmap* bmp, int rowWidth, cc_uin
 	unsigned maskX, maskY;
 	unsigned X = 0, Y = 0;
 	TwiddleCalcFactors(dst_w, dst_h, &maskX, &maskY);
-	
+
 	for (int y = 0; y < src_h; y++)
 	{
 		cc_uint32* src = bmp->scan0 + y * rowWidth;
 		X = 0;
-		
+
 		for (int x = 0; x < src_w; x++, src++)
 		{
 			dst[X | Y] = *src;
@@ -783,12 +784,12 @@ static CC_INLINE void UploadPartialTexture(struct Bitmap* part, int rowWidth, cc
 	for (int x = 0; x < originX; x++) { X = (X - maskX) & maskX; }
 	for (int y = 0; y < originY; y++) { Y = (Y - maskY) & maskY; }
 	unsigned startX = X;
-	
+
 	for (int y = 0; y < src_h; y++)
 	{
 		cc_uint32* src = part->scan0 + y * rowWidth;
 		X = startX;
-		
+
 		for (int x = 0; x < src_w; x++, src++)
 		{
 			dst[X | Y] = *src;
@@ -810,10 +811,10 @@ GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags,
 	struct GPUTexture* tex = GPUTexture_Alloc(size);
 	cc_uint32* dst = tex->data;
 	UploadFullTexture(bmp, rowWidth, dst, dst_w, dst_h);
-            
+
 	sceGxmTextureInitSwizzled(&tex->texture, dst,
 		SCE_GXM_TEXTURE_FORMAT_A8B8G8R8, dst_w, dst_h, 0);
-		
+
 	sceGxmTextureSetUAddrMode(&tex->texture, SCE_GXM_TEXTURE_ADDR_REPEAT);
 	sceGxmTextureSetVAddrMode(&tex->texture, SCE_GXM_TEXTURE_ADDR_REPEAT);
 	return tex;
@@ -832,6 +833,10 @@ void Gfx_UpdateTexture(GfxResourceID texId, int originX, int originY, struct Bit
 }
 
 void Gfx_DeleteTexture(GfxResourceID* texId) {
+	if (*texId && *texId == active_tex) {
+		active_tex = NULL;
+		FP_SwitchActive();
+	}
 	GPUTexture_Unref(texId);
 }
 
@@ -839,11 +844,14 @@ void Gfx_EnableMipmaps(void) { }
 void Gfx_DisableMipmaps(void) { }
 
 void Gfx_BindTexture(GfxResourceID texId) {
-	if (!texId) texId = white_square;
- 
- 	struct GPUTexture* tex = (struct GPUTexture*)texId;
- 	tex->lastFrame = frameCounter;
-	sceGxmSetFragmentTexture(gxm_context, 0, &tex->texture);
+	struct GPUTexture* tex = (struct GPUTexture*)texId;
+	if (tex) {
+		tex->lastFrame = frameCounter;
+		sceGxmSetFragmentTexture(gxm_context, 0, &tex->texture);
+	}
+
+	active_tex = tex;
+	FP_SwitchActive();
 }
 
 
@@ -921,7 +929,7 @@ void Gfx_UpdateCommonDialogBuffers(void) {
 	param.renderTarget.colorSurfaceData = gxm_color_surfaces_addr[backBufferIndex];
 	param.renderTarget.depthSurfaceData = gxm_depth_stencil_surface.depthData;
 	param.displaySyncObject = gxm_sync_objects[backBufferIndex];
-	
+
 	sceCommonDialogUpdate(&param);
 }
 
@@ -949,7 +957,7 @@ void Gfx_PresentFrame(void) {
 void Gfx_OnWindowResize(void) { }
 
 // NOTE: beginScene resets viewport and clip region
-void Gfx_SetViewport(int x, int y, int w, int h) { 
+void Gfx_SetViewport(int x, int y, int w, int h) {
 	sceGxmSetViewport(
 		gxm_context,
 		x + 0.5f * w,  0.5f * w,
@@ -958,7 +966,7 @@ void Gfx_SetViewport(int x, int y, int w, int h) {
 }
 
 void Gfx_SetScissor (int x, int y, int w, int h) {
-	sceGxmSetRegionClip(gxm_context, SCE_GXM_REGION_CLIP_OUTSIDE, 
+	sceGxmSetRegionClip(gxm_context, SCE_GXM_REGION_CLIP_OUTSIDE,
 						x, y, x + w - 1, y + h - 1);
 }
 
@@ -978,8 +986,8 @@ static struct GPUBuffer* del_buffers_tail;
 
 struct GPUBuffer* GPUBuffer_Alloc(int size) {
 	struct GPUBuffer* buffer = Mem_AllocCleared(1, sizeof(struct GPUBuffer), "GPU buffer");
-	
-	buffer->data = AllocGPUMemory(size, 
+
+	buffer->data = AllocGPUMemory(size,
 		SCE_KERNEL_MEMBLOCK_TYPE_USER_RW_UNCACHE, SCE_GXM_MEMORY_ATTRIB_READ,
 		&buffer->uid, "buffer");
 	return buffer;
@@ -991,7 +999,7 @@ static void GPUBuffer_Unref(GfxResourceID* resource) {
 	struct GPUBuffer* buf = (struct GPUBuffer*)(*resource);
 	if (!buf) return;
 	*resource = NULL;
-	
+
 	LinkedList_Append(buf, del_buffers_head, del_buffers_tail);
 }
 
@@ -1002,30 +1010,30 @@ static void GPUBuffer_Free(struct GPUBuffer* buf) {
 
 static void GPUBuffers_DeleteUnreferenced(void) {
 	if (!del_buffers_head) return;
-	
+
 	struct GPUBuffer* buf;
 	struct GPUBuffer* next;
 	struct GPUBuffer* prev = NULL;
-	
+
 	for (buf = del_buffers_head; buf != NULL; buf = next)
 	{
 		next = buf->next;
-		
+
 		if (buf->lastFrame + 4 > frameCounter) {
 			// texture was used within last 4 fames
 			prev = buf;
 		} else {
 			// advance the head of the linked list
-			if (del_buffers_head == buf) 
+			if (del_buffers_head == buf)
 				del_buffers_head = next;
 
 			// update end of linked list if necessary
 			if (del_buffers_tail == buf)
 				del_buffers_tail = prev;
-			
+
 			// unlink this texture from the linked list
 			if (prev) prev->next = next;
-			
+
 			GPUBuffer_Free(buf);
 		}
 	}
@@ -1058,7 +1066,7 @@ static GfxResourceID Gfx_AllocStaticVb(VertexFormat fmt, int count) {
 	return GPUBuffer_Alloc(count * strideSizes[fmt]);
 }
 
-void Gfx_BindVb(GfxResourceID vb) { 
+void Gfx_BindVb(GfxResourceID vb) {
 	struct GPUBuffer* buffer = (struct GPUBuffer*)vb;
 	buffer->lastFrame = frameCounter;
 	sceGxmSetVertexStream(gxm_context, 0, buffer->data);
@@ -1097,23 +1105,23 @@ static void SetFogMode(FogFunc func)     { FP_SwitchActive(); }
 static void SetAlphaTest(cc_bool enabled) {
 	FP_SwitchActive();
 }
- 
+
 static void SetAlphaBlend(cc_bool enabled) {
 	FP_SwitchActive();
 }
 
 void Gfx_DepthOnlyRendering(cc_bool depthOnly) {
-    DefaultDepthOnlyRendering(depthOnly);
+	DefaultDepthOnlyRendering(depthOnly);
 }
 
-void Gfx_SetFaceCulling(cc_bool enabled) { 
+void Gfx_SetFaceCulling(cc_bool enabled) {
 	sceGxmSetCullMode(gxm_context, enabled ? SCE_GXM_CULL_CW : SCE_GXM_CULL_NONE);
 }
 
 void Gfx_SetAlphaArgBlend(cc_bool enabled) { }
 
 static void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
-    gfx_R = r; gfx_G = g; gfx_B = b; gfx_A = a;
+	gfx_R = r; gfx_G = g; gfx_B = b; gfx_A = a;
 	FP_SwitchActive();
 }
 
@@ -1139,7 +1147,7 @@ static void UpdateMVP(void) {
 	struct Matrix mvp CC_ALIGNED(64);
 	Matrix_Mul(&mvp, &_view, &_proj);
 	float* m = (float*)&mvp;
-	
+
 	// Transpose matrix
 	for (int i = 0; i < 4; i++)
 	{
@@ -1232,7 +1240,7 @@ void Gfx_ClearBuffers(GfxBuffers buffers) {
 
 	int clear_z = (buffers & GFX_BUFFER_DEPTH) != 0;
 	int clear_c = (buffers & GFX_BUFFER_COLOR) != 0;
-	
+
 	struct VertexColoured* clear_vertices = clearVB->data;
 	clear_vertices[0] = (struct VertexColoured){-1.0f, -1.0f, 1.0f, clear_color };
 	clear_vertices[1] = (struct VertexColoured){ 1.0f, -1.0f, 1.0f, clear_color };
@@ -1245,7 +1253,7 @@ void Gfx_ClearBuffers(GfxBuffers buffers) {
 	cc_bool depth_write = gfx_depthWrite;
 	struct Matrix view  = _view;
 	struct Matrix proj  = _proj;
-	
+
 	Gfx_SetVertexFormat(VERTEX_FORMAT_COLOURED);
 
 	Gfx_SetAlphaTest    (false);
@@ -1258,7 +1266,7 @@ void Gfx_ClearBuffers(GfxBuffers buffers) {
 
 	Gfx_BindVb(clearVB);
 	Gfx_DrawVb_IndexedTris(4);
-	
+
 	Gfx_SetAlphaTest    (alpha_test);
 	Gfx_SetAlphaBlending(alpha_blend);
 	Gfx_SetDepthTest    (depth_test);
@@ -1267,4 +1275,3 @@ void Gfx_ClearBuffers(GfxBuffers buffers) {
 	Gfx_LoadMatrix(MATRIX_VIEW, &view);
 	Gfx_LoadMatrix(MATRIX_PROJ, &proj);
 }
-
