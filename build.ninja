@@ -14,9 +14,7 @@ default OpenCraft
 # Everything to start coding right now
 build dev: phony .clangd $builddir/compile_commands.json
 
-build $builddir/compile_commands.json: compdb build.ninja config.ninja src/core.ninja bearssl/module.ninja
-build .clangd: clangd | misc/rules.ninja
-  extra_cflags = -Weverything
+build $builddir/compile_commands.json: compdb | build.ninja config.ninja src/core.ninja bearssl/module.ninja
 
 # Build root
 build all: phony OpenCraft dev
