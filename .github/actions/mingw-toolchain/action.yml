@@ -10,12 +10,16 @@ runs:
   using: composite
   steps:
     - name: Install prerequisites
-      if: always()
       shell: bash
+      env:
+        APT_OPTS: >-
+          -o Acquire::Retries=4
+          -o Acquire::http::Timeout="70"
+          -o Acquire::https::Timeout="70"
       run: |
         sudo apt-get update
-        sudo apt-get install -y --no-install-recommends \
-        	ccache gcc-mingw-w64-x86-64
+        sudo apt-get install -y --no-install-recommends $APT_OPTS \
+          ccache gcc-mingw-w64-x86-64
 
     - name: Environment variables
       shell: bash
