@@ -7,11 +7,12 @@ trap 'rm -f config.ninja.tmp' EXIT
 quote() { printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g; s/\\\$/\$\$/g")"; }
 
 ORIGINAL_ARGS=
-for a; do ORIGINAL_ARGS="$ORIGINAL_ARGS $(quote "$a")"; done
+for a; do ORIGINAL_ARGS="$ORIGINAL_ARGS$(quote "$a") "; done
 
 while [ $# -gt 0 ]; do
 	case $1 in
 		--cc)       CC=${2?missing value for $1};       shift 2 ;;
+		--clangd)   CLANGD=${2?missing value for $1};   shift 2 ;;
 		--fuse-ld)  USELD=${2?missing value for $1};    shift 2 ;;
 		--cppflags) CPPFLAGS=${2?missing value for $1}; shift 2 ;;
 		--cflags)   CFLAGS=${2?missing value for $1};   shift 2 ;;
@@ -25,6 +26,7 @@ while [ $# -gt 0 ]; do
 done
 
 : "${CC=$(command -v clang || command -v gcc || command -v cc)}"
+: "${CLANGD=-Weverything}"
 : "${USELD=}"
 : "${CPPFLAGS=}"
 : "${CFLAGS=-Os -g0 -fno-ident -fvisibility=hidden -ffunction-sections -fdata-sections}"
@@ -50,6 +52,9 @@ var ldpath   "$LDPATH"
 var ldlibs   "$LDLIBS"
 
 cat << RULE
+
+build .clangd: clangd | config.ninja misc/rules.ninja
+  extra_cflags = $CLANGD
 
 build config.ninja: regenerate configure misc/getuse
   args = $ORIGINAL_ARGS
