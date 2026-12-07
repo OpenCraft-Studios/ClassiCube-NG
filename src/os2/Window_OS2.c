@@ -1,4 +1,4 @@
-#include "../Core.h"
+#include <Core.h>
 #if !defined CC_BUILD_SDL2
 #include "../_WindowBase.h"
 #include "../String_.h"
@@ -80,7 +80,7 @@ static void MapKeys(MPARAM mp1, MPARAM mp2) {
 		INPUT_NONE, INPUT_NONE, INPUT_NONE, INPUT_NONE,INPUT_NONE, INPUT_NONE, INPUT_NONE, INPUT_NONE,
 		INPUT_NONE, INPUT_NONE, INPUT_NONE, INPUT_NONE,INPUT_NONE,INPUT_NONE,CCKEY_LWIN, CCKEY_RWIN
 	};
-	
+
 	if ((ulFlags & KC_CHAR) != 0 && (ulFlags & KC_KEYUP) == 0) {
 		if (WinQueryCapture(HWND_DESKTOP) != hwndClient) { // Mouse isn't captured
 			char c;
@@ -137,7 +137,7 @@ MRESULT EXPENTRY ClientWndProc(HWND hwnd, ULONG message, MPARAM mp1, MPARAM mp2)
 			Window_Main.Focused = SHORT1FROMMP(mp1) != 0;
 			Event_RaiseVoid(&WindowEvents.FocusChanged);
 			break;
-			
+
 		case WM_SIZE:
 			RefreshWindowBounds();
 			break;
@@ -148,7 +148,7 @@ MRESULT EXPENTRY ClientWndProc(HWND hwnd, ULONG message, MPARAM mp1, MPARAM mp2)
 
 		case WM_ERASEBACKGROUND:
 			return (MRESULT)TRUE;
-			
+
 		case WM_VRNDISABLED:
       fVrnDisabled = TRUE;
       return FALSE;
@@ -198,7 +198,7 @@ MRESULT EXPENTRY ClientWndProc(HWND hwnd, ULONG message, MPARAM mp1, MPARAM mp2)
 				Pointer_SetPosition(0, x, y);
 			}
 			break;
-			
+
 		case WM_BUTTON1DOWN:
 			Input_SetPressed(CCMOUSE_L); break;
 		case WM_BUTTON3DOWN:
@@ -303,7 +303,7 @@ void Window_Create(int width, int height) {
 	ULONG ulFlags = FCF_SHELLPOSITION | FCF_TASKLIST
 		| FCF_SIZEBORDER | FCF_ICON | FCF_MAXBUTTON |FCF_MINBUTTON
 		| FCF_MAXBUTTON | FCF_TITLEBAR | FCF_SYSMENU;
-	
+
 	if (!WinRegisterClass(habAnchor, CC_WIN_CLASSNAME, ClientWndProc, 0, 0)) {
 		Process_Abort2(LOUSHORT(WinGetLastError(habAnchor)), "Window class registration failed");
 	}
@@ -344,7 +344,7 @@ void Window_ProcessEvents(float delta) {
 	QMSG msg;
 	HWND hwndFocused;
 	int roundtrips = 5;
-	
+
 	while (roundtrips && WinPeekMsg(habAnchor, &msg, NULLHANDLE, 0, 0, PM_NOREMOVE)) {
 		WinGetMsg(habAnchor, &msg, NULLHANDLE, 0, 0);
 		WinDispatchMsg(habAnchor, &msg);
@@ -535,7 +535,7 @@ MRESULT EXPENTRY myFileDlgProc(HWND hwnd, ULONG msg, MPARAM mp1, MPARAM mp2) {
 cc_result Window_OpenFileDialog(const struct OpenFileDialogArgs* args) {
 
 	HWND hDialog;
-	
+
 	WinSetVisibleRegionNotify(hwndClient, FALSE);
 	memset(&fileDialog, 0, sizeof(FILEDLG));
 	fileDialog.cbSize = sizeof(FILEDLG);

@@ -3,7 +3,7 @@
 #define GLES_SILENCE_DEPRECATION
 #define CC_SCRATCH_VBS_ARE_DYNAMIC
 
-#include "Core.h"
+#include <Core.h>
 #if CC_GFX_BACKEND == CC_GFX_BACKEND_GL1
 #include "_GraphicsBase.h"
 #include "Errors.h"
@@ -157,8 +157,8 @@ static GfxResourceID Gfx_AllocStaticVb(VertexFormat fmt, int count) {
 	return id;
 }
 
-void Gfx_BindVb(GfxResourceID vb) { 
-	_glBindBuffer(GL_ARRAY_BUFFER, vb); 
+void Gfx_BindVb(GfxResourceID vb) {
+	_glBindBuffer(GL_ARRAY_BUFFER, vb);
 }
 
 void Gfx_DeleteVb(GfxResourceID* vb) {
@@ -194,7 +194,7 @@ static GfxResourceID Gfx_AllocDynamicVb(VertexFormat fmt, int maxVertices) {
 }
 
 void Gfx_BindDynamicVb(GfxResourceID vb) {
-	_glBindBuffer(GL_ARRAY_BUFFER, vb); 
+	_glBindBuffer(GL_ARRAY_BUFFER, vb);
 }
 
 void Gfx_DeleteDynamicVb(GfxResourceID* vb) {
@@ -304,8 +304,8 @@ static void defaultSetTexture(GfxResourceID id) {
 typedef void (*SetGLTexture)(GfxResourceID id);
 static SetGLTexture setTexture = defaultSetTexture;
 
-void Gfx_BindTexture(GfxResourceID texID) { 
-	setTexture(texID); 
+void Gfx_BindTexture(GfxResourceID texID) {
+	setTexture(texID);
 }
 
 
@@ -319,9 +319,9 @@ void Gfx_SetFog(cc_bool enabled) {
 
 static void SetFogColor(PackedCol color) {
 	float rgba[4];
-	rgba[0] = PackedCol_R(color) / 255.0f; 
+	rgba[0] = PackedCol_R(color) / 255.0f;
 	rgba[1] = PackedCol_G(color) / 255.0f;
-	rgba[2] = PackedCol_B(color) / 255.0f; 
+	rgba[2] = PackedCol_B(color) / 255.0f;
 	rgba[3] = PackedCol_A(color) / 255.0f;
 
 	_glFogfv(GL_FOG_COLOR, rgba);
@@ -368,7 +368,7 @@ void Gfx_DepthOnlyRendering(cc_bool depthOnly) {
 	}
 #endif
     DefaultDepthOnlyRendering(depthOnly);
-	
+
 	if (depthOnly) { _glDisable(GL_TEXTURE_2D); } else { _glEnable(GL_TEXTURE_2D); }
 }
 
@@ -544,7 +544,7 @@ static GfxResourceID gl10_newTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 
 	/* R,G,B,A byte order regardless of system endian */
 	for (y = 0; y < height; y++, s += rowWidth)
 	{
-		for (x = 0; x < width; x++, d += 4) 
+		for (x = 0; x < width; x++, d += 4)
     	{
     	    BitmapCol col = s[x];
 			d[0] = BitmapCol_R(col);
@@ -570,7 +570,7 @@ static void gl10_updTexture(GfxResourceID id, int x, int y, struct Bitmap* part,
 	/* R,G,B,A byte order regardless of system endian */
 	for (y = 0; y < height; y++, s += rowWidth)
 	{
-		for (x = 0; x < width; x++, d += 4) 
+		for (x = 0; x < width; x++, d += 4)
     	{
     	    BitmapCol col = s[x];
 			d[0] = BitmapCol_R(col);
@@ -611,7 +611,7 @@ static void APIENTRY gl10_drawElements(GLenum mode, GLsizei count, GLenum type, 
 
 	if (gfx_format == VERTEX_FORMAT_TEXTURED) {
 		struct VertexTextured* src = (struct VertexTextured*)gl10_vb;
-		for (i = 0; i < count; i++, src++) 
+		for (i = 0; i < count; i++, src++)
 		{
 			_glColor4ub(PackedCol_R(src->Col), PackedCol_G(src->Col), PackedCol_B(src->Col), PackedCol_A(src->Col));
 			_glTexCoord2f(src->U, src->V);
@@ -619,7 +619,7 @@ static void APIENTRY gl10_drawElements(GLenum mode, GLsizei count, GLenum type, 
 		}
 	} else {
 		struct VertexColoured* src = (struct VertexColoured*)gl10_vb;
-		for (i = 0; i < count; i++, src++) 
+		for (i = 0; i < count; i++, src++)
 		{
 			_glColor4ub(PackedCol_R(src->Col), PackedCol_G(src->Col), PackedCol_B(src->Col), PackedCol_A(src->Col));
 			_glVertex3f(src->x, src->y, src->z);
@@ -657,7 +657,7 @@ static void FallbackOpenGL(void) {
 		"This is usually caused by graphics drivers not being installed\n\n" \
 		"As such you will likely experience very poor performance");
 	customMipmapsLevels = false;
-		
+
 	genBuffer        = legacy_genBuffer;
 	delBuffer        = legacy_deleteBuffer;
 	_glBindBuffer    = legacy_bindBuffer;
@@ -698,16 +698,16 @@ static void GLBackend_Init(void) {
 	static const cc_string bgra_ext = String_FromConst("EXT_texture_format_BGRA8888");
 	static const cc_string bgra_sym = String_FromConst("GL_IMG_texture_format_BGRA8888");
 	cc_string extensions = String_FromReadonly((const char*)_glGetString(GL_EXTENSIONS));
-	
+
 	cc_bool has_ext_bgra = String_CaselessContains(&extensions, &bgra_ext);
 	cc_bool has_sym_bgra = String_CaselessContains(&extensions, &bgra_sym);
-	
+
 	_glGenBuffers    = glGenBuffers;
 	_glDeleteBuffers = glDeleteBuffers;
 	_glBindBuffer    = glBindBuffer;
 	_glBufferData    = glBufferData;
 	_glBufferSubData = glBufferSubData;
-	
+
 	convert_rgba = PIXEL_FORMAT != GL_RGBA && !has_ext_bgra && !has_sym_bgra;
 #else
 	static const struct DynamicLibSym coreVboFuncs[] = {
@@ -742,4 +742,3 @@ static void GLBackend_Init(void) {
 #endif
 }
 #endif
-

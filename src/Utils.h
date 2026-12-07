@@ -1,9 +1,9 @@
 #ifndef CC_UTILS_H
 #define CC_UTILS_H
-#include "Core.h"
+#include <Core.h>
 CC_BEGIN_HEADER
 
-/* 
+/*
 Provides various utility functions
 Copyright 2014-2025 ClassiCube | Licensed under BSD-3
 */

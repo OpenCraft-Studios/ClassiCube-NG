@@ -1,13 +1,13 @@
 #ifndef CC_MAPFORMATS_H
 #define CC_MAPFORMATS_H
-#include "Core.h"
+#include <Core.h>
 CC_BEGIN_HEADER
 
 /* Imports/exports a world and associated metadata from/to a particular map file format.
    Copyright 2014-2025 ClassiCube | Licensed under BSD-3
 */
 
-struct Stream; 
+struct Stream;
 struct IGameComponent;
 extern struct IGameComponent Formats_Component;
 

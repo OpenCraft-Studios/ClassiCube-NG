@@ -1,4 +1,4 @@
-#include "Core.h"
+#include <Core.h>
 #if CC_WIN_BACKEND == CC_WIN_BACKEND_WAYLAND
 
 // https://gaultier.github.io/blog/wayland_from_scratch.html
@@ -106,21 +106,21 @@ typedef struct wl_field {
 struct wl_message {
 	uint32_t obj_id;
 	uint32_t opcode_size;
-	char data[0x10000 - WL_MSG_HDR_SIZE]; 
+	char data[0x10000 - WL_MSG_HDR_SIZE];
 };
 
 static int wl_msg_calc_data_size(wl_field* fields) {
 	wl_field* f = fields;
 	int size = 0;
 
-	while (f->type != WL_TYPE_END) 
+	while (f->type != WL_TYPE_END)
 	{
 		switch (f->type) {
-			case WL_TYPE_INT32:  
+			case WL_TYPE_INT32:
 				size += 4; break;
-			case WL_TYPE_STRING: 
+			case WL_TYPE_STRING:
 				size += 4 + f->str_val.size; break;
-			case WL_TYPE_ARRAY:  
+			case WL_TYPE_ARRAY:
 				size += 4 + f->arr_val.size; break;
 		}
 		f++;
@@ -132,17 +132,17 @@ static int wl_msg_calc_data_size(wl_field* fields) {
 static void wl_msg_write_data(wl_field* fields, char* dst) {
 	wl_field* f = fields;
 
-	while (f->type != WL_TYPE_END) 
+	while (f->type != WL_TYPE_END)
 	{
 		switch (f->type) {
 			case WL_TYPE_INT32:
 				COPY_BYTES(dst, &f->int_val, sizeof(int32_t));
 				break;
-			case WL_TYPE_STRING: 
+			case WL_TYPE_STRING:
 				COPY_BYTES(dst, &f->str_val.size, sizeof(int32_t));
 				COPY_BYTES(dst,  f->str_val.ptr, f->arr_val.size);
 				break;
-			case WL_TYPE_ARRAY:  
+			case WL_TYPE_ARRAY:
 				COPY_BYTES(dst, &f->arr_val.size, sizeof(int32_t));
 				COPY_BYTES(dst,  f->arr_val.ptr, f->arr_val.size);
 				break;
@@ -209,7 +209,7 @@ static wl_obj_id wl_display_send_get_registry(void) {
 		WL_FIELD_INT(registryID),
 		WL_FIELD_END,
 	};
-	
+
 	wl_msg_send(wl_display_obj_id, WL_DISPLAY_REQ_GET_REGISTRY, fields);
 	return registryID;
 }
@@ -218,7 +218,7 @@ static wl_obj_id wl_display_send_get_registry(void) {
 /*########################################################################################################################*
 *--------------------------------------------------Public implementation--------------------------------------------------*
 *#########################################################################################################################*/
-void Window_PreInit(void) { 
+void Window_PreInit(void) {
 	DisplayInfo.CursorVisible = true;
 }
 
@@ -239,13 +239,13 @@ void Window_Free(void) {
 }
 
 
-void Window_Create2D(int width, int height) { 
-	// TODO 
+void Window_Create2D(int width, int height) {
+	// TODO
 	Window_Main.Exists     = true;
 	Window_Main.Handle.val = 1;
 }
 
-void Window_Create3D(int width, int height) { 
+void Window_Create3D(int width, int height) {
 	// TODO
 	Window_Main.Exists     = true;
 	Window_Main.Handle.val = 1;

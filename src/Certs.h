@@ -1,9 +1,9 @@
 #ifndef CC_CERT_H
 #define CC_CERT_H
-#include "Core.h"
+#include <Core.h>
 CC_BEGIN_HEADER
 
-/* 
+/*
 Validates an X509 certificate chain for verifying a SSL/TLS connection.
 Copyright 2014-2025 ClassiCube | Licensed under BSD-3
 */

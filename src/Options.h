@@ -1,9 +1,9 @@
 #ifndef CC_OPTIONS_H
 #define CC_OPTIONS_H
-#include "Core.h"
+#include <Core.h>
 CC_BEGIN_HEADER
 
-/* 
+/*
 Manages loading and saving options
 Copyright 2014-2025 ClassiCube | Licensed under BSD-3
 */

@@ -1,4 +1,4 @@
-#include "../Core.h"
+#include <Core.h>
 #if defined CC_BUILD_GAMECUBE
 
 #define CC_XTEA_ENCRYPTION
@@ -55,10 +55,10 @@ cc_uint8 Platform_Flags = PLAT_FLAG_SINGLE_PROCESS | PLAT_FLAG_APP_EXIT;
 
 int main(int argc, char** argv) {
 	SetupProgram(argc, argv);
-	while (Window_Main.Exists) { 
+	while (Window_Main.Exists) {
 		RunProgram(argc, argv);
 	}
-	
+
 	Window_Free();
 	return 0;
 }
@@ -78,7 +78,7 @@ TimeMS DateTime_CurrentUTC(void) {
 }
 
 void DateTime_CurrentLocal(struct cc_datetime* t) {
-	struct timeval cur; 
+	struct timeval cur;
 	struct tm loc_time;
 	gettimeofday(&cur, NULL);
 	localtime_r(&cur.tv_sec, &loc_time);
@@ -117,7 +117,7 @@ static cc_result ParseHost(const char* host, int port, cc_sockaddr* addrs, int* 
 	};
 	if (!net_supported) return ERR_NO_NETWORKING;
 
-	for (int i = 0; i < Array_Elems(mappings); i++) 
+	for (int i = 0; i < Array_Elems(mappings); i++)
 	{
 		if (!String_CaselessEqualsConst(&mappings[i].host, host)) continue;
 
@@ -155,14 +155,14 @@ static void InitSockets(void) {
 	char localip[32] = {0};
 	char netmask[32] = {0};
 	char gateway[32] = {0};
-	
+
 	VirtualDialog_Show("Connecting to network..", "This may take up to 30 seconds", true);
 	int ret = if_config(localip, netmask, gateway, true);
 
 	if (ret >= 0) {
 		cc_string str; char buffer[256];
 		String_InitArray_NT(str, buffer);
-		String_Format3(&str, "IP address: %c\nGateway IP: %c\nNetmask %c", 
+		String_Format3(&str, "IP address: %c\nGateway IP: %c\nNetmask %c",
 							localip, gateway, netmask);
 
 		buffer[str.length] = '\0';
@@ -180,14 +180,14 @@ static void InitSockets(void) {
 void Thread_Sleep(cc_uint32 milliseconds) { usleep(milliseconds * 1000); }
 
 static void* ExecThread(void* param) {
-	((Thread_StartFunc)param)(); 
+	((Thread_StartFunc)param)();
 	return NULL;
 }
 
 void Thread_Run(void** handle, Thread_StartFunc func, int stackSize, const char* name) {
 	lwp_t* thread = (lwp_t*)Mem_Alloc(1, sizeof(lwp_t), "thread");
 	*handle = thread;
-	
+
 	int res = LWP_CreateThread(thread, ExecThread, (void*)func, NULL, stackSize, 64);
 	if (res) Process_Abort2(res, "Creating thread");
 }
@@ -284,7 +284,7 @@ void Platform_Init(void) {
 	InitFilesystem();
 
 	if (String_IndexOfConst(&root_path, "ram:/") == 0) {
-		VirtualDialog_Show("Data persistence warning", 
+		VirtualDialog_Show("Data persistence warning",
 							"Using non-persistent ARAM as the temporary filesystem\n"
 							"Note that any saved settings or maps will be lost after exiting", false);
 	}
@@ -307,4 +307,3 @@ cc_result Platform_GetEntropy(void* data, int len) {
 	return ERR_NOT_SUPPORTED;
 }
 #endif
-
