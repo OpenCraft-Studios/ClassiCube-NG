@@ -2,19 +2,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #pragma once
+#include <core/types.h>
 
-#include <stdint.h>
-typedef int8_t  cc_int8;
-typedef int16_t cc_int16;
-typedef int32_t cc_int32;
-typedef int64_t cc_int64;
-
-typedef uint8_t  cc_uint8;
-typedef uint16_t cc_uint16;
-typedef uint32_t cc_uint32;
-typedef uint64_t cc_uint64;
-
-typedef uintptr_t cc_uintptr;
 #if _MSC_VER
 	#if _MSC_VER <= 1500
 		#define CC_INLINE
@@ -70,13 +59,6 @@ typedef uintptr_t cc_uintptr;
 #define CC_API
 #define CC_VAR
 #endif
-
-typedef cc_uint32 cc_codepoint;
-typedef cc_uint16 cc_unichar;
-
-#include <stdbool.h>
-typedef bool cc_bool;
-#include <stddef.h>
 
 #define CC_WIN_BACKEND_TERMINAL 1
 #define CC_WIN_BACKEND_SDL2     2
