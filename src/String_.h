@@ -1,7 +1,7 @@
 // Copyright (c) 2027, OpenCraft Studios
 // SPDX-License-Identifier: BSD-3-Clause
 #pragma once
-#include "Core.h"
+#include <Core.h>
 
 #define STRING_INT_CHARS 24
 /* Converts a character from A-Z to a-z, otherwise is left untouched. */

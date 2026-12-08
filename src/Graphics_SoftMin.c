@@ -1,14 +1,14 @@
 #define CC_DYNAMIC_VBS_ARE_STATIC
 #define CC_SCRATCH_VBS_ARE_SHARED_DYNAMIC
 #define OVERRIDE_BEGEND2D_FUNCTIONS
-#include "Core.h"
+#include <Core.h>
 #if CC_GFX_BACKEND == CC_GFX_BACKEND_SOFTMIN
 #include "_GraphicsBase.h"
 #include "Errors.h"
 #include "Window.h"
 
 static cc_bool faceCulling;
-static int fb_width, fb_height; 
+static int fb_width, fb_height;
 static struct Bitmap fb_bmp;
 static int vp_hwidth, vp_hheight;
 static int fb_maxX, fb_maxY;
@@ -42,7 +42,7 @@ static void FreeFramebuffer(void) {
 	fb_height = 0;
 }
 
-void Gfx_Free(void) { 
+void Gfx_Free(void) {
 	Gfx_FreeState();
 	FreeFramebuffer();
 }
@@ -94,7 +94,7 @@ static cc_bool use_texturing;
 static CC_INLINE void UpdateUsesTexturing(void) {
 	use_texturing = gfx_format == VERTEX_FORMAT_TEXTURED && curTexPixels;
 }
-		
+
 void Gfx_BindTexture(GfxResourceID texId) {
 	CCTexture* tex = texId;
 	curTexPixels   = tex ? tex->pixels : NULL;
@@ -106,18 +106,18 @@ void Gfx_BindTexture(GfxResourceID texId) {
 
 	texWidthMask  = Texture_Width(tex)  - 1;
 	texHeightMask = Texture_Height(tex) - 1;
-	
+
 	texUShift = FP_SHIFT - tex->log2_width;
 	texVShift = FP_SHIFT - tex->log2_height;
 	texYShift = tex->log2_width;
 }
-		
+
 void Gfx_DeleteTexture(GfxResourceID* texId) {
 	GfxResourceID data = *texId;
 	if (data) Mem_Free(data);
 	*texId = NULL;
 }
-		
+
 GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags, cc_bool mipmaps) {
 	CCTexture* tex = (CCTexture*)Mem_TryAlloc(2 + bmp->width * bmp->height, BITMAPCOLOR_SIZE);
 	if (!tex) return NULL;
@@ -298,7 +298,7 @@ void* Gfx_LockVb(GfxResourceID vb, VertexFormat fmt, int count) {
 	return vb;
 }
 
-void Gfx_UnlockVb(GfxResourceID vb) { 
+void Gfx_UnlockVb(GfxResourceID vb) {
     if (buf_fmt == VERTEX_FORMAT_TEXTURED) {
         PreprocessTexturedVertices(vb);
     } else {
@@ -319,7 +319,7 @@ static struct FPMatrix _mvp;
 static void SetMVP(const struct Matrix* mvp) {
 	float* src = (float*)mvp;
 	int*   dst = (int*)&_mvp;
-	
+
 	for (int i = 0; i < 4 * 4; i++)
 	{
 		dst[i] = float_to_FP(src[i]);
@@ -475,8 +475,8 @@ static CC_FAST_FUNC void DrawSprite2D(Vertex* V0, Vertex* V1, Vertex* V2) {
 	if (width == 0) width = 1;
 	if (height == 0) height = 1;
 
-	int fast =  delTX == width && delTY == height && 
-				(begTX + delTX < curTexWidth ) && 
+	int fast =  delTX == width && delTY == height &&
+				(begTX + delTX < curTexWidth ) &&
 				(begTY + delTY < curTexHeight);
 
 	// Perform scissoring
@@ -487,18 +487,18 @@ static CC_FAST_FUNC void DrawSprite2D(Vertex* V0, Vertex* V1, Vertex* V2) {
 	if (!use_texturing) {
 		BitmapCol color = BITMAPCOLOR_WHITE;
 
-		for (y = minY; y <= maxY; y++) 
+		for (y = minY; y <= maxY; y++)
 		{
-			for (x = minX; x <= maxX; x++) 
+			for (x = minX; x <= maxX; x++)
 			{
 				#include "Graphics_SoftMin.sprite.i"
 			}
 		}
 	} else if (fast) {
-		for (y = minY; y <= maxY; y++) 
+		for (y = minY; y <= maxY; y++)
 		{
 			int texY = begTY + (y - minY);
-			for (x = minX; x <= maxX; x++) 
+			for (x = minX; x <= maxX; x++)
 			{
 				int texX = begTX + (x - minX);
 				int texIndex = (texY << texYShift) | texX;
@@ -512,18 +512,18 @@ static CC_FAST_FUNC void DrawSprite2D(Vertex* V0, Vertex* V1, Vertex* V2) {
 		int texIndex = (texY << texYShift) | texX;
 		BitmapCol color = curTexPixels[texIndex];
 
-		for (y = minY; y <= maxY; y++) 
+		for (y = minY; y <= maxY; y++)
 		{
-			for (x = minX; x <= maxX; x++) 
+			for (x = minX; x <= maxX; x++)
 			{
 				#include "Graphics_SoftMin.sprite.i"
 			}
 		}
 	} else {
-		for (y = minY; y <= maxY; y++) 
+		for (y = minY; y <= maxY; y++)
 		{
 			int texY = ((begTY + delTY * (y - minY) / height)) & texHeightMask;
-			for (x = minX; x <= maxX; x++) 
+			for (x = minX; x <= maxX; x++)
 			{
 				int texX = ((begTX + delTX * (x - minX) / width)) & texWidthMask;
 				int texIndex = (texY << texYShift) | texX;
@@ -575,7 +575,7 @@ static CC_FAST_FUNC void DrawTriangle3D(Vertex* V0, Vertex* V1, Vertex* V2) {
 	// Perform scissoring
 	minX = max(minX, 0); maxX = min(maxX, fb_maxX);
 	minY = max(minY, 0); maxY = min(maxY, fb_maxY);
-	
+
 	// https://fgiesen.wordpress.com/2013/02/10/optimizing-the-basic-rasterizer/
 	// Essentially these are the deltas of edge functions between X/Y and X/Y + 1 (i.e. one X/Y step)
 	int dx01 = y0 - y1, dy01 = x1 - x0;
@@ -607,7 +607,7 @@ static CC_FAST_FUNC void DrawTriangle3D(Vertex* V0, Vertex* V1, Vertex* V2) {
 	}
 
 	if (gfx_alphaTest && A == 0) return;
-	
+
 
 	if (!gfx_alphaBlend) {
 		#define PIXEL_PLOT_FUNC(index, x, y) \
@@ -639,13 +639,13 @@ static CC_FAST_FUNC void DrawTriangle3D(Vertex* V0, Vertex* V1, Vertex* V2) {
 static void ClipLine(Vertex* v1, Vertex* v2, Vertex* V) {
 	cc_int64 t  = FP_div(v1->z, v2->z - v1->z);
 	if (t < 0) t = -t;
-	
+
 	V->x = v1->x + FP_mul(t, v2->x - v1->x);
 	V->y = v1->y + FP_mul(t, v2->y - v1->y);
 	//V->z = v1->z + FP_mul(t, v2->z - v1->z);
 	V->z = 0; // clipped against near plane anyways (I.e Z/W = 0 --> Z = 0)
 	V->w = v1->w + FP_mul(t, v2->w - v1->w);
-	
+
 	V->u = t < FP_HALF ? v1->u : v2->u;
 	V->v = t < FP_HALF ? v1->v : v2->v;
 	V->c = v1->c;//PackedCol_Make(255, 0, 0, 255);
@@ -724,7 +724,7 @@ static CC_NOINLINE void DrawClipped(int mask, Vertex* v0, Vertex* v1, Vertex* v2
 		ViewportVertex3D(v3);
 		ViewportVertex3D(a);
 		ViewportVertex3D(b);
-		
+
 		DrawTriangle3D(b, v3, a);
 	}
 	break;
@@ -980,10 +980,10 @@ void Gfx_EndFrame(void)   { }
 void Gfx_PresentFrame(void) {
     Rect2D r;
 	r.x = 0;
-	r.y = 0; 
+	r.y = 0;
 	r.width  = fb_width;
 	r.height = fb_height;
-	
+
 	Window_DrawFramebuffer(r, &fb_bmp);
 }
 

@@ -1,4 +1,4 @@
-#include "Core.h"
+#include <Core.h>
 
 #ifdef CC_BUILD_PLUGINS
 #include "Game.h"
@@ -54,4 +54,3 @@ void Plugins_LoadAll(void) {
 #else
 void Plugins_LoadAll(void) { }
 #endif
-
