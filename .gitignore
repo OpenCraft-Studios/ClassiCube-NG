@@ -30,11 +30,10 @@ Desktop.ini
 x64/
 x86/
 
-# Ninja and clangd
+# Ninja
 .ninja_deps
 .ninja_log
 config.ninja
-.clangd
 
 # C/C++ compiler artifacts
 *.o

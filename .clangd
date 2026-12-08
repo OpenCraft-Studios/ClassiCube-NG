@@ -1,0 +1,64 @@
+CompileFlags:
+  CompilationDatabase: build
+  Add:
+    - -Iinclude
+    - -D_CLANGD
+    - -ferror-limit=200
+    - -Weverything
+
+Diagnostics:
+  Suppress:
+    - "-Wunused-macros"
+    - "-Wunsafe-buffer-usage"
+
+  ClangTidy:
+    Add:
+      - bugprone-*
+      - performance-*
+      - modernize-*
+      - readability-*
+      - cppcoreguidelines-*
+    Remove:
+      - modernize-use-trailing-return-type
+    FastCheckFilter: Strict
+
+  UnusedIncludes: Strict
+  MissingIncludes: Strict
+
+  Includes:
+    AnalyzeAngledIncludes: true
+
+---
+If:
+  PathMatch: .*\.h
+CompileFlags:
+  Add:
+    - -xc-header
+
+# ============================================================
+# SUGERENCIAS ADICIONALES
+# ============================================================
+
+# Advertencias adicionales de conversión.
+# Ya están cubiertas por -Weverything, pero se pueden
+# habilitar explícitamente si se elimina -Weverything.
+#
+# - -Wconversion
+# - -Wsign-conversion
+#
+# Advertencias adicionales de portabilidad.
+#
+# - -Wpedantic
+# - -Wformat=2
+#
+# Para proyectos C:
+#
+# - -Wstrict-prototypes
+# - -Wmissing-prototypes
+#
+# Para proyectos C++:
+#
+# - -Wnon-virtual-dtor
+# - -Wold-style-cast
+# - -Woverloaded-virtual
+# - -Wnull-dereference

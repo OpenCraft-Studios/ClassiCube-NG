@@ -23,6 +23,7 @@ Makefile        lf
 .editorconfig   lf excluded
 .gitattributes  lf merge=union excluded
 .gitignore      lf merge=union excluded
+.clangd         lf merge=union excluded linguist-language=YAML
 
 # Windows scripts (CRLF)
 *.bat           text eol=crlf
