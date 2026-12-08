@@ -1,4 +1,4 @@
-#include "../Core.h"
+#include <Core.h>
 #if defined CC_BUILD_WII
 
 #define CC_XTEA_ENCRYPTION
@@ -58,10 +58,10 @@ cc_uint8 Platform_Flags = PLAT_FLAG_SINGLE_PROCESS | PLAT_FLAG_APP_EXIT;
 
 int main(int argc, char** argv) {
 	SetupProgram(argc, argv);
-	while (Window_Main.Exists) { 
+	while (Window_Main.Exists) {
 		RunProgram(argc, argv);
 	}
-	
+
 	Window_Free();
 	return 0;
 }
@@ -104,7 +104,7 @@ TimeMS DateTime_CurrentUTC(void) {
 }
 
 void DateTime_CurrentLocal(struct cc_datetime* t) {
-	struct timeval cur; 
+	struct timeval cur;
 	struct tm loc_time;
 	gettimeofday(&cur, NULL);
 	localtime_r(&cur.tv_sec, &loc_time);
@@ -135,16 +135,16 @@ static cc_result ParseHost(const char* host, int port, cc_sockaddr* addrs, int* 
 	struct sockaddr_in* addr4;
 	char* src_addr;
 	int i;
-	
+
 	// avoid confusion with SSL error codes
 	// e.g. FFFF FFF7 > FF00 FFF7
 	if (!res) return -0xFF0000 + errno;
-	
+
 	// Must have at least one IPv4 address
 	if (res->h_addrtype != AF_INET) return ERR_INVALID_ARGUMENT;
 	if (!res->h_addr_list)          return ERR_INVALID_ARGUMENT;
 
-	for (i = 0; i < SOCKET_MAX_ADDRS; i++) 
+	for (i = 0; i < SOCKET_MAX_ADDRS; i++)
 	{
 		src_addr = res->h_addr_list[i];
 		if (!src_addr) break;
@@ -164,10 +164,10 @@ cc_result Socket_Poll(cc_socket s, int timeoutMS, int mode, cc_bool* success) {
 	struct pollsd pfd;
 	pfd.socket = s;
 	pfd.events = mode == SOCKET_POLL_READ ? POLLIN : POLLOUT;
-	
+
 	int res = net_poll(&pfd, 1, timeoutMS);
 	if (res < 0) { *success = false; return res; }
-	
+
 	// to match select, closed socket still counts as readable
 	int flags = mode == SOCKET_POLL_READ ? (POLLIN | POLLHUP) : POLLOUT;
 	*success  = (pfd.revents & flags) != 0;
@@ -186,14 +186,14 @@ static void InitSockets(void) {
 void Thread_Sleep(cc_uint32 milliseconds) { usleep(milliseconds * 1000); }
 
 static void* ExecThread(void* param) {
-	((Thread_StartFunc)param)(); 
+	((Thread_StartFunc)param)();
 	return NULL;
 }
 
 void Thread_Run(void** handle, Thread_StartFunc func, int stackSize, const char* name) {
 	lwp_t* thread = (lwp_t*)Mem_Alloc(1, sizeof(lwp_t), "thread");
 	*handle = thread;
-	
+
 	int res = LWP_CreateThread(thread, ExecThread, (void*)func, NULL, stackSize, 64);
 	if (res) Process_Abort2(res, "Creating thread");
 }

@@ -1,9 +1,9 @@
 #ifndef CC_PLATFORM_H
 #define CC_PLATFORM_H
-#include "Core.h"
+#include <Core.h>
 CC_BEGIN_HEADER
 
-/* 
+/*
 Abstracts platform specific memory management, I/O, etc
 Copyright 2014-2025 ClassiCube | Licensed under BSD-3
 */
@@ -93,9 +93,9 @@ extern cc_bool Process_OpenSupported;
 *#########################################################################################################################*/
 #define UPDATE_FILE "ClassiCube.update"
 
-struct UpdaterBuild { 
-	const char* name; 
-	const char* path; 
+struct UpdaterBuild {
+	const char* name;
+	const char* path;
 };
 extern const struct UpdaterInfo {
 	const char* info;
@@ -222,7 +222,7 @@ void Platform_Log3(const char* format, const void* a1, const void* a2, const voi
 void Platform_Log4(const char* format, const void* a1, const void* a2, const void* a3, const void* a4);
 
 /* Outputs more detailed information about errors with operating system functions. */
-/* NOTE: This is for general functions like file I/O. If a more specific 
+/* NOTE: This is for general functions like file I/O. If a more specific
 describe exists (e.g. Http_DescribeError), that should be preferred. */
 cc_bool Platform_DescribeError(cc_result res, cc_string* dst);
 

@@ -1,6 +1,6 @@
 #define CC_DYNAMIC_VBS_ARE_STATIC
 #define CC_SCRATCH_VBS_ARE_DYNAMIC
-#include "../Core.h"
+#include <Core.h>
 #if CC_GFX_BACKEND == CC_GFX_BACKEND_METAL
 #include "../_GraphicsBase.h"
 #include "../Errors.h"
@@ -61,7 +61,7 @@ static int ComputeMaxTextureSize(void) {
 #if defined CC_BUILD_IOS
     if ([gfx_device supportsFeatureSet:MTLFeatureSet_iOS_GPUFamily3_v1]) return 16384;
     if ([gfx_device supportsFeatureSet:MTLFeatureSet_iOS_GPUFamily1_v2]) return 8192;
-    
+
 #elif defined CC_BUILD_MACOS
     if ([gfx_device supportsFeatureSet:MTLFeatureSet_macOS_GPUFamily1_v1]) return 16384;
 #else
@@ -75,7 +75,7 @@ void Gfx_Create(void) {
     Gfx.MaxTexWidth  = size;
     Gfx.MaxTexHeight = size;
     Gfx.Created      = true;
-    
+
     cmd_queue = [gfx_device newCommandQueue];
     dirty_bits = ~0; // set all states as dirty
 }
@@ -92,7 +92,7 @@ void Gfx_InitForLayer(CAMetalLayer* layer) {
     [layer setDevice:gfx_device];
     [layer setPixelFormat:MTLPixelFormatBGRA8Unorm];
     [layer setFramebufferOnly:YES];
-    
+
     gfx_library = [gfx_device newDefaultLibrary]; // TODO: release
 }
 
@@ -165,14 +165,14 @@ static id<MTLDepthStencilState> depthStates[DEPTHSTATE_STATES_COUNT];
 static id<MTLDepthStencilState> DepthState_Build(int idx) {
     int depthTest  = (idx & DEPTHSTATE_FLAG_DEPTH_TEST);
     int depthWrite = (idx & DEPTHSTATE_FLAG_DEPTH_WRITE);
-    
+
     MTLDepthStencilDescriptor* desc = [[MTLDepthStencilDescriptor alloc] init];
     desc.depthWriteEnabled    = depthWrite ? YES : NO;
     desc.depthCompareFunction = depthTest ? MTLCompareFunctionLessEqual : MTLCompareFunctionAlways;
-    
+
     id<MTLDepthStencilState> dstate = [gfx_device newDepthStencilStateWithDescriptor:desc];
     if (dstate == nil) Process_Abort("depth state failure");
-    
+
     [desc autorelease];
     return dstate;
 }
@@ -181,7 +181,7 @@ static void DepthState_Update(void) {
     int idx =
     (gfx_depthTest  ? DEPTHSTATE_FLAG_DEPTH_TEST  : 0) |
     (gfx_depthWrite ? DEPTHSTATE_FLAG_DEPTH_WRITE : 0);
-    
+
     if (depthStates[idx] == nil) depthStates[idx] = DepthState_Build(idx);
     [ren_enc setDepthStencilState:depthStates[idx]];
 }
@@ -194,14 +194,14 @@ static id<MTLSamplerState> gfx_samplers[2];
 
 static id<MTLSamplerState> SamplerState_Build(int idx) {
     cc_bool mipmaps = idx != 0;
-    
+
     MTLSamplerDescriptor* desc = [[MTLSamplerDescriptor alloc] init];
     desc.sAddressMode = MTLSamplerAddressModeRepeat;
     desc.tAddressMode = MTLSamplerAddressModeRepeat;
     desc.minFilter    = MTLSamplerMinMagFilterNearest;
     desc.magFilter    = MTLSamplerMinMagFilterNearest;
     desc.mipFilter    = mipmaps ? MTLSamplerMipFilterNearest : MTLSamplerMipFilterNotMipmapped;
-    
+
     id<MTLSamplerState> sampler = [gfx_device newSamplerStateWithDescriptor:desc];
     if (sampler == nil) Process_Abort("sampler state failure");
 
@@ -219,19 +219,19 @@ static void SamplerState_Update(void) {
 static void UploadTexture(id<MTLTexture> dst, struct Bitmap* src, int x, int y, int rowWidth, cc_bool mipmaps) {
     id<MTLCommandBuffer> buf  = [cmd_queue commandBuffer];
     if (buf == nil) Process_Abort("no temp command buffer");
-    
+
     int size = rowWidth * src->height * 4;
     id<MTLBuffer> tmp = [gfx_device newBufferWithBytes:src->scan0 length:size options:MTLResourceStorageModeShared];
     if (tmp == nil) Process_Abort("no mem for temp blit buffer");
-    
+
     id<MTLBlitCommandEncoder> enc = [buf blitCommandEncoder];
     if (enc == nil) Process_Abort("no temp encoder");
-    
+
     [enc copyFromBuffer:tmp sourceOffset:0 sourceBytesPerRow:rowWidth*4 sourceBytesPerImage:0 sourceSize:MTLSizeMake(src->width, src->height, 1) toTexture:dst destinationSlice:0 destinationLevel:0 destinationOrigin:MTLOriginMake(x, y, 0)];
     // TODO: mipmaps look bad and also need to set max mipmap level..
     if (mipmaps) [enc generateMipmapsForTexture:dst];
     [enc endEncoding];
-    
+
     [buf addCompletedHandler:^(id<MTLCommandBuffer> _Nonnull buffer) {
         [tmp autorelease];
     }];
@@ -243,11 +243,11 @@ GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags,
     MTLTextureDescriptor* desc = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA8Unorm
                                                                                     width:bmp->width height:bmp->height mipmapped:mipmaps];
     if (desc == nil) return NULL;
-    
+
     desc.storageMode = MTLStorageModePrivate;
     id<MTLTexture> tex = [gfx_device newTextureWithDescriptor:desc];
     if (tex == NULL) return NULL;
-    
+
     UploadTexture(tex, bmp, 0, 0, rowWidth, mipmaps);
     return tex;
 }
@@ -263,11 +263,11 @@ void Gfx_DisableMipmaps(void) { }// TODO: implement
 void Gfx_BindTexture(GfxResourceID texId) {
     if (!texId) texId = white_square;
     id<MTLTexture> tex = (id<MTLTexture>)texId;
-    
+
     [ren_enc setFragmentTexture:tex atIndex:0];
     SamplerState_Update();
 }
-        
+
 void Gfx_DeleteTexture(GfxResourceID* texId) {
     id<MTLTexture> tex = (id<MTLTexture>)(*texId);
     if (tex) { [tex autorelease]; }
@@ -282,16 +282,16 @@ void Gfx_DeleteTexture(GfxResourceID* texId) {
 static void BlitBuffer(void* src, int size, id<MTLBuffer> dst) {
     id<MTLCommandBuffer> buf  = [cmd_queue commandBuffer];
     if (buf == nil) Process_Abort("no temp command buffer");
-    
+
     id<MTLBuffer> tmp = [gfx_device newBufferWithBytes:src length:size options:MTLResourceStorageModeShared];
     if (tmp == nil) Process_Abort("no mem for temp blit buffer");
-    
+
     id<MTLBlitCommandEncoder> enc = [buf blitCommandEncoder];
     if (enc == nil) Process_Abort("no temp encoder");
-    
+
     [enc copyFromBuffer:tmp sourceOffset:0 toBuffer:dst destinationOffset:0 size:size];
     [enc endEncoding];
-    
+
     [buf addCompletedHandler:^(id<MTLCommandBuffer> _Nonnull buffer) {
         [tmp autorelease];
     }];
@@ -314,10 +314,10 @@ GfxResourceID Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
     cc_uint16 indices[GFX_MAX_INDICES];
     fillFunc(indices, count, obj);
     int size = count * 2;
-    
+
     id<MTLBuffer> buf = [gfx_device newBufferWithLength:size options:MTLResourceStorageModePrivate];
     if (buf == nil) return 0;
-    
+
     BlitBuffer(indices, size, buf);
     return buf;
 }
@@ -380,7 +380,7 @@ void Gfx_EnableTextureOffset(float x, float y) {
     Vec2 texOffset = { x, y };
     texOffseting = true;
     dirty_bits |= DIRTY_PIPELINE;
-    
+
     [ren_enc setVertexBytes:&texOffset length:8 atIndex:VSHDR_ATTR_TEX_OFFSET];
 }
 
@@ -502,7 +502,7 @@ static void Pipelines_FillVertexDeclaration(MTLVertexDescriptor* desc, VertexFor
     desc.attributes[1].format      = MTLVertexFormatUChar4Normalized;
     desc.attributes[1].offset      = 12;
     desc.attributes[1].bufferIndex = 0;
-    
+
     if (fmt == VERTEX_FORMAT_TEXTURED) {
         desc.attributes[2].format      = MTLVertexFormatFloat2;
         desc.attributes[2].offset      = 16;
@@ -517,7 +517,7 @@ static void Pipelines_FillVertexDeclaration(MTLVertexDescriptor* desc, VertexFor
 static NSString* Pipeline_VertexFunc(int idx) {
     int textured  = (idx & PIPELINE_FLAG_TEXTURED);
     int texOffset = (idx & PIPELINE_FLAG_TEXOFFSET);
-    
+
     if (textured) {
         return texOffset ? @"vertex_textured_main_offset" : @"vertex_textured_main";
     } else {
@@ -529,30 +529,30 @@ static NSString* Pipeline_FragmentFunc(int idx) {
     int textured     = (idx & PIPELINE_FLAG_TEXTURED);
     int alphaTest    = (idx & PIPELINE_FLAG_ALPHA_TEST);
     int fogMode      = (idx & PIPELINE_FLAG_FOG_ALL);
-    
+
     if (textured && alphaTest) {
         if (fogMode == PIPELINE_FOG_LINR) return @"fragment_textured_lin_main_at";
         if (fogMode == PIPELINE_FOG_EXP ) return @"fragment_textured_exp_main_at";
         if (fogMode == PIPELINE_FOG_EXP2) return @"fragment_textured_exp2_main_at";
-        
+
         return @"fragment_textured_none_main_at";
     } else if (textured) {
         if (fogMode == PIPELINE_FOG_LINR) return @"fragment_textured_lin_main";
         if (fogMode == PIPELINE_FOG_EXP ) return @"fragment_textured_exp_main";
         if (fogMode == PIPELINE_FOG_EXP2) return @"fragment_textured_exp2_main";
-        
+
         return @"fragment_textured_none_main";
     } else if (alphaTest) {
         if (fogMode == PIPELINE_FOG_LINR) return @"fragment_coloured_lin_main_at";
         if (fogMode == PIPELINE_FOG_EXP ) return @"fragment_coloured_exp_main_at";
         if (fogMode == PIPELINE_FOG_EXP2) return @"fragment_coloured_exp2_main_at";
-        
+
         return @"fragment_coloured_none_main_at";
     } else {
         if (fogMode == PIPELINE_FOG_LINR) return @"fragment_coloured_lin_main";
         if (fogMode == PIPELINE_FOG_EXP ) return @"fragment_coloured_exp_main";
         if (fogMode == PIPELINE_FOG_EXP2) return @"fragment_coloured_exp2_main";
-        
+
         return @"fragment_coloured_none_main";
     }
 }
@@ -560,18 +560,18 @@ static NSString* Pipeline_FragmentFunc(int idx) {
 static id<MTLRenderPipelineState> Pipeline_Build(int idx) {
     VertexFormat fmt = (idx & PIPELINE_FLAG_TEXTURED) ? VERTEX_FORMAT_TEXTURED : VERTEX_FORMAT_COLOURED;
     int alphaBlend   = (idx & PIPELINE_FLAG_ALPHA_BLEND);
-    
+
     MTLVertexDescriptor* vdesc = [MTLVertexDescriptor vertexDescriptor];
     Pipelines_FillVertexDeclaration(vdesc, fmt);
-    
+
     MTLRenderPipelineDescriptor* desc = [[MTLRenderPipelineDescriptor alloc] init];
     MTLRenderPipelineColorAttachmentDescriptor* fb = desc.colorAttachments[0];
-    
+
     desc.vertexDescriptor = vdesc;
     desc.vertexFunction   = [gfx_library newFunctionWithName:Pipeline_VertexFunc(idx)];
     desc.fragmentFunction = [gfx_library newFunctionWithName:Pipeline_FragmentFunc(idx)];
     fb.pixelFormat = MTLPixelFormatBGRA8Unorm; // TODO: nil frag on depth only pass
-    
+
     fb.blendingEnabled             = alphaBlend ? YES : NO;
     fb.sourceRGBBlendFactor        = MTLBlendFactorSourceAlpha;
     fb.sourceAlphaBlendFactor      = MTLBlendFactorSourceAlpha;
@@ -584,13 +584,13 @@ static id<MTLRenderPipelineState> Pipeline_Build(int idx) {
     (idx & PIPELINE_FLAG_B_WRITE ? MTLColorWriteMaskBlue  : 0) |
     (idx & PIPELINE_FLAG_A_WRITE ? MTLColorWriteMaskAlpha : 0);
     if (fb.writeMask == MTLColorWriteMaskNone) desc.fragmentFunction = nil;
-    
+
     desc.depthAttachmentPixelFormat = MTLPixelFormatDepth32Float;
-    
+
     NSError* err = nil;
     id<MTLRenderPipelineState> pso = [gfx_device newRenderPipelineStateWithDescriptor:desc error:&err];
     if (pso == nil) Process_Abort("pipeline failure"); // TODO: log error
-    
+
     [desc autorelease];
     return pso;
 }
@@ -607,7 +607,7 @@ static void Pipeline_Update(void) {
     (gfx_G          ? PIPELINE_FLAG_G_WRITE     : 0) |
     (gfx_B          ? PIPELINE_FLAG_B_WRITE     : 0) |
     (gfx_A          ? PIPELINE_FLAG_A_WRITE     : 0);
-    
+
     if (pipelines[idx] == nil) pipelines[idx] = Pipeline_Build(idx);
     [ren_enc setRenderPipelineState:pipelines[idx]];
 }
@@ -626,11 +626,11 @@ static void UpdateDirtyState(void) {
     if (dirty_bits & DIRTY_DEPTH) {
         DepthState_Update();
     }
-    
+
     if (dirty_bits & DIRTY_MVP) {
         [ren_enc setVertexBytes:&_mvp length:sizeof(struct Matrix) atIndex:VSHDR_ATTR_MVP_MATRIX];
     }
-    
+
     if (dirty_bits & DIRTY_FOGCOLOR) {
         struct Vec4 fogColor = {
             PackedCol_R(gfx_fogColor) / 255.0f,
@@ -646,7 +646,7 @@ static void UpdateDirtyState(void) {
         fogValue.y = -gfx_fogDensity; // avoid doing - in pixel shader for density fog
         [ren_enc setFragmentBytes:&fogValue length:8 atIndex:FSHDR_ATTR_FOGVALUE];
     }
-    
+
     if (dirty_bits & DIRTY_PIPELINE) {
         Pipeline_Update();
     }
@@ -666,18 +666,18 @@ void Gfx_BeginFrame(void) {
     cmd_buf  = [[cmd_queue commandBuffer] retain];
     drawable = [gfx_layer nextDrawable];
     if (drawable == nil) Process_Abort("No metal drawable");
-    
+
     MTLRenderPassDescriptor* desc = [[MTLRenderPassDescriptor alloc] init];
     desc.colorAttachments[0].texture     = [drawable texture];
     desc.colorAttachments[0].loadAction  = MTLLoadActionClear;
     desc.colorAttachments[0].clearColor  = MTLClearColorMake(clearR, clearG, clearB, 1.0f);
     desc.colorAttachments[0].storeAction = MTLStoreActionStore;
-    
+
     desc.depthAttachment.texture     = gfx_depthTex;
     desc.depthAttachment.loadAction  = MTLLoadActionClear;
     desc.depthAttachment.storeAction = MTLStoreActionDontCare;
     desc.depthAttachment.clearDepth  = 1.0f;
-    
+
     ren_enc = [cmd_buf renderCommandEncoderWithDescriptor:desc];
     [desc autorelease];
 }
@@ -685,15 +685,15 @@ void Gfx_BeginFrame(void) {
 void Gfx_EndFrame(void) {
     [ren_enc endEncoding];
     ren_enc = nil;
-    
+
     // endEncoding resets buffer bindings
     dirty_bits |= DIRTY_MVP | DIRTY_FOGCOLOR | DIRTY_FOGVALUE;
 }
- 
+
 void Gfx_PresentFrame(void) {
     [cmd_buf presentDrawable:drawable];
     [cmd_buf commit];
-    
+
     [cmd_buf autorelease];
     cmd_buf = nil;
     // TODO: implement
@@ -708,14 +708,14 @@ void Gfx_SetVSync(cc_bool vsync) {
 
 void Gfx_OnWindowResize(void) {
     if (gfx_depthTex) { [gfx_depthTex autorelease]; }
-    
+
     // TODO: depth32Float ?
     MTLTextureDescriptor* desc = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatDepth32Float
                                                                                     width:width height:height mipmapped:NO];
     desc.storageMode = MTLStorageModePrivate;
     desc.usage       = MTLTextureUsageRenderTarget;
     if (desc == nil) Process_Abort("no depth texture");
-    
+
     gfx_depthTex = [gfx_device newTextureWithDescriptor:desc];
     if (gfx_depthTex == nil) Process_Abort("no depth texture");
 
@@ -731,7 +731,7 @@ void Gfx_SetViewport(int x, int y, int w, int h) {
     viewport_rect.height  = h;
     viewport_rect.znear   = 0.0f;
     viewport_rect.zfar    = 1.0f;
-    
+
     dirty_bits |= DIRTY_VIEWPORT;
 }
 
@@ -740,7 +740,7 @@ void Gfx_SetScissor (int x, int y, int w, int h) {
     scissor_rect.y      = y;
     scissor_rect.width  = w;
     scissor_rect.height = h;
-    
+
     dirty_bits |= DIRTY_SCISSOR;
 }
 
@@ -750,7 +750,7 @@ void Gfx_GetApiInfo(cc_string* info) {
         const char* name = [str UTF8String];
         String_Format1(info, "Device: %c\n", name);
     }
-    
+
     PrintMaxTextureInfo(info);
 }
 
