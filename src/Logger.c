@@ -15,7 +15,7 @@
 	#define NOMCX
 	#define NOIME
 	#define CUR_PROCESS_HANDLE ((HANDLE)-1) /* GetCurrentProcess() always returns -1 */
-	
+
 	#include <windows.h>
 	#include <imagehlp.h>
 	#ifndef CC_BUILD_UWP
@@ -52,67 +52,13 @@ void Logger_DialogWarn(const cc_string* msg) {
 const char* Logger_DialogTitle = "Error";
 Logger_DoWarn Logger_WarnFunc  = Logger_DialogWarn;
 
-/* Returns a description for some ClassiCube specific error codes */
-static const char* GetCCErrorDesc(cc_result res) {
-	switch (res) {
-	case ERR_END_OF_STREAM:    return "End of stream";
-	case ERR_NOT_SUPPORTED:    return "Operation not supported";
-	case ERR_INVALID_ARGUMENT: return "Invalid argument";
-	case ERR_OUT_OF_MEMORY:    return "Out of memory";
-
-	case OGG_ERR_INVALID_SIG:  return "Only OGG music files supported";
-	case OGG_ERR_VERSION:      return "Invalid OGG format version";
-	case AUDIO_ERR_MP3_SIG:    return "MP3 audio files are not supported";
-
-	case WAV_ERR_STREAM_HDR:  return "Only WAV sound files supported";
-	case WAV_ERR_STREAM_TYPE: return "Invalid WAV type";
-	case WAV_ERR_DATA_TYPE:   return "Unsupported WAV audio format";
-
-	case ZIP_ERR_TOO_MANY_ENTRIES: return "Cannot load .zip files with over 1024 entries";
-
-	case PNG_ERR_INVALID_SIG:      return "Only PNG images supported";
-	case PNG_ERR_INVALID_HDR_SIZE: return "Invalid PNG header size";
-	case PNG_ERR_TOO_WIDE:         return "Image too wide (>32768 pixels)";
-	case PNG_ERR_TOO_TALL:         return "Image too tall (>32768 pixels)";
-	case PNG_ERR_INTERLACED:       return "Interlaced PNGs unsupported";
-	case PNG_ERR_REACHED_IEND:     return "Incomplete PNG image data";
-	case PNG_ERR_NO_DATA:          return "No pixels in image";
-	case PNG_ERR_INVALID_SCANLINE: return "Invalid PNG scanline type";
-	case PNG_ERR_16BITSAMPLES:     return "16 bps PNGs unsupported";
-	case PNG_ERR_TOO_SMALL:        return "Image <= 0 pixels in size";
-	case PNG_ERR_MULTI_HDRS:       return "Image has more than one header";
-
-	case NBT_ERR_UNKNOWN:   return "Unknown NBT tag type";
-	case CW_ERR_ROOT_TAG:   return "Invalid root NBT tag";
-	case CW_ERR_STRING_LEN: return "NBT string too long";
-
-	case ERR_DOWNLOAD_INVALID: return "Website denied download or doesn't exist";
-	case ERR_NO_AUDIO_OUTPUT:  return "No audio output devices plugged in";
-	case ERR_INVALID_DATA_URL: return "Cannot download from invalid URL";
-	case ERR_INVALID_OPEN_URL: return "Cannot navigate to invalid URL";
-
-	case NBT_ERR_EXPECTED_I8:  return "Expected Int8 NBT tag";
-	case NBT_ERR_EXPECTED_I16: return "Expected Int16 NBT tag";
-	case NBT_ERR_EXPECTED_I32: return "Expected Int32 NBT tag";
-	case NBT_ERR_EXPECTED_F32: return "Expected Float32 NBT tag";
-	case NBT_ERR_EXPECTED_STR: return "Expected String NBT tag";
-	case NBT_ERR_EXPECTED_ARR: return "Expected ByteArray NBT tag";
-	case NBT_ERR_ARR_TOO_SMALL:return "ByteArray NBT tag too small";
-
-	case HTTP_ERR_NO_SSL:       return "HTTPS URLs are not currently supported";
-	case SOCK_ERR_UNKNOWN_HOST: return "Host could not be resolved to an IP address";
-	case ERR_NO_NETWORKING:     return "No working network access";
-	}
-	return NULL;
-}
-
 /* Appends more detailed information about an error if possible */
 static void AppendErrorDesc(cc_string* msg, cc_result res, Logger_DescribeError describeErr) {
 	const char* cc_err;
 	cc_string err; char errBuffer[128];
 	String_InitArray(err, errBuffer);
 
-	cc_err = GetCCErrorDesc(res);
+	cc_err = Error_GetDescription((enum CC_ERRORS) res);
 	if (cc_err) {
 		String_Format1(msg, "\n  Error meaning: %c", cc_err);
 	} else if (describeErr(res, &err)) {
@@ -200,8 +146,8 @@ static void DumpRegisters(void* ctx) {
 /*########################################################################################################################*
 *------------------------------------------------------Frame dumping------------------------------------------------------*
 *#########################################################################################################################*/
-static void PrintFrame(cc_string* str, cc_uintptr addr, 
-						cc_uintptr symAddr, const char* symName, 
+static void PrintFrame(cc_string* str, cc_uintptr addr,
+						cc_uintptr symAddr, const char* symName,
 						cc_uintptr modBase, const char* modName) {
 	cc_string module;
 	cc_uintptr modAddr = addr - modBase;
@@ -211,7 +157,7 @@ static void PrintFrame(cc_string* str, cc_uintptr addr,
 	module = String_FromReadonly(modName);
 	Utils_UNSAFE_GetFilename(&module);
 	String_Format2(str, "%x - %s", &modAddr, &module);
-	
+
 	if (symName && symName[0]) {
 		offset = (int)(addr - symAddr);
 		String_Format2(str, "(%c+%i)" _NL, symName, &offset);
@@ -242,15 +188,15 @@ static void DumpFrame(HANDLE process, cc_string* trace, cc_uintptr addr) {
 		s.symbol.SizeOfStruct  = sizeof(IMAGEHLP_SYMBOL);
 		_SymGetSymFromAddr(process, addr, NULL, &s.symbol);
 	}
-	
+
 	if (_SymGetModuleInfo) {
 		m.SizeOfStruct    = sizeof(IMAGEHLP_MODULE);
 		_SymGetModuleInfo(process, addr, &m);
 	}
 
 	String_InitArray(str, strBuffer);
-	PrintFrame(&str, addr, 
-				s.symbol.Address, s.symbol.Name, 
+	PrintFrame(&str, addr,
+				s.symbol.Address, s.symbol.Name,
 				m.BaseOfImage, m.ModuleName);
 	String_AppendString(trace, &str);
 
@@ -274,8 +220,8 @@ static void DumpFrame(cc_string* trace, void* addr) {
 	String_InitArray(str, strBuffer);
 	/* alas NSModuleForSymbol doesn't work with raw addresses */
 
-	PrintFrame(&str, (cc_uintptr)addr, 
-				0, NULL, 
+	PrintFrame(&str, (cc_uintptr)addr,
+				0, NULL,
 				0, NULL);
 	String_AppendString(trace, &str);
 	Logger_Log(&str);
@@ -315,8 +261,8 @@ static void DumpFrame(cc_string* trace, void* addr) {
 	String_InitArray(str, strBuffer);
 	dladdr(addr, &s);
 
-	PrintFrame(&str, (cc_uintptr)addr, 
-				(cc_uintptr)s.dli_saddr, s.dli_sname, 
+	PrintFrame(&str, (cc_uintptr)addr,
+				(cc_uintptr)s.dli_saddr, s.dli_sname,
 				(cc_uintptr)s.dli_fbase, s.dli_fname);
 	String_AppendString(trace, &str);
 	Logger_Log(&str);
@@ -358,7 +304,7 @@ static _DWORD_PTR WINAPI GetModuleBaseCallback(HANDLE process, _DWORD_PTR addr) 
 static BOOL WINAPI ReadMemCallback(HANDLE process, _DWORD_PTR baseAddress, PVOID buffer, DWORD size, DWORD* numBytesRead) {
 	SIZE_T numRead = 0;
 	BOOL ok = ReadProcessMemory(CUR_PROCESS_HANDLE, (LPCVOID)baseAddress, buffer, size, &numRead);
-	
+
 	*numBytesRead = (DWORD)numRead; /* DWORD always 32 bits */
 	return ok;
 }
@@ -400,9 +346,9 @@ static int GetFrames(CONTEXT* ctx, cc_uintptr* addrs, int max) {
 	thread     = GetCurrentThread();
 	if (!_StackWalk) return 0;
 
-	for (count = 0; count < max; count++) 
+	for (count = 0; count < max; count++)
 	{
-		if (!_StackWalk(type, curProcess, thread, &frame, ctx, ReadMemCallback, 
+		if (!_StackWalk(type, curProcess, thread, &frame, ctx, ReadMemCallback,
 						FunctionTableAccessCallback, GetModuleBaseCallback, NULL)) break;
 		if (!frame.AddrFrame.Offset) break;
 		addrs[count] = frame.AddrPC.Offset;
@@ -439,7 +385,7 @@ void Logger_Backtrace(cc_string* trace, void* ctx) {
 	/* Skip frames don't want to include in backtrace */
 	/*  frame 0 = thread_stack_pcs */
 	/*  frame 1 = Logger_Backtrace */
-	for (i = 2; i < frames; i++) 
+	for (i = 2; i < frames; i++)
 	{
 		DumpFrame(trace, addrs[i]);
 	}
@@ -464,7 +410,7 @@ void Logger_Backtrace(cc_string* trace, void* ctx) {
 	void* addrs[MAX_BACKTRACE_FRAMES];
 	int i, frames = backtrace(addrs, MAX_BACKTRACE_FRAMES);
 
-	for (i = 0; i < frames; i++) 
+	for (i = 0; i < frames; i++)
 	{
 		DumpFrame(trace, addrs[i]);
 	}
@@ -507,7 +453,7 @@ static void DumpStack(void) {
 	spRegister -= 0x40;
 
 	/* Dump 128 bytes near stack pointer */
-	for (i = 0; i < 8; i++, spRegister += 0x10) 
+	for (i = 0; i < 8; i++, spRegister += 0x10)
 	{
 		String_InitArray(str, strBuffer);
 		String_Format1(&str, "0x%x)", &spRegister);
@@ -588,7 +534,7 @@ static int SkipRange(const cc_string* str) {
 		|| String_ContainsConst(&path, "/vendor/lib");
 }
 #else
-static int SkipRange(const cc_string* str) { 
+static int SkipRange(const cc_string* str) {
 	return
 		/* Ignore GPU iris driver i915 GEM buffers (~60,000 entries for one user) */
 		String_ContainsConst(str, "anon_inode:i915.gem");
@@ -622,7 +568,7 @@ static void DumpMisc(void) {
 	cc_uint32 i, count;
 	const char* path;
 	cc_string str;
-	
+
 	/* TODO: Add Logger_LogRaw / Logger_LogConst too */
 	Logger_Log(&modules);
 	count = _dyld_image_count();
@@ -708,7 +654,7 @@ static void LogCrashHeader(void) {
 	Logger_Log(&msg);
 }
 
-static void CloseLogFile(void) { 
+static void CloseLogFile(void) {
 	if (logStream.meta.file) logStream.Close(&logStream);
 }
 #endif
@@ -858,7 +804,7 @@ static CC_NOINLINE void* GetFrameAddress(int level) {
 void Logger_Backtrace(cc_string* trace, void* ctx) {
 	void* addrs[MAX_BACKTRACE_FRAMES];
 	int i, frames;
-	
+
 	/* See https://gcc.gnu.org/onlinedocs/gcc/Return-Address.html */
 	/*   Note "Calling this function with a nonzero argument can have unpredictable effects, including crashing the calling program" */
 	/*   So this probably only works on x86/x86_64 */
@@ -866,7 +812,7 @@ void Logger_Backtrace(cc_string* trace, void* ctx) {
 	{
 		addrs[i] = GetReturnAddress(i);
 		if (!addrs[i]) break;
-	}	
+	}
 
 	frames = i;
 	for (i = 0; i < frames; i++) {
