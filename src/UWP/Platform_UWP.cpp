@@ -2,7 +2,7 @@
 #include "../SystemFonts.h"
 #include "../Funcs.h"
 #include "../Utils.h"
-#include "../Errors.h"
+#include <Errors.h>
 #define OVERRIDE_MEM_FUNCTIONS
 
 #define WIN32_LEAN_AND_MEAN
@@ -120,9 +120,9 @@ void Platform_Log(const char* msg, int len) {
 #define FileTime_UnixTime(time)  ((time / 10000000) - FILETIME_UNIX_EPOCH)
 
 TimeMS DateTime_CurrentUTC(void) {
-	FILETIME ft; 
+	FILETIME ft;
 	cc_uint64 raw;
-	
+
 	GetSystemTimeAsFileTime(&ft);
 	/* in 100 nanosecond units, since Jan 1 1601 */
 	raw = ft.dwLowDateTime | ((cc_uint64)ft.dwHighDateTime << 32);
@@ -149,7 +149,7 @@ cc_uint64 Stopwatch_Measure(void) {
 	if (sw_highRes) {
 		QueryPerformanceCounter(&t);
 		return (cc_uint64)t.QuadPart;
-	} else {		
+	} else {
 		GetSystemTimeAsFileTime(&ft);
 		return (cc_uint64)ft.dwLowDateTime | ((cc_uint64)ft.dwHighDateTime << 32);
 	}
@@ -190,7 +190,7 @@ static LONG WINAPI UnhandledFilter(struct _EXCEPTION_POINTERS* info) {
 		numArgs = min(numArgs, EXCEPTION_MAXIMUM_PARAMETERS);
 		String_AppendConst(&msg, " [");
 
-		for (DWORD i = 0; i < numArgs; i++) 
+		for (DWORD i = 0; i < numArgs; i++)
 		{
 			String_Format1(&msg, "0x%x,", &info->ExceptionRecord->ExceptionInformation[i]);
 		}
@@ -226,7 +226,7 @@ void Platform_EncodePath(cc_filepath* dst, const cc_string* src) {
 
 void Platform_DecodePath(cc_string* dst, const cc_filepath* path) {
 	int i;
-	for (i = 0; i < FILENAME_SIZE && path->uni[i]; i++) 
+	for (i = 0; i < FILENAME_SIZE && path->uni[i]; i++)
 	{
 		String_Append(dst, Convert_CodepointToCP437(path->uni[i]));
 	}
@@ -247,7 +247,7 @@ static cc_result Directory_EnumCore(const cc_string* dirPath, const cc_string* f
 									void* obj, Directory_EnumCallback callback) {
 	cc_string path; char pathBuffer[MAX_PATH + 10];
 	int is_dir;
-	
+
 	/* ignore . and .. entry */
 	if (file->length == 1 && file->buffer[0] == '.') return 0;
 	if (file->length == 2 && file->buffer[0] == '.' && file->buffer[1] == '.') return 0;
@@ -266,13 +266,13 @@ cc_result Directory_Enum(const cc_string* dirPath, void* obj, Directory_EnumCall
 	int i, ansi = false;
 	cc_filepath str;
 	HANDLE find;
-	cc_result res;	
+	cc_result res;
 
 	/* Need to append \* to search for files in directory */
 	String_InitArray(path, pathBuffer);
 	String_Format1(&path, "%s\\*", dirPath);
 	Platform_EncodePath(&str, &path);
-	
+
 	find = FindFirstFileW(UWP_STRING(&str), &eW);
 	if (!find || find == INVALID_HANDLE_VALUE)
 		return GetLastError();
@@ -357,7 +357,7 @@ void Thread_Run(void** handle, Thread_StartFunc func, int stackSize, const char*
 	DWORD threadID;
 	HANDLE thread = CreateThread(NULL, 0, ExecThread, (void*)func, CREATE_SUSPENDED, &threadID);
 	if (!thread) Process_Abort2(GetLastError(), "Creating thread");
-	
+
 	*handle = thread;
 	ResumeThread(thread);
 }
@@ -383,8 +383,8 @@ void* Mutex_Create(const char* name) {
 	return ptr;
 }
 
-void Mutex_Free(void* handle)   { 
-	DeleteCriticalSection((CRITICAL_SECTION*)handle); 
+void Mutex_Free(void* handle)   {
+	DeleteCriticalSection((CRITICAL_SECTION*)handle);
 	Mem_Free(handle);
 }
 void Mutex_Lock(void* handle)   { EnterCriticalSection((CRITICAL_SECTION*)handle); }
@@ -423,7 +423,7 @@ static char sockaddr_size_check[sizeof(SOCKADDR_STORAGE) < CC_SOCKETADDR_MAXSIZE
 cc_bool SockAddr_ToString(const cc_sockaddr* addr, cc_string* dst) {
 	struct sockaddr_in* addr4 = (struct sockaddr_in*)addr->data;
 
-	if (addr4->sin_family == AF_INET) 
+	if (addr4->sin_family == AF_INET)
 		return IPv4_ToString(&addr4->sin_addr, &addr4->sin_port, dst);
 	return false;
 }
@@ -436,7 +436,7 @@ static cc_bool ParseIPv4(const cc_string* ip, int port, cc_sockaddr* dst) {
 	addr4->sin_addr.S_un.S_addr = ip_addr;
 	addr4->sin_family      = AF_INET;
 	addr4->sin_port        = SockAddr_EncodePort(port);
-		
+
 	dst->size = sizeof(*addr4);
 	return true;
 }
@@ -467,7 +467,7 @@ static cc_result ParseHost(const char* host, int port, cc_sockaddr* addrs, int* 
 
 	hints.ai_socktype = SOCK_STREAM;
 	hints.ai_protocol = IPPROTO_TCP;
-	
+
 	String_InitArray(portStr,  portRaw);
 	String_AppendInt(&portStr, port);
 	portRaw[portStr.length] = '\0';
@@ -477,13 +477,13 @@ static cc_result ParseHost(const char* host, int port, cc_sockaddr* addrs, int* 
 	if (res) return res;
 
 	/* Prefer IPv4 addresses first */
-	for (cur = result; cur && i < SOCKET_MAX_ADDRS; cur = cur->ai_next) 
+	for (cur = result; cur && i < SOCKET_MAX_ADDRS; cur = cur->ai_next)
 	{
 		if (cur->ai_family != AF_INET) continue;
 		SocketAddr_Set(&addrs[i], cur->ai_addr, cur->ai_addrlen); i++;
 	}
-	
-	for (cur = result; cur && i < SOCKET_MAX_ADDRS; cur = cur->ai_next) 
+
+	for (cur = result; cur && i < SOCKET_MAX_ADDRS; cur = cur->ai_next)
 	{
 		if (cur->ai_family == AF_INET) continue;
 		SocketAddr_Set(&addrs[i], cur->ai_addr, cur->ai_addrlen); i++;
@@ -551,7 +551,7 @@ cc_result Socket_Poll(cc_socket s, int timeoutMS, int mode, cc_bool* success) {
 	if (mode == SOCKET_POLL_READ) {
 		selectCount = select(1, &set1, NULL, NULL, &time);
 
-		*success = set1.fd_count != 0; 
+		*success = set1.fd_count != 0;
 	} else {
 		selectCount = select(1, NULL, &set1, &set2, &time);
 
@@ -559,7 +559,7 @@ cc_result Socket_Poll(cc_socket s, int timeoutMS, int mode, cc_bool* success) {
 	}
 
 	if (selectCount >= 0) return 0;
-	*success = false; 
+	*success = false;
 	return WSAGetLastError();
 }
 
@@ -617,7 +617,7 @@ cc_result Updater_Start(const char** action) {
 	*action = "Getting executable path";
 	if ((res = Process_RawGetExePath(&path, &len))) return res;
 
-	*action = "Moving executable to CC_prev.exe"; 
+	*action = "Moving executable to CC_prev.exe";
 	if (!path.uni[0]) return ERR_NOT_SUPPORTED; /* MoveFileA returns ERROR_ACCESS_DENIED on Win 9x anyways */
 	if (!MoveFileExW(UWP_STRING(&path), UPDATE_TMP, MOVEFILE_REPLACE_EXISTING)) return GetLastError();
 
@@ -659,7 +659,7 @@ cc_result Updater_SetNewBuildTime(cc_uint64 timestamp) {
 	FILETIME ft;
 	cc_uint64 raw;
 	cc_result res;
-	
+
 	Platform_EncodePath(&str, &path);
 	res = File_OpenOrCreate(&file, &str);
 	if (res) return res;
@@ -704,14 +704,14 @@ void Platform_EncodeString(cc_winstring* dst, const cc_string* src) {
 	if (src->length > FILENAME_SIZE) Process_Abort("String too long to expand");
 
 	uni = dst->uni;
-	for (i = 0; i < src->length; i++) 
+	for (i = 0; i < src->length; i++)
 	{
 		*uni++ = Convert_CP437ToUnicode(src->buffer[i]);
 	}
 	*uni = '\0';
 
 	ansi = dst->ansi;
-	for (i = 0; i < src->length; i++) 
+	for (i = 0; i < src->length; i++)
 	{
 		*ansi++ = (char)dst->uni[i];
 	}
@@ -740,7 +740,7 @@ void Platform_Init(void) {
 
 	conHandle = GetStdHandle(STD_OUTPUT_HANDLE);
 	if (conHandle == INVALID_HANDLE_VALUE) conHandle = NULL;
-	
+
 	res = WSAStartup(MAKEWORD(2, 2), &wsaData);
 	if (res) Logger_SysWarn(res, "starting WSA");
 }
@@ -754,7 +754,7 @@ cc_bool Platform_DescribeError(cc_result res, cc_string* dst) {
 	WCHAR chars[NATIVE_STR_LEN];
 	DWORD flags = FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS;
 
-	res = FormatMessageW(flags, NULL, res, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), 
+	res = FormatMessageW(flags, NULL, res, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
 						 chars, NATIVE_STR_LEN, NULL);
 	if (!res) return false;
 
@@ -787,4 +787,3 @@ int Platform_GetCommandLineArgs(int argc, STRING_REF char** argv, cc_string* arg
 }
 
 cc_result Platform_SetDefaultCurrentDirectory(void) { return 0; }
-

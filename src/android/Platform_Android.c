@@ -1,6 +1,6 @@
 #include "../Chat.h"
 #include "../Constants.h"
-#include "../Errors.h"
+#include <Errors.h>
 #include "../Funcs.h"
 #include "../String_.h"
 #include <Platform.h>

@@ -2,7 +2,7 @@
 #include "../String_.h"
 #include "../Funcs.h"
 #include "../Bitmap.h"
-#include "../Errors.h"
+#include <Errors.h>
 #include <Graphics.h>
 #include "../Gui.h"
 #include "interop_android.h"

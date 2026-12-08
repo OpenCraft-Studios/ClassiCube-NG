@@ -13,7 +13,7 @@
 #include "../Funcs.h"
 #include <Window.h>
 #include "../Utils.h"
-#include "../Errors.h"
+#include <Errors.h>
 #include "../PackedCol.h"
 
 #include <errno.h>

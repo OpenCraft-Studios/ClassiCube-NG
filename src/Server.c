@@ -23,7 +23,7 @@
 #include "Inventory.h"
 #include <Platform.h>
 #include "Input.h"
-#include "Errors.h"
+#include <Errors.h>
 #include "Options.h"
 
 static char nameBuffer[STRING_SIZE];

@@ -3,7 +3,7 @@
 #include "../Funcs.h"
 #include "../Bitmap.h"
 #include "../Options.h"
-#include "../Errors.h"
+#include <Errors.h>
 
 #include <dpmi.h>
 #include <sys/nearptr.h>
@@ -70,7 +70,7 @@ static void Cursor_GetRawPos(int* x, int* y) {
 	*y = MOUSE_Y(regs.x.dx);
 }
 
-void Cursor_SetPosition(int x, int y) { 
+void Cursor_SetPosition(int x, int y) {
 	if (!mouseSupported) return;
 
 }
@@ -185,7 +185,7 @@ void Window_Init(void) {
 	for (int i = 0; i < 256; i++) {
     	outportb(0x3c9, ((i >> 0) & 0x03) << 4);
     	outportb(0x3c9, ((i >> 2) & 0x07) << 3);
-    	outportb(0x3c9, ((i >> 5) & 0x07) << 3);	
+    	outportb(0x3c9, ((i >> 5) & 0x07) << 3);
 	}
 
 	Mouse_Init();
@@ -209,7 +209,7 @@ static void DoCreateWindow(int width, int height) {
 	Window_Main.Width    = 320;
 	Window_Main.Height   = 200;
 	Window_Main.Focused  = true;
-	
+
 	Window_Main.Exists   = true;
 	Window_Main.UIScaleX = DEFAULT_UI_SCALE_X;
 	Window_Main.UIScaleY = DEFAULT_UI_SCALE_Y;
@@ -281,10 +281,10 @@ void Window_AllocFramebuffer(struct Bitmap* bmp, int width, int height) {
 }
 
 static CC_INLINE void DrawFramebuffer(Rect2D r, struct Bitmap* bmp, char* screen) {
-    for (int y = r.y; y < r.y + r.height; ++y) 
+    for (int y = r.y; y < r.y + r.height; ++y)
 	{
         BitmapCol* row = Bitmap_GetRow(bmp, y);
-        for (int x = r.x; x < r.x + r.width; ++x) 
+        for (int x = r.x; x < r.x + r.width; ++x)
 		{
             // TODO optimise
             BitmapCol	col = row[x];
@@ -300,7 +300,7 @@ static CC_INLINE void DrawFramebuffer(Rect2D r, struct Bitmap* bmp, char* screen
 static CC_INLINE void DrawDirect(struct Bitmap* bmp, char* screen) {
 	BitmapCol* src = bmp->scan0;
 
-	for (int i = 0; i < DISP_WIDTH * DISP_HEIGHT; i++) 
+	for (int i = 0; i < DISP_WIDTH * DISP_HEIGHT; i++)
 	{
 		BitmapCol col = src[i];
 		cc_uint8 R = BitmapCol_R(col);
@@ -342,7 +342,6 @@ void Window_UpdateRawMouse(void) {
 	DefaultUpdateRawMouse();
 }
 
-void Window_DisableRawMouse(void) { 
+void Window_DisableRawMouse(void) {
 	DefaultDisableRawMouse();
 }
-

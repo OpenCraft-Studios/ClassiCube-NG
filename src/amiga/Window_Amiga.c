@@ -3,7 +3,7 @@
 #include "../Funcs.h"
 #include "../Bitmap.h"
 #include "../Options.h"
-#include "../Errors.h"
+#include <Errors.h>
 
 
 /*########################################################################################################################*
@@ -95,7 +95,7 @@ static void Cursor_GetRawPos(int* x, int* y) {
 	*y = 0;
 }
 
-void Cursor_SetPosition(int x, int y) { 
+void Cursor_SetPosition(int x, int y) {
 }
 
 static void Cursor_DoSetVisible(cc_bool visible) {
@@ -142,6 +142,6 @@ void Window_UpdateRawMouse(void) {
 	DefaultUpdateRawMouse();
 }
 
-void Window_DisableRawMouse(void) { 
+void Window_DisableRawMouse(void) {
 	DefaultDisableRawMouse();
 }

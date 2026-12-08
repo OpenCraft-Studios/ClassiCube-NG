@@ -5,7 +5,7 @@
 #include "../Funcs.h"
 #include "../ExtMath.h"
 #include "../Bitmap.h"
-#include "../Errors.h"
+#include <Errors.h>
 #include "../Gui.h"
 
 #include <emscripten/emscripten.h>

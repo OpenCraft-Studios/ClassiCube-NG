@@ -8,7 +8,7 @@
 #include <Window.h>
 #include "Options.h"
 #include "PackedCol.h"
-#include "Errors.h"
+#include <Errors.h>
 #include "Utils.h"
 #include "Http.h"
 #include "LBackend.h"

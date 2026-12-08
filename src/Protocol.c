@@ -23,7 +23,7 @@
 #include "Logger.h"
 #include "TexturePack.h"
 #include "Gui.h"
-#include "Errors.h"
+#include <Errors.h>
 #include "Camera.h"
 #include <Window.h>
 #include "Particle.h"

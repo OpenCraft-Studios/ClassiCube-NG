@@ -31,7 +31,7 @@ extern "C" {
 #include <stdapis/string.h>
 #include <gles/egl.h>
 #include "_WindowBase.h"
-#include "Errors.h"
+#include <Errors.h>
 #include "Logger.h"
 #include "String_.h"
 #include "Gui.h"

@@ -3,7 +3,7 @@
 #include "../Funcs.h"
 #include "../Bitmap.h"
 #include "../Options.h"
-#include "../Errors.h"
+#include <Errors.h>
 
 #undef true
 #undef false
@@ -42,7 +42,7 @@ static void Console_EraseLine(int y) {
 static void Console_Init(void) {
 	Rect r = qd.screenBits.bounds;
 	r.top += 40;
-	InsetRect(&r, 5, 5);  
+	InsetRect(&r, 5, 5);
 
 	con_win = NewWindow(NULL, &r, "\pConsole log", true, 0, (WindowPtr)-1, true, 0);
 	GrafPtr savedPort;
@@ -81,7 +81,7 @@ void Console_Write(const char* msg, int len) {
 	GetPort(&savedPort);
 	SetPort(con_win);
 
-	for (int i = 0; i < len; i++) 
+	for (int i = 0; i < len; i++)
 	{
 		DrawChar(msg[i]);
 		cursorX++;
@@ -201,11 +201,11 @@ static void DoCreateWindow(int width, int height) {
 	useGWorld = hasColorQD;
 	SetPort(win);
 	r = win->portRect;
-	
+
 	Window_Main.Width    = r.right  - r.left;
 	Window_Main.Height   = r.bottom - r.top;
 	Window_Main.Focused  = true;
-	
+
 	Window_Main.Exists   = true;
 	Window_Main.UIScaleX = DEFAULT_UI_SCALE_X;
 	Window_Main.UIScaleY = DEFAULT_UI_SCALE_Y;
@@ -270,7 +270,7 @@ static void HandleMouseDown(EventRecord* event) {
 	MAC_WindowPartCode part;
 	WindowPtr window;
 	Point localPoint;
-	long res;        
+	long res;
 	int x, y;
 
 	part = FindWindow(event->where, &window);
@@ -397,7 +397,7 @@ static void Cursor_GetRawPos(int* x, int* y) {
 	*y = point.v;
 }
 
-void Cursor_SetPosition(int x, int y) { 
+void Cursor_SetPosition(int x, int y) {
 	// TODO
 	Point where;
 	where.h = x;
@@ -415,7 +415,7 @@ static void Cursor_DoSetVisible(cc_bool visible) {
 
 static void ShowDialogCore(const char* title, const char* msg) {
 	// TODO
-	for (int i = 0; i < 20; i++) 
+	for (int i = 0; i < 20; i++)
 	{
 		Platform_LogConst(title);
 		Platform_LogConst(msg);
@@ -445,7 +445,7 @@ void Window_AllocFramebuffer(struct Bitmap* bmp, int width, int height) {
 
 	QDErr err = NewGWorld(&fb_world, 32, &win->portRect, 0, 0, 0);
 	if (err != noErr) Process_Abort2(err, "Failed to allocate GWorld");
-	
+
 	fb_pixmap = GetGWorldPixMap(fb_world);
 	if (!fb_pixmap) Process_Abort("Failed to allocate pixmap");
 
@@ -472,10 +472,10 @@ static void DrawFramebufferBulk(Rect2D r, struct Bitmap* bmp) {
 }
 
 static void DrawFramebufferSlow(Rect2D r, struct Bitmap* bmp) {
-    for (int y = r.y; y < r.y + r.height; ++y) 
+    for (int y = r.y; y < r.y + r.height; ++y)
 	{
         BitmapCol* row = Bitmap_GetRow(bmp, y);
-        for (int x = r.x; x < r.x + r.width; ++x) 
+        for (int x = r.x; x < r.x + r.width; ++x)
 		{
             // TODO optimise
             BitmapCol	col = row[x];
@@ -526,7 +526,7 @@ void Window_UpdateRawMouse(void) {
 	DefaultUpdateRawMouse();
 }
 
-void Window_DisableRawMouse(void) { 
+void Window_DisableRawMouse(void) {
 	DefaultDisableRawMouse();
 }
 
@@ -559,4 +559,3 @@ void GLContext_SetVSync(cc_bool vsync) {
 }
 void GLContext_GetApiInfo(cc_string* info) { }
 #endif
-

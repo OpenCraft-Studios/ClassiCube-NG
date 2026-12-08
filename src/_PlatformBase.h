@@ -2,7 +2,7 @@
 #include "String_.h"
 #include "Logger.h"
 #include "Constants.h"
-#include "Errors.h"
+#include <Errors.h>
 #include "Funcs.h"
 
 #if CC_BUILD_MAXSTACK < (64 * 1024)

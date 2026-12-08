@@ -3,7 +3,7 @@
 #include "../Funcs.h"
 #include "../Bitmap.h"
 #include "../Options.h"
-#include "../Errors.h"
+#include <Errors.h>
 #include <Graphics.h>
 #include "../Game.h"
 

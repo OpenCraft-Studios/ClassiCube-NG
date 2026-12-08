@@ -3,7 +3,7 @@
 #include "Bitmap.h"
 #include <Platform.h>
 #include "Stream.h"
-#include "Errors.h"
+#include <Errors.h>
 #include "Logger.h"
 
 

@@ -12,7 +12,7 @@
 #include "../Funcs.h"
 #include <Window.h>
 #include "../Utils.h"
-#include "../Errors.h"
+#include <Errors.h>
 #include "../Options.h"
 #include "../PackedCol.h"
 
