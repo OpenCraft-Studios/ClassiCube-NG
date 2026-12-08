@@ -4,7 +4,7 @@ extern "C" {
 #include "../String_.h"
 #include "../Funcs.h"
 #include "../Bitmap.h"
-#include "../Errors.h"
+#include <Errors.h>
 #include "../Utils.h"
 }
 // Other

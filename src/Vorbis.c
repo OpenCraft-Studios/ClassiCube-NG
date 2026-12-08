@@ -2,7 +2,7 @@
 #include <Platform.h>
 #include "ExtMath.h"
 #include "Funcs.h"
-#include "Errors.h"
+#include <Errors.h>
 #include "Stream.h"
 #include "Utils.h"
 

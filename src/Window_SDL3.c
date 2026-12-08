@@ -6,7 +6,7 @@
 #include "String_.h"
 #include "Funcs.h"
 #include "Bitmap.h"
-#include "Errors.h"
+#include <Errors.h>
 #include <SDL3/SDL.h>
 static SDL_Window* win_handle;
 static Uint32 dlg_event;

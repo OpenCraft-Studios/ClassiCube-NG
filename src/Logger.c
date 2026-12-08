@@ -4,7 +4,7 @@
 #include <Window.h>
 #include "Funcs.h"
 #include "Stream.h"
-#include "Errors.h"
+#include <Errors.h>
 #include "Utils.h"
 
 #if defined CC_BUILD_WEB

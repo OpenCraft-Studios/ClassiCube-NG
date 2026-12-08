@@ -50,7 +50,7 @@ struct IGameComponent Http_Component = {
 #else
 #include "_HttpBase.h"
 
-#include "Errors.h"
+#include <Errors.h>
 #include "PackedCol.h"
 #include "SSL.h"
 

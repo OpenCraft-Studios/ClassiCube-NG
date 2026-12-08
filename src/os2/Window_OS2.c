@@ -5,7 +5,7 @@
 #include "../Funcs.h"
 #include "../Bitmap.h"
 #include "../Options.h"
-#include "../Errors.h"
+#include <Errors.h>
 #include <Audio.h>
 
 #define INCL_DOSPROCESS

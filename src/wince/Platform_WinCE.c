@@ -2,7 +2,7 @@
 #include "../SystemFonts.h"
 #include "../Funcs.h"
 #include "../Utils.h"
-#include "../Errors.h"
+#include <Errors.h>
 #define CC_NO_UPDATER
 #define OVERRIDE_MEM_FUNCTIONS
 
@@ -41,7 +41,7 @@ cc_uint8 Platform_Flags = PLAT_FLAG_SINGLE_PROCESS;
 static int EncodeUnicode(WCHAR* dst, int dstLen, const char* src, int srcLen) {
 	int i, len = min(srcLen, dstLen - 1);
 
-	for (i = 0; i < len; i++) 
+	for (i = 0; i < len; i++)
 	{
 		*dst++ = Convert_CP437ToUnicode(*src++);
 	}
@@ -115,7 +115,7 @@ TimeMS DateTime_CurrentUTC(void) {
 	SYSTEMTIME st;
 	FILETIME ft;
 	cc_uint64 raw;
-	
+
 	GetSystemTime(&st);
 	SystemTimeToFileTime(&st, &ft);
 	raw = ft.dwLowDateTime | ((cc_uint64)ft.dwHighDateTime << 32);
@@ -191,13 +191,13 @@ cc_result Platform_SetDefaultCurrentDirectory(void) {
 	WCHAR module_path[MAX_PATH];
 	WCHAR* last_slash;
 	DWORD len;
-	
+
 	len = GetModuleFileNameW(NULL, module_path, MAX_PATH);
 	if (len == 0) {
 		wcscpy(current_directory, L"\\");
 		return 0;
 	}
-	
+
 	last_slash = wcsrchr(module_path, L'\\');
 	if (last_slash) {
 		*last_slash = L'\0';
@@ -205,7 +205,7 @@ cc_result Platform_SetDefaultCurrentDirectory(void) {
 	} else {
 		wcscpy(current_directory, L"\\");
 	}
-	
+
 	return 0;
 }
 
@@ -221,7 +221,7 @@ void Platform_EncodePath(cc_filepath* dst, const cc_string* src) {
 
 void Platform_DecodePath(cc_string* dst, const cc_filepath* path) {
 	int i;
-	for (i = 0; i < FILENAME_SIZE && path->uni[i]; i++) 
+	for (i = 0; i < FILENAME_SIZE && path->uni[i]; i++)
 	{
 		String_Append(dst, Convert_CodepointToCP437(path->uni[i]));
 	}
@@ -229,7 +229,7 @@ void Platform_DecodePath(cc_string* dst, const cc_filepath* path) {
 
 cc_result Directory_Create2(const cc_filepath* path) {
 	WCHAR fullPath[MAX_PATH];
-	
+
 	MakeAbsolutePath(path->uni, fullPath, MAX_PATH);
 
 	return CreateDirectoryW(fullPath, NULL) ? 0 : GetLastError();
@@ -238,10 +238,10 @@ cc_result Directory_Create2(const cc_filepath* path) {
 int File_Exists(const cc_filepath* path) {
 	WCHAR fullPath[MAX_PATH];
 	DWORD attribs;
-	
+
 	MakeAbsolutePath(path->uni, fullPath, MAX_PATH);
 
-	
+
 	attribs = GetFileAttributesW(fullPath);
 	return attribs != INVALID_FILE_ATTRIBUTES && !(attribs & FILE_ATTRIBUTE_DIRECTORY);
 }
@@ -250,7 +250,7 @@ static cc_result Directory_EnumCore(const cc_string* dirPath, const cc_string* f
 									void* obj, Directory_EnumCallback callback) {
 	cc_string path; char pathBuffer[MAX_PATH + 10];
 	int is_dir;
-	
+
 	if (file->length == 1 && file->buffer[0] == '.') return 0;
 	if (file->length == 2 && file->buffer[0] == '.' && file->buffer[1] == '.') return 0;
 
@@ -273,7 +273,7 @@ cc_result Directory_Enum(const cc_string* dirPath, void* obj, Directory_EnumCall
 	String_InitArray(path, pathBuffer);
 	String_Format1(&path, "%s\\*", dirPath);
 	Platform_EncodePath(&str, &path);
-	
+
 	find = FindFirstFileW(str.uni, &eW);
 	if (find == INVALID_HANDLE_VALUE) return GetLastError();
 
@@ -297,9 +297,9 @@ cc_result Directory_Enum(const cc_string* dirPath, void* obj, Directory_EnumCall
 
 static cc_result DoFile(cc_file* file, const cc_filepath* path, DWORD access, DWORD createMode) {
 	WCHAR fullPath[MAX_PATH];
-	
+
 	MakeAbsolutePath(path->uni, fullPath, MAX_PATH);
-	
+
 	*file = CreateFileW(fullPath, access, FILE_SHARE_READ, NULL, createMode, 0, NULL);
 	return *file != INVALID_HANDLE_VALUE ? 0 : GetLastError();
 }
@@ -349,8 +349,8 @@ cc_result File_Length(cc_file file, cc_uint32* len) {
 /*########################################################################################################################*
 *--------------------------------------------------------Threading--------------------------------------------------------*
 *#########################################################################################################################*/
-void Thread_Sleep(cc_uint32 milliseconds) { 
-	Sleep(milliseconds); 
+void Thread_Sleep(cc_uint32 milliseconds) {
+	Sleep(milliseconds);
 }
 
 static DWORD WINAPI ExecThread(void* param) {
@@ -387,17 +387,17 @@ void* Mutex_Create(const char* name) {
 	return ptr;
 }
 
-void Mutex_Free(void* handle) { 
-	DeleteCriticalSection((CRITICAL_SECTION*)handle); 
+void Mutex_Free(void* handle) {
+	DeleteCriticalSection((CRITICAL_SECTION*)handle);
 	Mem_Free(handle);
 }
 
-void Mutex_Lock(void* handle) { 
-	EnterCriticalSection((CRITICAL_SECTION*)handle); 
+void Mutex_Lock(void* handle) {
+	EnterCriticalSection((CRITICAL_SECTION*)handle);
 }
 
-void Mutex_Unlock(void* handle) { 
-	LeaveCriticalSection((CRITICAL_SECTION*)handle); 
+void Mutex_Unlock(void* handle) {
+	LeaveCriticalSection((CRITICAL_SECTION*)handle);
 }
 
 void* Waitable_Create(const char* name) {
@@ -437,7 +437,7 @@ static void FontDirCallback(const cc_string* path, void* obj, int isDirectory) {
 	}
 }
 
-void Platform_LoadSysFonts(void) { 
+void Platform_LoadSysFonts(void) {
 	cc_string fontDir = String_FromConst("\\Windows\\Fonts");
 	Directory_Enum(&fontDir, NULL, FontDirCallback);
 }
@@ -448,7 +448,7 @@ void Platform_LoadSysFonts(void) {
 cc_bool SockAddr_ToString(const cc_sockaddr* addr, cc_string* dst) {
 	SOCKADDR_IN* addr4 = (SOCKADDR_IN*)addr->data;
 
-	if (addr4->sin_family == AF_INET) 
+	if (addr4->sin_family == AF_INET)
 		return IPv4_ToString(&addr4->sin_addr, &addr4->sin_port, dst);
 	return false;
 }
@@ -461,7 +461,7 @@ static cc_bool ParseIPv4(const cc_string* ip, int port, cc_sockaddr* dst) {
 	addr4->sin_addr.S_un.S_addr = ip_addr;
 	addr4->sin_family      = AF_INET;
 	addr4->sin_port        = SockAddr_EncodePort(port);
-		
+
 	dst->size = sizeof(*addr4);
 	return true;
 }
@@ -481,7 +481,7 @@ static cc_result ParseHost(const char* host, int port, cc_sockaddr* addrs, int* 
 		if (wsa_res == WSAHOST_NOT_FOUND) return SOCK_ERR_UNKNOWN_HOST;
 		return ERR_INVALID_ARGUMENT;
 	}
-		
+
 	if (res->h_addrtype != AF_INET) return ERR_INVALID_ARGUMENT;
 	if (!res->h_addr_list)          return ERR_INVALID_ARGUMENT;
 
@@ -556,7 +556,7 @@ cc_result Socket_Poll(cc_socket s, int timeoutMS, int mode, cc_bool* success) {
 	if (mode == SOCKET_POLL_READ) {
 		selectCount = select(1, &set1, NULL, NULL, &time);
 
-		*success = set1.fd_count != 0; 
+		*success = set1.fd_count != 0;
 	} else {
 		selectCount = select(1, NULL, &set1, &set2, &time);
 
@@ -564,7 +564,7 @@ cc_result Socket_Poll(cc_socket s, int timeoutMS, int mode, cc_bool* success) {
 	}
 
 	if (selectCount >= 0) return 0;
-	*success = false; 
+	*success = false;
 	return WSAGetLastError();
 }
 
@@ -578,8 +578,8 @@ cc_result Process_StartGame2(const cc_string* args, int numArgs) {
 	return SetGameArgs(args, numArgs);
 }
 
-void Process_Exit(cc_result code) { 
-	ExitProcess(code); 
+void Process_Exit(cc_result code) {
+	ExitProcess(code);
 }
 
 cc_result Process_StartOpen(const cc_string* args) {
@@ -606,7 +606,7 @@ void* DynamicLib_Load2(const cc_string* path) {
 void* DynamicLib_Get2(void* lib, const char* name) {
 	WCHAR wname[256];
 	EncodeUnicode(wname, 256, name, String_Length(name));
-	
+
 	void* addr = GetProcAddressW((HMODULE)lib, wname);
 	if (!addr) dynamicErr = GetLastError();
 	return addr;
@@ -625,7 +625,7 @@ cc_bool DynamicLib_DescribeError(cc_string* dst) {
 *--------------------------------------------------------Platform---------------------------------------------------------*
 *#########################################################################################################################*/
 void Platform_EncodeString(cc_winstring* dst, const cc_string* src) {
-	EncodeUnicode(dst->uni, NATIVE_STR_LEN, 
+	EncodeUnicode(dst->uni, NATIVE_STR_LEN,
 				src->buffer, src->length);
 }
 
@@ -646,7 +646,7 @@ cc_bool Platform_DescribeError(cc_result res, cc_string* dst) {
 	WCHAR chars[NATIVE_STR_LEN];
 	DWORD flags = FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS;
 
-	res = FormatMessageW(flags, NULL, res, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), 
+	res = FormatMessageW(flags, NULL, res, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
 						 chars, NATIVE_STR_LEN, NULL);
 	if (!res) return false;
 
@@ -662,7 +662,7 @@ static const cc_uint8 xor_key[] = { 0xAB, 0xCD, 0xEF, 0x12, 0x34, 0x56, 0x78, 0x
 cc_result Platform_Encrypt(const void* data, int len, cc_string* dst) {
 	const cc_uint8* bytes = (const cc_uint8*)data;
 	int i;
-	
+
 	for (i = 0; i < len; i++) {
 		String_Append(dst, bytes[i] ^ xor_key[i % 8]);
 	}
@@ -672,7 +672,7 @@ cc_result Platform_Encrypt(const void* data, int len, cc_string* dst) {
 cc_result Platform_Decrypt(const void* data, int len, cc_string* dst) {
 	const cc_uint8* bytes = (const cc_uint8*)data;
 	int i;
-	
+
 	for (i = 0; i < len; i++) {
 		String_Append(dst, bytes[i] ^ xor_key[i % 8]);
 	}
@@ -684,11 +684,11 @@ cc_result Platform_GetEntropy(void* data, int len) {
 	static cc_uint32 seed = 1;
 	cc_uint8* bytes = (cc_uint8*)data;
 	int i;
-	
+
 	if (seed == 1) {
 		seed = GetTickCount();
 	}
-	
+
 	for (i = 0; i < len; i++) {
 		seed = seed * 1103515245 + 12345;
 		bytes[i] = (cc_uint8)(seed >> 8);
@@ -731,18 +731,17 @@ int Platform_GetCommandLineArgs(int argc, STRING_REF char** argv, cc_string* arg
 	char cmdLineUtf8[1024];
 	cc_string cmdArgs;
 	int i;
-	
+
 	if (gameHasArgs) return GetGameArgs(args);
-	
+
 	WideCharToMultiByte(CP_UTF8, 0, cmdLine, -1, cmdLineUtf8, 1024, NULL, NULL);
 	cmdArgs = String_FromReadonly(cmdLineUtf8);
-	
+
 	Platform_NextArg(&cmdArgs);
-	
+
 	for (i = 0; i < GAME_MAX_CMDARGS; i++) {
 		args[i] = Platform_NextArg(&cmdArgs);
 		if (!args[i].length) break;
 	}
 	return i;
 }
-

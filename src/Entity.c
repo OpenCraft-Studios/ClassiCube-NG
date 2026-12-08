@@ -19,7 +19,7 @@
 #include "Bitmap.h"
 #include "Logger.h"
 #include "Options.h"
-#include "Errors.h"
+#include <Errors.h>
 #include "Utils.h"
 #include "EntityRenderers.h"
 #include "Protocol.h"

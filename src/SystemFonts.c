@@ -9,7 +9,7 @@
 #include "Event.h"
 #include "Stream.h"
 #include "Utils.h"
-#include "Errors.h"
+#include <Errors.h>
 #include <Window.h>
 #include "Options.h"
 
