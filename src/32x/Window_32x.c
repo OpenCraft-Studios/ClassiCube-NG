@@ -1,7 +1,7 @@
 #define CC_ALWAYS_FULLSCREEN
 #define CC_NO_CURSOR
 #include "../_WindowBase.h"
-#include "../Platform.h"
+#include <Platform.h>
 #include "../Input.h"
 #include "../Event.h"
 #include "../String_.h"
@@ -27,11 +27,11 @@ void Window_Init(void) {
 	DisplayInfo.Height = SCREEN_HEIGHT;
 	DisplayInfo.ScaleX = 0.5f;
 	DisplayInfo.ScaleY = 0.5f;
-	
+
 	Window_Main.Width    = DisplayInfo.Width;
 	Window_Main.Height   = DisplayInfo.Height;
 	Window_Main.Focused  = true;
-	
+
 	Window_Main.Exists   = true;
 	Window_Main.UIScaleX = DEFAULT_UI_SCALE_X;
 	Window_Main.UIScaleY = DEFAULT_UI_SCALE_Y;
@@ -86,15 +86,15 @@ static const BindMapping pad_defaults[BIND_COUNT] = {
 	[BIND_LOOK_DOWN]    = { CCPAD_2, CCPAD_DOWN },
 	[BIND_LOOK_LEFT]    = { CCPAD_2, CCPAD_LEFT },
 	[BIND_LOOK_RIGHT]   = { CCPAD_2, CCPAD_RIGHT },
-	[BIND_FORWARD]      = { CCPAD_UP,   0 },  
+	[BIND_FORWARD]      = { CCPAD_UP,   0 },
 	[BIND_BACK]         = { CCPAD_DOWN, 0 },
-	[BIND_LEFT]         = { CCPAD_LEFT, 0 },  
+	[BIND_LEFT]         = { CCPAD_LEFT, 0 },
 	[BIND_RIGHT]        = { CCPAD_RIGHT, 0 },
 	[BIND_JUMP]         = { CCPAD_1,  0 },
 	[BIND_INVENTORY]    = { CCPAD_3,  0 },
 	[BIND_PLACE_BLOCK]  = { CCPAD_L,  0 },
 	[BIND_DELETE_BLOCK] = { CCPAD_R,  0 },
-	[BIND_HOTBAR_LEFT]  = { CCPAD_4, CCPAD_LEFT }, 
+	[BIND_HOTBAR_LEFT]  = { CCPAD_4, CCPAD_LEFT },
 	[BIND_HOTBAR_RIGHT] = { CCPAD_4, CCPAD_RIGHT }
 };
 
@@ -104,18 +104,18 @@ void Gamepads_Init(void)    { }
 void Gamepads_Process(float delta) {
 	int port = Gamepad_Connect(0x32, pad_defaults);
 	int mods = HwMdReadPad(0);
-	
+
 	Gamepad_SetButton(port, CCPAD_L, mods & SEGA_CTRL_X);
 	Gamepad_SetButton(port, CCPAD_R, mods & SEGA_CTRL_Y);
-	
+
 	Gamepad_SetButton(port, CCPAD_1, mods & SEGA_CTRL_A);
 	Gamepad_SetButton(port, CCPAD_2, mods & SEGA_CTRL_B);
 	Gamepad_SetButton(port, CCPAD_3, mods & SEGA_CTRL_C);
 	Gamepad_SetButton(port, CCPAD_4, mods & SEGA_CTRL_Z);
-	
+
 	Gamepad_SetButton(port, CCPAD_START,  mods & SEGA_CTRL_START);
 	Gamepad_SetButton(port, CCPAD_SELECT, mods & SEGA_CTRL_MODE);
-	
+
 	Gamepad_SetButton(port, CCPAD_LEFT,   mods & SEGA_CTRL_LEFT);
 	Gamepad_SetButton(port, CCPAD_RIGHT,  mods & SEGA_CTRL_RIGHT);
 	Gamepad_SetButton(port, CCPAD_UP,     mods & SEGA_CTRL_UP);
@@ -165,4 +165,3 @@ cc_result Window_OpenFileDialog(const struct OpenFileDialogArgs* args) {
 cc_result Window_SaveFileDialog(const struct SaveFileDialogArgs* args) {
 	return ERR_NOT_SUPPORTED;
 }
-

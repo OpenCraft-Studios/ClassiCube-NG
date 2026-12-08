@@ -2,7 +2,7 @@
 #define CC_NO_CURSOR
 #define CC_VIRTUAL_KEYBOARD
 #include "../_WindowBase.h"
-#include "../Platform.h"
+#include <Platform.h>
 #include "../Input.h"
 #include "../Event.h"
 #include "../String_.h"
@@ -26,11 +26,11 @@ void Window_Init(void) {
 	DisplayInfo.Height = vid_mode->height;
 	DisplayInfo.ScaleX = 1;
 	DisplayInfo.ScaleY = 1;
-	
+
 	Window_Main.Width    = vid_mode->width;
 	Window_Main.Height   = vid_mode->height;
 	Window_Main.Focused  = true;
-	
+
 	Window_Main.Exists   = true;
 	Window_Main.UIScaleX = DEFAULT_UI_SCALE_X;
 	Window_Main.UIScaleY = DEFAULT_UI_SCALE_Y;
@@ -44,11 +44,11 @@ void Window_Init(void) {
 
 void Window_Free(void) { }
 
-void Window_Create2D(int width, int height) { 
+void Window_Create2D(int width, int height) {
 	Window_Main.Is3D = false;
 }
 
-void Window_Create3D(int width, int height) { 
+void Window_Create3D(int width, int height) {
 	Window_Main.Is3D = true;
 }
 
@@ -73,7 +73,7 @@ static int MapKey(int k) {
 	if (k >= KBD_KEY_F1 && k <= KBD_KEY_F12) return CCKEY_F1 + (k - KBD_KEY_F1);
 	// KBD_KEY_PAD_0 isn't before KBD_KEY_PAD_1
 	if (k >= KBD_KEY_PAD_1 && k <= KBD_KEY_PAD_9) return CCKEY_KP1 + (k - KBD_KEY_PAD_1);
-	
+
 	switch (k) {
 	case KBD_KEY_ENTER:     return CCKEY_ENTER;
 	case KBD_KEY_ESCAPE:    return CCKEY_ESCAPE;
@@ -105,7 +105,7 @@ static int MapKey(int k) {
 	case KBD_KEY_LEFT:      return CCKEY_LEFT;
 	case KBD_KEY_DOWN:      return CCKEY_DOWN;
 	case KBD_KEY_UP:        return CCKEY_UP;
-	
+
 	case KBD_KEY_PAD_NUMLOCK:  return CCKEY_NUMLOCK;
 	case KBD_KEY_PAD_DIVIDE:   return CCKEY_KP_DIVIDE;
 	case KBD_KEY_PAD_MULTIPLY: return CCKEY_KP_MULTIPLY;
@@ -125,7 +125,7 @@ static key_state_t prev_states[KBD_MAX_KEYS];
 static void UpdateKeyboardState(kbd_state_t* state) {
 	int cur_keys  = state->last_modifiers.raw;
 	int diff_keys = prev_modifiers.raw ^ state->last_modifiers.raw;
-	
+
 	if (diff_keys) {
 		ToggleKey(diff_keys, cur_keys, KBD_MOD_LALT,   CCKEY_LALT);
 		ToggleKey(diff_keys, cur_keys, KBD_MOD_RALT,   CCKEY_RALT);
@@ -134,7 +134,7 @@ static void UpdateKeyboardState(kbd_state_t* state) {
 		ToggleKey(diff_keys, cur_keys, KBD_MOD_LSHIFT, CCKEY_LSHIFT);
 		ToggleKey(diff_keys, cur_keys, KBD_MOD_RSHIFT, CCKEY_RSHIFT);
 	}
-	
+
 	// see keyboard.h, KEY_S3 seems to be highest used key
 	for (int i = KBD_KEY_A; i < KBD_KEY_S3; i++)
 	{
@@ -157,7 +157,7 @@ static void ProcessRawKey(kbd_state_t* state, int raw) {
 	leds.raw = (raw >> 16) & 0xFF;
 
 	int c = kbd_key_to_ascii(key, state->region, mods, leds);
-        
+
 	// Ascii printable characters
 	//  NOTE: Escape, Enter etc map to ASCII control characters
 	if (c >= ' ' && c <= 0x7F)
@@ -172,11 +172,11 @@ static void ProcessKeyboardInput(void) {
 	if (!kb_dev) return;
 	state  = (kbd_state_t*)maple_dev_status(kb_dev);
 	if (!state)  return;
-	
+
 	if (has_prevState) UpdateKeyboardState(state);
 	has_prevState  = true;
 	prev_modifiers = state->last_modifiers;
-	
+
 	Input.Sources |= INPUT_SOURCE_NORMAL;
 	int ret = kbd_queue_pop(kb_dev, 0);
 	if (ret > 0) ProcessRawKey(state, ret);
@@ -194,7 +194,7 @@ static void ProcessMouseInput(float delta) {
 	if (!mouse) return;
 	state = (mouse_state_t*)maple_dev_status(mouse);
 	if (!state) return;
-	
+
 	int mods = state->buttons;
 	Input_SetNonRepeatable(CCMOUSE_L, mods & MOUSE_LEFTBUTTON);
 	Input_SetNonRepeatable(CCMOUSE_R, mods & MOUSE_RIGHTBUTTON);
@@ -218,12 +218,12 @@ void Window_UpdateRawMouse(void)  { }
 *-------------------------------------------------------Gamepads----------------------------------------------------------*
 *#########################################################################################################################*/
 static const BindMapping defaults_dc[BIND_COUNT] = {
-	[BIND_FORWARD]      = { CCPAD_UP    },  
+	[BIND_FORWARD]      = { CCPAD_UP    },
 	[BIND_BACK]         = { CCPAD_DOWN  },
-	[BIND_LEFT]         = { CCPAD_LEFT  },  
+	[BIND_LEFT]         = { CCPAD_LEFT  },
 	[BIND_RIGHT]        = { CCPAD_RIGHT },
 	[BIND_JUMP]         = { CCPAD_1     },
-	[BIND_SET_SPAWN]    = { CCPAD_START }, 
+	[BIND_SET_SPAWN]    = { CCPAD_START },
 	[BIND_CHAT]         = { CCPAD_4     },
 	[BIND_INVENTORY]    = { CCPAD_3     },
 	[BIND_SEND_CHAT]    = { CCPAD_START },
@@ -234,7 +234,7 @@ static const BindMapping defaults_dc[BIND_COUNT] = {
 	[BIND_NOCLIP]       = { CCPAD_2, CCPAD_3 },
 	[BIND_FLY_UP]       = { CCPAD_2, CCPAD_UP },
 	[BIND_FLY_DOWN]     = { CCPAD_2, CCPAD_DOWN },
-	[BIND_HOTBAR_LEFT]  = { CCPAD_2, CCPAD_LEFT }, 
+	[BIND_HOTBAR_LEFT]  = { CCPAD_2, CCPAD_LEFT },
 	[BIND_HOTBAR_RIGHT] = { CCPAD_2, CCPAD_RIGHT }
 };
 
@@ -246,7 +246,7 @@ static void HandleButtons(int port, int mods) {
 	Gamepad_SetButton(port, CCPAD_2, mods & CONT_B);
 	Gamepad_SetButton(port, CCPAD_3, mods & CONT_X);
 	Gamepad_SetButton(port, CCPAD_4, mods & CONT_Y);
-      
+
 	Gamepad_SetButton(port, CCPAD_START,  mods & CONT_START);
 	Gamepad_SetButton(port, CCPAD_SELECT, mods & CONT_D);
 
@@ -254,7 +254,7 @@ static void HandleButtons(int port, int mods) {
 	Gamepad_SetButton(port, CCPAD_RIGHT,  mods & CONT_DPAD_RIGHT);
 	Gamepad_SetButton(port, CCPAD_UP,     mods & CONT_DPAD_UP);
 	Gamepad_SetButton(port, CCPAD_DOWN,   mods & CONT_DPAD_DOWN);
-	
+
 	// Buttons not on standard controller
 	Gamepad_SetButton(port, CCPAD_6,       mods & CONT_C);
 	Gamepad_SetButton(port, CCPAD_7,       mods & CONT_D);
@@ -268,8 +268,8 @@ static void HandleButtons(int port, int mods) {
 #define AXIS_SCALE 8.0f
 static void HandleJoystick(int port, int axis, int x, int y, float delta) {
 	if (Math_AbsI(x) <= 8) x = 0;
-	if (Math_AbsI(y) <= 8) y = 0;	
-	
+	if (Math_AbsI(y) <= 8) y = 0;
+
 	Gamepad_SetAxis(port, axis, x / AXIS_SCALE, y / AXIS_SCALE, delta);
 }
 
@@ -327,7 +327,7 @@ void Window_DrawFramebuffer(Rect2D r, struct Bitmap* bmp) {
 
 	BitmapCol* src = bmp->scan0 + src_stride * r.y + r.x;
 	uint16_t*  dst = vram_s     + dst_stride * r.y + r.x;
-	
+
 	for (int y = 0; y < r.height; y++)
 	{
 		for (int x = 0; x < r.width; x++)

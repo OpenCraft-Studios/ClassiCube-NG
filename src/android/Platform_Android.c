@@ -3,9 +3,9 @@
 #include "../Errors.h"
 #include "../Funcs.h"
 #include "../String_.h"
-#include "../Platform.h"
+#include <Platform.h>
 #include "../Window.h"
-#include "../Platform.h"
+#include <Platform.h>
 #include "interop_android.h"
 
 #include <errno.h>
@@ -58,7 +58,7 @@ cc_result Process_StartOpen(const cc_string* open_args) {
 
 	args[0].l = Java_AllocString(env, open_args);
 	Java_ICall_Void(env, JAVA_startOpen, args);
-	
+
 	Java_DeleteLocalRef(env, args[0].l);
 	return 0;
 }
@@ -75,7 +75,7 @@ cc_bool Updater_Clean(void) { return true; }
 cc_result Updater_GetBuildTime(cc_uint64* t) {
 	JNIEnv* env;
 	Java_GetCurrentEnv(env);
-	
+
 	*t = Java_ICall_Long(env, JAVA_getApkUpdateTime, NULL);
 	return 0;
 }
@@ -105,7 +105,7 @@ void Platform_TryLogJavaError(void) {
 void Platform_ShareScreenshot(const cc_string* filename) {
 	cc_string errMsg; char buffer[FILENAME_SIZE];
 	String_InitArray(errMsg, buffer);
-	
+
 	JNIEnv* env;
 	jobject obj;
 	jvalue args[1];
@@ -114,7 +114,7 @@ void Platform_ShareScreenshot(const cc_string* filename) {
 	args[0].l = Java_AllocString(env, filename);
 	obj       = Java_ICall_Obj(env, JAVA_shareScreenshot, args);
 	Java_DecodeString(env, obj, &errMsg);
-	
+
 	Java_DeleteLocalRef(env, args[0].l);
 	Java_DeleteLocalRef(env, obj);
 
@@ -129,7 +129,7 @@ void Directory_GetCachePath(cc_string* path) {
 
 	jobject obj = Java_ICall_Obj(env, JAVA_getGameCacheDir, NULL);
 	Java_DecodeString(env, obj, path);
-	
+
 	Java_DeleteLocalRef(env, obj);
 }
 
@@ -156,7 +156,7 @@ cc_result Platform_SetDefaultCurrentDirectory(void) {
 
 	jobject obj = Java_ICall_Obj(env, JAVA_getGameDataDir, NULL);
 	Java_DecodeString(env, obj, &dir);
-	
+
 	Java_DeleteLocalRef(env, obj);
 	// TODO should be raw path
 	dir.buffer[dir.length] = '\0';
@@ -177,7 +177,7 @@ void GetDeviceUUID(cc_string* str) {
 
 	jobject obj = Java_ICall_Obj(env, JAVA_getUUID, NULL);
 	Java_DecodeString(env, obj, str);
-	
+
 	Java_DeleteLocalRef(env, obj);
 }
 
@@ -231,7 +231,7 @@ jobject Java_AllocString(JNIEnv* env, const cc_string* str) {
 
 jbyteArray Java_AllocBytes(JNIEnv* env, const void* src, cc_uint32 len) {
 	if (!len) return NULL;
-	
+
 	jbyteArray arr = (*env)->NewByteArray(env, len);
 	(*env)->SetByteArrayRegion(env, arr, 0, len, src);
 	return arr;
@@ -283,7 +283,7 @@ CC_API jint JNI_OnLoad(JavaVM* vm, void* reserved) {
 
 	klass     = (*env)->FindClass(env, "com/classicube/MainActivity");
 	App_Class = (*env)->NewGlobalRef(env, klass);
-	
+
 	Java_RegisterNatives(env, methods);
 	CacheJavaMethodRefs(env);
 	return JNI_VERSION_1_4;

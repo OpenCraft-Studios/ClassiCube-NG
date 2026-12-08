@@ -12,7 +12,7 @@
 #include "Options.h"
 #include "Errors.h"
 #include "Utils.h"
-#include "Platform.h"
+#include <Platform.h>
 
 #include <stdio.h>
 #include <stdlib.h>

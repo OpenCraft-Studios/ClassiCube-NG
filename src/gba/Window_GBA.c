@@ -1,7 +1,7 @@
 #define CC_ALWAYS_FULLSCREEN
 #define CC_NO_CURSOR
 #include "../_WindowBase.h"
-#include "../Platform.h"
+#include <Platform.h>
 #include "../Input.h"
 #include "../Event.h"
 #include "../String_.h"
@@ -24,16 +24,16 @@ void Window_PreInit(void) {
 	REG_DISP_CTRL = DCTRL_MODE3 | DCTRL_BG2;
 }
 
-void Window_Init(void) {  
+void Window_Init(void) {
 	DisplayInfo.Width  = SCREEN_WIDTH;
 	DisplayInfo.Height = SCREEN_HEIGHT;
 	DisplayInfo.ScaleX = 0.5f;
 	DisplayInfo.ScaleY = 0.5f;
-	
+
 	Window_Main.Width    = DisplayInfo.Width;
 	Window_Main.Height   = DisplayInfo.Height;
 	Window_Main.Focused  = true;
-	
+
 	Window_Main.Exists   = true;
 	Window_Main.UIScaleX = DEFAULT_UI_SCALE_X;
 	Window_Main.UIScaleY = DEFAULT_UI_SCALE_Y;
@@ -73,21 +73,21 @@ void Window_UpdateRawMouse(void)  { }
 
 /*########################################################################################################################*
 *-------------------------------------------------------Gamepads----------------------------------------------------------*
-*#########################################################################################################################*/	
+*#########################################################################################################################*/
 static const BindMapping pad_defaults[BIND_COUNT] = {
 	[BIND_LOOK_UP]      = { CCPAD_2, CCPAD_UP },
 	[BIND_LOOK_DOWN]    = { CCPAD_2, CCPAD_DOWN },
 	[BIND_LOOK_LEFT]    = { CCPAD_2, CCPAD_LEFT },
 	[BIND_LOOK_RIGHT]   = { CCPAD_2, CCPAD_RIGHT },
-	[BIND_FORWARD]      = { CCPAD_UP,    0 },  
+	[BIND_FORWARD]      = { CCPAD_UP,    0 },
 	[BIND_BACK]         = { CCPAD_DOWN,  0 },
-	[BIND_LEFT]         = { CCPAD_LEFT,  0 },  
+	[BIND_LEFT]         = { CCPAD_LEFT,  0 },
 	[BIND_RIGHT]        = { CCPAD_RIGHT, 0 },
 	[BIND_JUMP]         = { CCPAD_1, 0 },
 	[BIND_INVENTORY]    = { CCPAD_R, CCPAD_UP },
 	[BIND_PLACE_BLOCK]  = { CCPAD_L, 0 },
 	[BIND_DELETE_BLOCK] = { CCPAD_R, 0 },
-	[BIND_HOTBAR_LEFT]  = { CCPAD_L, CCPAD_LEFT }, 
+	[BIND_HOTBAR_LEFT]  = { CCPAD_L, CCPAD_LEFT },
 	[BIND_HOTBAR_RIGHT] = { CCPAD_L, CCPAD_RIGHT }
 };
 
@@ -102,16 +102,16 @@ void Gamepads_Process(float delta) {
 	// TODO see comment in Platform_GBA.c, doesn't work anyways
 	//if ((mods & PAUSE_MASK) == PAUSE_MASK)
 	//	Process_Exit(0);
-	
+
 	Gamepad_SetButton(port, CCPAD_L, mods & KEY_L);
 	Gamepad_SetButton(port, CCPAD_R, mods & KEY_R);
-	
+
 	Gamepad_SetButton(port, CCPAD_1, mods & KEY_A);
 	Gamepad_SetButton(port, CCPAD_2, mods & KEY_B);
-	
+
 	Gamepad_SetButton(port, CCPAD_START,  mods & KEY_START);
 	Gamepad_SetButton(port, CCPAD_SELECT, mods & KEY_SELECT);
-	
+
 	Gamepad_SetButton(port, CCPAD_LEFT,   mods & KEY_LEFT);
 	Gamepad_SetButton(port, CCPAD_RIGHT,  mods & KEY_RIGHT);
 	Gamepad_SetButton(port, CCPAD_UP,     mods & KEY_UP);
@@ -173,4 +173,3 @@ cc_result Window_OpenFileDialog(const struct OpenFileDialogArgs* args) {
 cc_result Window_SaveFileDialog(const struct SaveFileDialogArgs* args) {
 	return ERR_NOT_SUPPORTED;
 }
-

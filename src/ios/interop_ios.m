@@ -2,7 +2,7 @@
 #define GLES_SILENCE_DEPRECATION
 #include "../Bitmap.h"
 #include "../Input.h"
-#include "../Platform.h"
+#include <Platform.h>
 #include "../String_.h"
 #include "../Errors.h"
 #include "../Drawer2D.h"
@@ -105,7 +105,7 @@ static void LogUnhandled(NSString* str) {
     if (!str) return;
     const char* src = [str UTF8String];
     if (!src) return;
-    
+
     cc_string msg = String_FromReadonly(src);
     Platform_Log(msg.buffer, msg.length);
     Logger_Log(&msg);
@@ -121,7 +121,7 @@ void LogUnhandledNSErrors(NSException* ex) {
 
 int main(int argc, char * argv[]) {
     NSSetUncaughtExceptionHandler(LogUnhandledNSErrors);
-    
+
     @autoreleasepool {
 		NSString* className = NSStringFromClass([CCAppDelegate class]);
         return UIApplicationMain(argc, argv, nil, className);
@@ -153,7 +153,7 @@ NSString* ToNSString(const cc_string* text) {
 void Platform_Log(const char* msg, int len) {
     char tmp[2048 + 1];
     len = min(len, 2048);
-    
+
     Mem_Copy(tmp, msg, len); tmp[len] = '\0';
     NSLog(@"%s", tmp);
 }
@@ -171,7 +171,7 @@ cc_result Updater_GetBuildTime(cc_uint64* t) {
     char path[NATIVE_STR_LEN + 1] = { 0 };
     uint32_t size = NATIVE_STR_LEN;
     if (_NSGetExecutablePath(path, &size)) return ERR_INVALID_ARGUMENT;
-    
+
     struct stat sb;
     if (stat(path, &sb) == -1) return errno;
     *t = (cc_uint64)sb.st_mtime;
@@ -193,7 +193,7 @@ cc_result Process_StartOpen(const cc_string* args) {
 
     UIApplication* app = [UIApplication sharedApplication];
     [app openURL:url];
-	
+
 	[url autorelease];
     return 0;
 }
@@ -203,10 +203,10 @@ cc_result Platform_SetDefaultCurrentDirectory(void) {
     // https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/FileSystemOverview/FileSystemOverview.html
     NSArray* array = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES);
     if ([array count] <= 0) return ERR_NOT_SUPPORTED;
-    
+
     NSString* str    = [array objectAtIndex:0];
     const char* path = [str fileSystemRepresentation];
-    
+
     mkdir(path, S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH);
     return chdir(path) == -1 ? errno : 0;
 }
@@ -216,17 +216,17 @@ void Platform_ShareScreenshot(const cc_string* filename) {
     cc_string path; char pathBuffer[FILENAME_SIZE];
     String_InitArray(path, pathBuffer);
     String_Format1(&path, "screenshots/%s", filename);
-    
+
     NSString* pathStr = ToNSString(&path);
     UIImage* img = [UIImage imageWithContentsOfFile:pathStr];
-    
+
     // https://stackoverflow.com/questions/31955140/sharing-image-using-uiactivityviewcontroller
     if ([UIActivityViewController class]) {
         UIActivityViewController* act;
         act = [UIActivityViewController alloc];
         act = [act initWithActivityItems:@[ @"Share screenshot via", img] applicationActivities:Nil];
         [cc_controller presentViewController:act animated:true completion:Nil];
-	
+
 	    [act autorelease];
     }
 }
@@ -234,7 +234,7 @@ void Platform_ShareScreenshot(const cc_string* filename) {
 void GetDeviceUUID(cc_string* str) {
     // identifierForVendor - iOS 6
     UIDevice* device = [UIDevice currentDevice];
-    
+
     if ([device respondsToSelector:@selector(identifierForVendor)]) {
 		NSUUID*   uuid   = [device identifierForVendor];
         NSString* string = [uuid UUIDString];
@@ -249,12 +249,12 @@ void Directory_GetCachePath(cc_string* path) {
     // NSSearchPathForDirectoriesInDomains - iOS 2
     NSArray* array = NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES);
     if ([array count] <= 0) return;
-    
+
     // try to use iOS app cache folder if possible
     // https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/FileSystemOverview/FileSystemOverview.html
     NSString* str    = [array objectAtIndex:0];
     const char* utf8 = [str UTF8String];
-        
+
     String_AppendUtf8(path, utf8, String_Length(utf8));
 }
 
@@ -266,11 +266,11 @@ void Directory_GetCachePath(cc_string* path) {
 void interop_GetFontNames(struct StringsBuffer* buffer) {
     NSArray* families = [UIFont familyNames];
 	[families retain];
-	
+
     NSLog(@"Families: %@", families);
     char tmpBuffer[NATIVE_STR_LEN];
     cc_string tmp = String_FromArray(tmpBuffer);
-    
+
     for (NSString* family in families)
     {
         const char* str = [family UTF8String];
@@ -278,7 +278,7 @@ void interop_GetFontNames(struct StringsBuffer* buffer) {
         StringsBuffer_Add(buffer, &tmp);
         tmp.length = 0;
     }
-	
+
     StringsBuffer_Sort(buffer);
 	[families autorelease];
 }
@@ -287,11 +287,11 @@ void interop_GetFontNames(struct StringsBuffer* buffer) {
 /*static void InitFont(struct FontDesc* desc, CTFontRef font) {
     CGFloat ascender  = CTFontGetAscent(font);
     CGFloat descender = CTFontGetDescent(font);
-    
+
     desc->handle = font;
     desc->height = Math_Ceil(Math_AbsF(ascender) + Math_AbsF(descender));
 }
- 
+
 static CTFontRef TryCreateBoldFont(NSString* name, CGFloat uiSize) {
     NSArray* fontNames = [UIFont fontNamesForFamilyName:name];
     for (NSString* fontName in fontNames)
@@ -301,62 +301,62 @@ static CTFontRef TryCreateBoldFont(NSString* name, CGFloat uiSize) {
     }
     return NULL;
 }
- 
+
 cc_result interop_SysFontMake(struct FontDesc* desc, const cc_string* fontName, int size, int flags) {
     CGFloat uiSize = size * 96.0f / 72.0f; // convert from point size
     NSString* name = ToNSString(fontName);
     CTFontRef font = (flags & FONT_FLAGS_BOLD) ? TryCreateBoldFont(name, uiSize) : NULL;
-    
+
     if (!font) font = CTFontCreateWithName((__bridge CFStringRef)name, uiSize, NULL);
     if (!font) return ERR_NOT_SUPPORTED;
-    
+
     InitFont(desc, font);
     return 0;
 }
- 
+
 void interop_SysMakeDefault(struct FontDesc* desc, int size, int flags) {
     char nameBuffer[256];
     cc_string name = String_FromArray(nameBuffer);
-    
+
     NSString* defaultName = [UIFont systemFontOfSize:1.0f].fontName;
     const char* str = defaultName.UTF8String;
-                             
+
     String_AppendUtf8(&name, str, String_Length(str));
     interop_SysFontMake(desc, &name, size, flags);
 }
- 
+
 void interop_SysFontFree(void* handle) {
     CFBridgingRelease(handle);
 }
- 
+
 int interop_SysTextWidth(struct DrawTextArgs* args) {
     CTFontRef font = (CTFontRef)args->font->handle;
     cc_string left = args->text, part;
     char colorCode = 'f';
-    
+
     CFMutableAttributedStringRef str = CFAttributedStringCreateMutable(kCFAllocatorDefault, 0);
-    
+
     while (Drawer2D_UNSAFE_NextPart(&left, &part, &colorCode))
     {
         BitmapCol color = Drawer2D_GetColor(colorCode);
         NSString* bit = ToNSString(&part);
         CFRange range = CFRangeMake(CFAttributedStringGetLength(str), bit.length);
-        
+
         CFAttributedStringReplaceString(str, range, (__bridge CFStringRef)bit);
-        
+
         CFAttributedStringSetAttribute(str, range, kCTFontAttributeName, font);
         CFAttributedStringSetAttribute(str, range, kCTForegroundColorAttributeName, ToUIColor(color, 1.0f));
-        
+
         NSAttributedString* attr_bit = [[NSAttributedString alloc] initWithString:bit attributes:attrs];
         [str appendAttributedString:attr_bit];
     }
-    
+
     CTLineRef line = CTLineCreateWithAttributedString((CFAttributedStringRef)str);
     CGRect bounds  = CTLineGetImageBounds(line, NULL);
-    
+
     CGFloat ascent, descent, leading;
     double width = CTLineGetTypographicBounds(line, &ascent, &descent, &leading);
-    
+
     CFRelease(line);
     CFRelease(str);
     return Math_Ceil(width);
@@ -367,10 +367,10 @@ void interop_SysTextDraw(struct DrawTextArgs* args, struct Context2D* ctx, int x
     cc_string left  = args->text, part;
     BitmapCol color = Drawer2D.Colors['f'];
     NSMutableAttributedString* str = [[NSMutableAttributedString alloc] init];
-    
+
     float X = x, Y = y;
     if (shadow) { X += 1.3f; Y -= 1.3f; }
-    
+
     while (Drawer2D_UNSAFE_NextPart(&left, &part, &color))
     {
         if (shadow) color = GetShadowColor(color);
@@ -380,28 +380,28 @@ void interop_SysTextDraw(struct DrawTextArgs* args, struct Context2D* ctx, int x
           TEXT_ATTRIBUTE_FONT  : font,
           TEXT_ATTRIBUTE_COLOR : ToUIColor(color, 1.0f)
         };
-        
+
         if (args->font->flags & FONT_FLAGS_UNDERLINE) {
             NSNumber* value = [NSNumber numberWithInt:kCTUnderlineStyleSingle];
             [attrs setValue:value forKey:NSUnderlineStyleAttributeName];
         }
-        
+
         NSAttributedString* attr_bit = [[NSAttributedString alloc] initWithString:bit attributes:attrs];
         [str appendAttributedString:attr_bit];
     }
-    
+
     CTLineRef line = CTLineCreateWithAttributedString((CFAttributedStringRef)str);
     struct Bitmap* bmp = &ctx->bmp;
-    
+
     CGContextRef cg_ctx = CGBitmapContextCreate(bmp->scan0, bmp->width, ctx->height, 8, bmp->width * 4,
                                                 CGColorSpaceCreateDeviceRGB(), kCGBitmapByteOrder32Host | kCGImageAlphaNoneSkipFirst);
     CGContextSetTextPosition(cg_ctx, X, Y - font.descender);
     CTLineDraw(line, cg_ctx);
     CGContextRelease(cg_ctx);
-    
+
     CFRelease(line);
 }*/
- 
+
  static void InitFont(struct FontDesc* desc, UIFont* font) {
 	desc->handle = [font retain];
 	desc->height = Math_Ceil(Math_AbsF(font.ascender) + Math_AbsF(font.descender));
@@ -422,10 +422,10 @@ cc_result interop_SysFontMake(struct FontDesc* desc, const cc_string* fontName, 
     CGFloat uiSize = size * 96.0f / 72.0f; // convert from point size
     NSString* name = ToNSString(fontName);
     UIFont* font   = (flags & FONT_FLAGS_BOLD) ? TryCreateBoldFont(name, uiSize) : nil;
-    
+
     if (!font) font = [UIFont fontWithName:name size:uiSize];
     if (!font) return ERR_NOT_SUPPORTED;
-    
+
     InitFont(desc, font);
     return 0;
 }
@@ -433,7 +433,7 @@ cc_result interop_SysFontMake(struct FontDesc* desc, const cc_string* fontName, 
 void interop_SysMakeDefault(struct FontDesc* desc, int size, int flags) {
     CGFloat uiSize = size * 96.0f / 72.0f; // convert from point size
     UIFont* font;
-    
+
     if (flags & FONT_FLAGS_BOLD) {
         font = [UIFont boldSystemFontOfSize:uiSize];
     } else {
@@ -452,21 +452,21 @@ static NSMutableAttributedString* CreateAttributedString(struct DrawTextArgs* ar
     cc_string left = args->text, part;
     char colorCode = 'f';
     NSMutableAttributedString* str = [[NSMutableAttributedString alloc] init];
-    
+
     while (Drawer2D_UNSAFE_NextPart(&left, &part, &colorCode))
     {
         BitmapCol color   = Drawer2D_GetColor(colorCode);
         if (shadow) color = GetShadowColor(color);
-        
+
         NSString* bit = ToNSString(&part);
         NSRange range = NSMakeRange(str.length, bit.length);
-        
+
         NSMutableString* part = [str mutableString];
         [part appendString:bit];
-        
+
         [str addAttribute:TEXT_ATTRIBUTE_FONT  value:font                   range:range];
         [str addAttribute:TEXT_ATTRIBUTE_COLOR value:ToUIColor(color, 1.0f) range:range];
-        
+
         if (args->font->flags & FONT_FLAGS_UNDERLINE) {
             NSNumber* style = [NSNumber numberWithInt:kCTUnderlineStyleSingle];
             [str addAttribute:NSUnderlineStyleAttributeName value:style range:range];
@@ -477,13 +477,13 @@ static NSMutableAttributedString* CreateAttributedString(struct DrawTextArgs* ar
 
 int interop_SysTextWidth(struct DrawTextArgs* args) {
     NSMutableAttributedString* str = CreateAttributedString(args, false);
-    
+
     CTLineRef line = CTLineCreateWithAttributedString((CFAttributedStringRef)str);
     CGRect bounds  = CTLineGetImageBounds(line, NULL);
-    
+
     CGFloat ascent, descent, leading;
     double width = CTLineGetTypographicBounds(line, &ascent, &descent, &leading);
-    
+
     CFRelease(line);
 	[str release];
     return Math_Ceil(width);
@@ -492,19 +492,19 @@ int interop_SysTextWidth(struct DrawTextArgs* args) {
 void interop_SysTextDraw(struct DrawTextArgs* args, struct Context2D* ctx, int x, int y, cc_bool shadow) {
     UIFont* font = (UIFont*)args->font->handle;
     NSMutableAttributedString* str = CreateAttributedString(args, shadow);
-    
+
     float X = x, Y = y;
     if (shadow) { X += 1.3f; Y -= 1.3f; }
-    
+
     CTLineRef line = CTLineCreateWithAttributedString((CFAttributedStringRef)str);
     struct Bitmap* bmp = &ctx->bmp;
-    
+
     CGContextRef cg_ctx = CGBitmapContextCreate(bmp->scan0, bmp->width, ctx->height, 8, bmp->width * 4,
                                                 CGColorSpaceCreateDeviceRGB(), kCGBitmapByteOrder32Host | kCGImageAlphaNoneSkipFirst);
     CGContextSetTextPosition(cg_ctx, X, Y - font.descender);
     CTLineDraw(line, cg_ctx);
     CGContextRelease(cg_ctx);
-    
+
     CFRelease(line);
 	[str release];
 }
@@ -514,10 +514,10 @@ void interop_SysTextDraw(struct DrawTextArgs* args, struct Context2D* ctx, int x
     cc_string left  = args->text, part;
     BitmapCol color = Drawer2D.Colors['f'];
     NSMutableAttributedString* str = [[NSMutableAttributedString alloc] init];
-    
+
     float X = x, Y = y;
     if (shadow) { X += 1.3f; Y -= 1.3f; }
-    
+
     while (Drawer2D_UNSAFE_NextPart(&left, &part, &color))
     {
         if (shadow) color = GetShadowColor(color);
@@ -530,10 +530,10 @@ void interop_SysTextDraw(struct DrawTextArgs* args, struct Context2D* ctx, int x
         NSAttributedString* attr_bit = [[NSAttributedString alloc] initWithString:bit attributes:attrs];
         [str appendAttributedString:attr_bit];
     }
-    
+
     CTLineRef line = CTLineCreateWithAttributedString((CFAttributedStringRef)str);
     struct Bitmap* bmp = &ctx->bmp;
-    
+
     CGContextRef cg_ctx = CGBitmapContextCreate(bmp->scan0, bmp->width, ctx->height, 8, bmp->width * 4,
                           CGColorSpaceCreateDeviceRGB(), kCGBitmapByteOrder32Host | kCGImageAlphaNoneSkipFirst);
     CGContextSetTextPosition(cg_ctx, X, Y - font.descender);

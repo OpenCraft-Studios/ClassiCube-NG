@@ -1,5 +1,5 @@
 #include "ExtMath.h"
-#include "Platform.h"
+#include <Platform.h>
 #include "Utils.h"
 
 #define PI 3.141592653589793238462643383279502884197169399
@@ -88,7 +88,7 @@ float Math_Mod1(float x) { return x - (int)x; /* fmodf(x, 1); */ }
 	/* PS1 is missing this intrinsic */
 	#include <psxgte.h>
 
-	float Math_SqrtF(float x) { 
+	float Math_SqrtF(float x) {
 		int fp_x = (int)(x * (1 << 12));
 		fp_x = SquareRoot12(fp_x);
 		return (float)fp_x / (1 << 12);
@@ -511,7 +511,7 @@ float Math_Atan2f(float x, float y) {
 		if (y < 0) return -PI / 2.0f;
 		return 0; /* Should probably be NaN */
 	}
-	
+
 	ax = Math_AbsF(x);
 	ay = Math_AbsF(y);
 

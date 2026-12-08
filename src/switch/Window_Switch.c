@@ -2,7 +2,7 @@
 #define CC_NO_CURSOR
 #include "../_WindowBase.h"
 #include "../Window.h"
-#include "../Platform.h"
+#include <Platform.h>
 #include "../Input.h"
 #include "../Event.h"
 #include <Graphics.h>

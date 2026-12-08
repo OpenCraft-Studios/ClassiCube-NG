@@ -1,7 +1,7 @@
 #define CC_ALWAYS_FULLSCREEN
 #define CC_NO_CURSOR
 #include "../_WindowBase.h"
-#include "../Platform.h"
+#include <Platform.h>
 #include "../Input.h"
 #include "../Event.h"
 #include "../String_.h"
@@ -34,7 +34,7 @@ void Window_Init(void) {
 	Window_Main.Width    = DisplayInfo.Width;
 	Window_Main.Height   = DisplayInfo.Height;
 	Window_Main.Focused  = true;
-	
+
 	Window_Main.Exists   = true;
 	Window_Main.UIScaleX = DEFAULT_UI_SCALE_X;
 	Window_Main.UIScaleY = DEFAULT_UI_SCALE_Y;
@@ -52,7 +52,7 @@ void Window_Init(void) {
 
 void Window_Free(void) { }
 
-void Window_Create3D(int width, int height) { 
+void Window_Create3D(int width, int height) {
 	Window_Main.Is3D = true;
 }
 
@@ -92,7 +92,7 @@ static const BindMapping saturn_defaults[BIND_COUNT] = {
 	[BIND_LEFT]         = { CCPAD_LEFT,  0 },
 	[BIND_RIGHT]        = { CCPAD_RIGHT, 0 },
 	[BIND_JUMP]         = { CCPAD_1,     0 },
-	[BIND_SET_SPAWN]    = { CCPAD_START, 0 }, 
+	[BIND_SET_SPAWN]    = { CCPAD_START, 0 },
 	[BIND_INVENTORY]    = { CCPAD_3,     0 },
 	[BIND_SPEED]        = { CCPAD_2, CCPAD_L},
 	[BIND_NOCLIP]       = { CCPAD_2, CCPAD_3},
@@ -119,13 +119,13 @@ static void ProcessButtons(int port, int mods) {
 	Gamepad_SetButton(port, CCPAD_1, mods & PERIPHERAL_DIGITAL_A);
 	Gamepad_SetButton(port, CCPAD_2, mods & PERIPHERAL_DIGITAL_B);
 	Gamepad_SetButton(port, CCPAD_3, mods & PERIPHERAL_DIGITAL_C);
-	
+
 	Gamepad_SetButton(port, CCPAD_4, mods & PERIPHERAL_DIGITAL_X);
 	Gamepad_SetButton(port, CCPAD_5, mods & PERIPHERAL_DIGITAL_Y);
 
 	Gamepad_SetButton(port, CCPAD_L, mods & PERIPHERAL_DIGITAL_L);
 	Gamepad_SetButton(port, CCPAD_R, mods & PERIPHERAL_DIGITAL_R);
-      
+
 	Gamepad_SetButton(port, CCPAD_START,  mods & PERIPHERAL_DIGITAL_START);
 	Gamepad_SetButton(port, CCPAD_SELECT, mods & PERIPHERAL_DIGITAL_Z);
 
@@ -169,7 +169,7 @@ static const vdp2_vram_cycp_t vram_cycp = {
 	.pt[0].t5 = VDP2_VRAM_CYCP_CHPNDR_NBG0,
 	.pt[0].t6 = VDP2_VRAM_CYCP_CHPNDR_NBG0,
 	.pt[0].t7 = VDP2_VRAM_CYCP_CHPNDR_NBG0,
-	
+
 	.pt[1].t0 = VDP2_VRAM_CYCP_CHPNDR_NBG0,
 	.pt[1].t1 = VDP2_VRAM_CYCP_CHPNDR_NBG0,
 	.pt[1].t2 = VDP2_VRAM_CYCP_CHPNDR_NBG0,
@@ -178,7 +178,7 @@ static const vdp2_vram_cycp_t vram_cycp = {
 	.pt[1].t5 = VDP2_VRAM_CYCP_CHPNDR_NBG0,
 	.pt[1].t6 = VDP2_VRAM_CYCP_CHPNDR_NBG0,
 	.pt[1].t7 = VDP2_VRAM_CYCP_CHPNDR_NBG0,
-	
+
 	.pt[2].t0 = VDP2_VRAM_CYCP_CHPNDR_NBG0,
 	.pt[2].t1 = VDP2_VRAM_CYCP_CHPNDR_NBG0,
 	.pt[2].t2 = VDP2_VRAM_CYCP_CHPNDR_NBG0,
@@ -187,7 +187,7 @@ static const vdp2_vram_cycp_t vram_cycp = {
 	.pt[2].t5 = VDP2_VRAM_CYCP_CHPNDR_NBG0,
 	.pt[2].t6 = VDP2_VRAM_CYCP_CHPNDR_NBG0,
 	.pt[2].t7 = VDP2_VRAM_CYCP_CHPNDR_NBG0,
-	
+
 	.pt[3].t0 = VDP2_VRAM_CYCP_CHPNDR_NBG0,
 	.pt[3].t1 = VDP2_VRAM_CYCP_CHPNDR_NBG0,
 	.pt[3].t2 = VDP2_VRAM_CYCP_CHPNDR_NBG0,
@@ -197,7 +197,7 @@ static const vdp2_vram_cycp_t vram_cycp = {
 	.pt[3].t6 = VDP2_VRAM_CYCP_CHPNDR_NBG0,
 	.pt[3].t7 = VDP2_VRAM_CYCP_CHPNDR_NBG0
 };
-		
+
 void Window_Create2D(int width, int height) {
 	Window_Main.Is3D = false;
 
@@ -212,13 +212,13 @@ void Window_Create2D(int width, int height) {
 	vdp2_scrn_bitmap_format_set(&format);
 	vdp2_scrn_priority_set(VDP2_SCRN_NBG0, 5);
 	vdp2_scrn_display_set(VDP2_SCRN_DISP_NBG0);
-	
+
 	vdp2_vram_cycp_set(&vram_cycp);
 }
 
 void Window_AllocFramebuffer(struct Bitmap* bmp, int width, int height) {
 	// bottom half of VRAM is allocated for the 512x256 16 bit per pixel "bitmap"
-	// but since only draw 224 rows anyways, can move the launcher framebuffer 
+	// but since only draw 224 rows anyways, can move the launcher framebuffer
 	// slightly into the end of the bottom half of VRAM
 	bmp->scan0  = (BitmapCol*)VDP2_VRAM_ADDR(1, SCREEN_HEIGHT * 512);
 	bmp->width  = width;
