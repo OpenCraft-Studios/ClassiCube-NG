@@ -659,6 +659,54 @@ typedef struct cc_string_ {
 	char* buffer;       /* Pointer to characters, NOT NULL TERMINATED */
 	cc_uint16 length;   /* Number of characters used */
 	cc_uint16 capacity; /* Max number of characters  */
+
+#ifdef __cplusplus
+#include "String_.h"
+	void append(char c) {
+		/* MSVC in debug mode will initialise all variables on the stack with 0xCC by default */
+		/* So if a string is being passed with CC in all its fields, then it's probably invalid */
+	#if _MSC_VER && _DEBUG
+		if (this->length == 0xCCCC && this->capacity == 0xCCCC)
+			Process_Abort("String must be initialised before calling String_Append");
+	#endif
+
+		if (this->length == this->capacity) return;
+		this->buffer[this->length++] = c;
+	}
+
+	void append_utf16(const void* data, int numBytes) {
+		const cc_unichar* chars = (const cc_unichar*)data;
+		char c;
+
+		for (int i = 0; i < (numBytes >> 1); i++) {
+			/* TODO: UTF16 to codepoint conversion */
+			if (Convert_TryCodepointToCP437(chars[i], &c)) this->append(c);
+		}
+	}
+
+	void append_const(const void *src) {
+		for (; *src; src++) {
+			append(*src);
+		}
+	}
+
+	void append_uint32(cc_uint32 num) {
+		char digits[STRING_INT_CHARS];
+		int count = String_MakeUInt32(num, digits);
+
+		for (int i = count - 1; i >= 0; i--) {
+			append(digits[i]);
+		}
+	}
+
+	void append_int(int num) {
+		if (num < 0) {
+			num = -num;
+			append('-');
+		}
+		append_uint32((cc_uint32) num);
+	}
+#endif
 } cc_string;
 
 /* Indicates that a reference to the buffer in a string argument is persisted after the function has completed.

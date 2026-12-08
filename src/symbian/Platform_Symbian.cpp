@@ -144,12 +144,12 @@ cc_uint64 Stopwatch_ElapsedMicroseconds(cc_uint64 beg, cc_uint64 end) {
 cc_bool crashed = false;
 
 static void ExceptionHandler(TExcType type) {
-	cc_string msg; char msgB[64];
+	cc_string msg; char msgBuffer[64];
 
 	crashed = true;
-	String_InitArray(msg, msgB);
-	String_AppendConst(&msg, "Exception: ");
-	String_AppendInt(&msg, (int) type);
+	String_InitArray(msg, msgBuffer);
+	msg.append_const("Exception: ");
+	msg.append_int((int) type);
 	msg.buffer[msg.length] = '\0';
 	Logger_DoAbort(0, msg.buffer, 0);
 }

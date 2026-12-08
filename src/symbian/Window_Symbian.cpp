@@ -839,7 +839,7 @@ static void GetClipboardL(cc_string* value) {
 		TMemoryUnicodeSink sink(&buf->Des()[0]);
 		e.ExpandL(sink, stream, size);
 
-		String_AppendUtf16(value, buf->Ptr(), buf->Length() * 2);
+		value->append_utf16(buf->Ptr(), buf->Length() * 2);
 
 		stream.Close();
 		CleanupStack::Pop();
@@ -1036,7 +1036,7 @@ protected:
 		if (res) {
 			if (aButtonId == EAknSoftkeyOk) {
 				kb_str.length = 0;
-				String_AppendUtf16(&kb_str, inputBuffer.Ptr(), inputBuffer.Length() * 2);
+				kb_str.append_utf16(inputBuffer.Ptr(), inputBuffer.Length() * 2);
 				Event_RaiseString(&InputEvents.TextChanged, &kb_str);
 			}
 		}
