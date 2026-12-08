@@ -1,12 +1,8 @@
-#ifndef CC_PLATFORM_H
-#define CC_PLATFORM_H
+// Copyright (c) 2027, OpenCraft Studios
+// SPDX-License-Identifier: BSD-3-Clause
+#pragma once
 #include <Core.h>
 CC_BEGIN_HEADER
-
-/*
-Abstracts platform specific memory management, I/O, etc
-Copyright 2014-2025 ClassiCube | Licensed under BSD-3
-*/
 
 #if defined CC_BUILD_WIN || defined CC_BUILD_WINCE || defined CC_BUILD_XBOX || defined CC_BUILD_XBOX360
 	#define _NL "\r\n"
@@ -427,4 +423,3 @@ void CPU_InvalidateDataCache(void* start, int length);
 #endif
 
 CC_END_HEADER
-#endif

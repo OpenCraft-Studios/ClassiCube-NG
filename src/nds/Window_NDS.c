@@ -1,7 +1,7 @@
 #define CC_ALWAYS_FULLSCREEN
 #define CC_NO_CURSOR
 #include "../_WindowBase.h"
-#include "../Platform.h"
+#include <Platform.h>
 #include "../Input.h"
 #include "../Event.h"
 #include "../String_.h"
@@ -75,7 +75,7 @@ static void Console_NewLine(void) {
 static void Console_PrintChar(char c) {
 	if (c < ' ') return; // only ASCII supported
 
-    if (conCursorX >= CON_WIDTH) 
+    if (conCursorX >= CON_WIDTH)
         Console_NewLine();
 
     u16 value = (conCurrentPalette << 12) | (c - FONT_ASCII_OFFSET);
@@ -88,10 +88,10 @@ static void Console_SetupPalette(u16* palette) {
 
 	// Palette is treated as 4 bits
 	//   Intensity|Red|Green|Blue
-	// So e.g. 
-	// - 0101 = R=15,G=0,B=15 
+	// So e.g.
+	// - 0101 = R=15,G=0,B=15
 	// - 1010 = R=0,G=31,B=0
-	for (int i = 0; i < 16; i++) 
+	for (int i = 0; i < 16; i++)
 	{
 		int I = i < 8 ? 15 : 31;
 		int R = I * ((i >> 2) & 1);
@@ -174,7 +174,7 @@ static void SetupVideo(cc_bool is3D) {
 		vramSetBankI(VRAM_I_SUB_BG_0x06208000);
 
 		videoSetMode(MODE_0_3D);
-	
+
 		vramSetBankA(VRAM_A_TEXTURE);
 		vramSetBankB(VRAM_B_TEXTURE);
 		vramSetBankC(VRAM_C_TEXTURE);
@@ -200,7 +200,7 @@ void Window_Init(void) {
 	Window_Main.Width    = DisplayInfo.Width;
 	Window_Main.Height   = DisplayInfo.Height;
 	Window_Main.Focused  = true;
-	
+
 	Window_Main.Exists   = true;
 	Window_Main.UIScaleX = DEFAULT_UI_SCALE_X;
 	Window_Main.UIScaleY = DEFAULT_UI_SCALE_Y;
@@ -211,11 +211,11 @@ void Window_Init(void) {
 
 void Window_Free(void) { }
 
-void Window_Create2D(int width, int height) { 
+void Window_Create2D(int width, int height) {
    	SetupVideo(false);
 }
 
-void Window_Create3D(int width, int height) { 
+void Window_Create3D(int width, int height) {
 	SetupVideo(true);
 }
 
@@ -236,7 +236,7 @@ static void ProcessTouchInput(int mods) {
 	touchPosition touch;
 	touchRead(&touch);
 	Camera.Sensitivity = 100; // TODO not hardcode this
-	
+
 	if (mods & KEY_TOUCH) {
 		Input_AddTouch(0,    touch.px,      touch.py);
 	} else if (keysUp() & KEY_TOUCH) {
@@ -246,7 +246,7 @@ static void ProcessTouchInput(int mods) {
 
 void Window_ProcessEvents(float delta) {
 	scanKeys();
-	
+
 	if (DisplayInfo.ShowingSoftKeyboard) {
 		keyboardUpdate();
 	} else {
@@ -265,12 +265,12 @@ void Window_UpdateRawMouse(void)  { }
 *-------------------------------------------------------Gamepads----------------------------------------------------------*
 *#########################################################################################################################*/
 static const BindMapping defaults_nds[BIND_COUNT] = {
-	[BIND_FORWARD]      = { CCPAD_UP    },  
+	[BIND_FORWARD]      = { CCPAD_UP    },
 	[BIND_BACK]         = { CCPAD_DOWN  },
-	[BIND_LEFT]         = { CCPAD_LEFT  },  
+	[BIND_LEFT]         = { CCPAD_LEFT  },
 	[BIND_RIGHT]        = { CCPAD_RIGHT },
 	[BIND_JUMP]         = { CCPAD_1     },
-	[BIND_SET_SPAWN]    = { CCPAD_START }, 
+	[BIND_SET_SPAWN]    = { CCPAD_START },
 	[BIND_CHAT]         = { CCPAD_4     },
 	[BIND_INVENTORY]    = { CCPAD_3     },
 	[BIND_SEND_CHAT]    = { CCPAD_START },
@@ -281,7 +281,7 @@ static const BindMapping defaults_nds[BIND_COUNT] = {
 	[BIND_NOCLIP]       = { CCPAD_2, CCPAD_3 },
 	[BIND_FLY_UP]       = { CCPAD_2, CCPAD_UP },
 	[BIND_FLY_DOWN]     = { CCPAD_2, CCPAD_DOWN },
-	[BIND_HOTBAR_LEFT]  = { CCPAD_2, CCPAD_LEFT }, 
+	[BIND_HOTBAR_LEFT]  = { CCPAD_2, CCPAD_LEFT },
 	[BIND_HOTBAR_RIGHT] = { CCPAD_2, CCPAD_RIGHT }
 };
 
@@ -291,18 +291,18 @@ void Gamepads_Init(void)    { }
 void Gamepads_Process(float delta) {
 	int port = Gamepad_Connect(0xD5, defaults_nds);
 	int mods = keysDown() | keysHeld();
-	
+
 	Gamepad_SetButton(port, CCPAD_L, mods & KEY_L);
 	Gamepad_SetButton(port, CCPAD_R, mods & KEY_R);
-	
+
 	Gamepad_SetButton(port, CCPAD_1, mods & KEY_A);
 	Gamepad_SetButton(port, CCPAD_2, mods & KEY_B);
 	Gamepad_SetButton(port, CCPAD_3, mods & KEY_X);
 	Gamepad_SetButton(port, CCPAD_4, mods & KEY_Y);
-	
+
 	Gamepad_SetButton(port, CCPAD_START,  mods & KEY_START);
 	Gamepad_SetButton(port, CCPAD_SELECT, mods & KEY_SELECT);
-	
+
 	Gamepad_SetButton(port, CCPAD_LEFT,   mods & KEY_LEFT);
 	Gamepad_SetButton(port, CCPAD_RIGHT,  mods & KEY_RIGHT);
 	Gamepad_SetButton(port, CCPAD_UP,     mods & KEY_UP);
@@ -334,7 +334,7 @@ void Window_DrawFramebuffer(Rect2D r, struct Bitmap* bmp) {
 
 	BitmapCol* src = bmp->scan0 + src_stride * r.y + r.x;
 	uint16_t*  dst = bg_ptr     + dst_stride * r.y + r.x;
-	 
+
 	for (int y = 0; y < r.height; y++)
 	{
 		for (int x = 0; x < r.width; x++) { dst[x] = src[x]; }
@@ -342,7 +342,7 @@ void Window_DrawFramebuffer(Rect2D r, struct Bitmap* bmp) {
 		src += src_stride;
 		dst += dst_stride;
 	}
-	
+
 	bgShow(bg_id);
     bgUpdate();
 }
@@ -375,7 +375,7 @@ static void OnKeyPressed(int key) {
     }
 }
 
-void OnscreenKeyboard_Open(struct OpenKeyboardArgs* args) { 
+void OnscreenKeyboard_Open(struct OpenKeyboardArgs* args) {
     Keyboard* kbd = keyboardGetDefault();
     kbd->OnKeyPressed = OnKeyPressed;
     if (Window_Main.Is3D) videoBgDisableSub(LAYER_CON);
@@ -415,4 +415,3 @@ cc_result Window_OpenFileDialog(const struct OpenFileDialogArgs* args) {
 cc_result Window_SaveFileDialog(const struct SaveFileDialogArgs* args) {
 	return ERR_NOT_SUPPORTED;
 }
-

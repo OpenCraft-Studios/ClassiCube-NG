@@ -2,7 +2,7 @@
 #define CC_NO_CURSOR
 #define CC_VIRTUAL_KEYBOARD
 #include "../_WindowBase.h"
-#include "../Platform.h"
+#include <Platform.h>
 #include "../Input.h"
 #include "../Event.h"
 #include "../String_.h"
@@ -64,7 +64,7 @@ void Window_Init(void) {
 	Window_Main.Width    = DisplayInfo.Width;
 	Window_Main.Height   = DisplayInfo.Height;
 	Window_Main.Focused  = true;
-	
+
 	Window_Main.Exists   = true;
 	Window_Main.UIScaleX = DEFAULT_UI_SCALE_X;
 	Window_Main.UIScaleY = 1.0f / Window_Main.Height;
@@ -184,12 +184,12 @@ void Window_DisableRawMouse(void) { Input.RawMode = false; }
 *-------------------------------------------------------Gamepads----------------------------------------------------------*
 *#########################################################################################################################*/
 static const BindMapping defaults_ps2[BIND_COUNT] = {
-	[BIND_FORWARD]      = { CCPAD_UP    },  
+	[BIND_FORWARD]      = { CCPAD_UP    },
 	[BIND_BACK]         = { CCPAD_DOWN  },
-	[BIND_LEFT]         = { CCPAD_LEFT  },  
+	[BIND_LEFT]         = { CCPAD_LEFT  },
 	[BIND_RIGHT]        = { CCPAD_RIGHT },
 	[BIND_JUMP]         = { CCPAD_1     },
-	[BIND_SET_SPAWN]    = { CCPAD_START }, 
+	[BIND_SET_SPAWN]    = { CCPAD_START },
 	[BIND_CHAT]         = { CCPAD_4     },
 	[BIND_INVENTORY]    = { CCPAD_3     },
 	[BIND_SEND_CHAT]    = { CCPAD_START },
@@ -200,7 +200,7 @@ static const BindMapping defaults_ps2[BIND_COUNT] = {
 	[BIND_NOCLIP]       = { CCPAD_2, CCPAD_3 },
 	[BIND_FLY_UP]       = { CCPAD_2, CCPAD_UP },
 	[BIND_FLY_DOWN]     = { CCPAD_2, CCPAD_DOWN },
-	[BIND_HOTBAR_LEFT]  = { CCPAD_ZL    }, 
+	[BIND_HOTBAR_LEFT]  = { CCPAD_ZL    },
 	[BIND_HOTBAR_RIGHT] = { CCPAD_ZR    }
 };
 
@@ -225,12 +225,12 @@ static void HandleButtons(int port, int buttons) {
 	// So just flip the bits to make more sense
 	buttons = buttons ^ 0xFFFF;
 	//Platform_Log1("BUTTONS: %h", &buttons);
-	
+
 	Gamepad_SetButton(port, CCPAD_1, buttons & PAD_CIRCLE);
 	Gamepad_SetButton(port, CCPAD_2, buttons & PAD_CROSS);
 	Gamepad_SetButton(port, CCPAD_3, buttons & PAD_SQUARE);
 	Gamepad_SetButton(port, CCPAD_4, buttons & PAD_TRIANGLE);
-      
+
 	Gamepad_SetButton(port, CCPAD_START,  buttons & PAD_START);
 	Gamepad_SetButton(port, CCPAD_SELECT, buttons & PAD_SELECT);
 	Gamepad_SetButton(port, CCPAD_LSTICK, buttons & PAD_L3);
@@ -240,7 +240,7 @@ static void HandleButtons(int port, int buttons) {
 	Gamepad_SetButton(port, CCPAD_RIGHT,  buttons & PAD_RIGHT);
 	Gamepad_SetButton(port, CCPAD_UP,     buttons & PAD_UP);
 	Gamepad_SetButton(port, CCPAD_DOWN,   buttons & PAD_DOWN);
-	
+
 	Gamepad_SetButton(port, CCPAD_L,  buttons & PAD_L1);
 	Gamepad_SetButton(port, CCPAD_R,  buttons & PAD_R1);
 	Gamepad_SetButton(port, CCPAD_ZL, buttons & PAD_L2);
@@ -251,7 +251,7 @@ static void HandleButtons(int port, int buttons) {
 static void HandleJoystick(int port, int axis, int x, int y, float delta) {
 	if (Math_AbsI(x) <= 32) x = 0;
 	if (Math_AbsI(y) <= 32) y = 0;
-	
+
 	Gamepad_SetAxis(port, axis, x / AXIS_SCALE, y / AXIS_SCALE, delta);
 }
 
@@ -268,14 +268,14 @@ static void ProcessPad(int i, float delta) {
 	if (state != PAD_STATE_STABLE) return;
 
 	// Change to DUALSHOCK mode so analog joysticks return values
-	if (!setMode[i]) { 
-		padSetMainMode(i, 0, PAD_MMODE_DUALSHOCK, PAD_MMODE_LOCK); 
+	if (!setMode[i]) {
+		padSetMainMode(i, 0, PAD_MMODE_DUALSHOCK, PAD_MMODE_LOCK);
 		setMode[i] = true;
 	}
 
 	int ret = padRead(i, 0, &pad);
 	if (ret == 0) return;
-	
+
 	int port = Gamepad_Connect(0x503 + i, defaults_ps2);
 	ProcessPadInput(port, delta, &pad);
 }
@@ -295,11 +295,11 @@ void Window_AllocFramebuffer(struct Bitmap* bmp, int width, int height) {
 	bmp->height = height;
 }
 
-extern void Gfx_TransferPixels(void* src, int width, int height, 
+extern void Gfx_TransferPixels(void* src, int width, int height,
 								int format, unsigned dst_base, unsigned dst_stride);
 
 void Window_DrawFramebuffer(Rect2D r, struct Bitmap* bmp) {
-	Gfx_TransferPixels(bmp->scan0, bmp->width, bmp->height, GS_PSM_32, 
+	Gfx_TransferPixels(bmp->scan0, bmp->width, bmp->height, GS_PSM_32,
 						fb_colors[0].address, fb_colors[0].width);
 }
 
@@ -322,4 +322,3 @@ cc_result Window_OpenFileDialog(const struct OpenFileDialogArgs* args) {
 cc_result Window_SaveFileDialog(const struct SaveFileDialogArgs* args) {
 	return ERR_NOT_SUPPORTED;
 }
-

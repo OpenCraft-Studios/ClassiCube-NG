@@ -2,7 +2,7 @@
 #define CC_NO_CURSOR
 #define CC_VIRTUAL_KEYBOARD
 #include "../_WindowBase.h"
-#include "../Platform.h"
+#include <Platform.h>
 #include "../Input.h"
 #include "../Event.h"
 #include "../String_.h"
@@ -13,7 +13,7 @@
 #include "../Options.h"
 
 #include <io/pad.h>
-#include <io/kb.h> 
+#include <io/kb.h>
 #include <sysutil/sysutil.h>
 #include <sysutil/video.h>
 
@@ -37,19 +37,19 @@ void Window_PreInit(void) {
 void Window_Init(void) {
 	videoState state;
 	videoResolution resolution;
-	
+
 	videoGetState(0, 0, &state);
 	videoGetResolution(state.displayMode.resolution, &resolution);
-      
+
 	DisplayInfo.Width  = resolution.width;
 	DisplayInfo.Height = resolution.height;
 	DisplayInfo.ScaleX = 1;
 	DisplayInfo.ScaleY = 1;
-	
+
 	Window_Main.Width    = resolution.width;
 	Window_Main.Height   = resolution.height;
 	Window_Main.Focused  = true;
-	
+
 	Window_Main.Exists   = true;
 	Window_Main.UIScaleX = DEFAULT_UI_SCALE_X;
 	Window_Main.UIScaleY = DEFAULT_UI_SCALE_Y;
@@ -65,12 +65,12 @@ void Window_Init(void) {
 
 void Window_Free(void) { }
 
-void Window_Create2D(int width, int height) { 
+void Window_Create2D(int width, int height) {
 	Window_Main.Is3D = false;
 	Gfx_Create(); // launcher also uses RSX to draw
 }
 
-void Window_Create3D(int width, int height) { 
+void Window_Create3D(int width, int height) {
 	Window_Main.Is3D = true;
 }
 
@@ -131,7 +131,7 @@ static int MapKey(int k) {
 	case KB_RAWKEY_PERIOD:            return CCKEY_PERIOD;
 	case KB_RAWKEY_SLASH:             return CCKEY_SLASH;
 	case KB_RAWKEY_CAPS_LOCK:         return CCKEY_CAPSLOCK;
-	
+
 	case KB_RAWKEY_KPAD_NUMLOCK:  return CCKEY_NUMLOCK;
 	case KB_RAWKEY_KPAD_SLASH:    return CCKEY_KP_DIVIDE;
 	case KB_RAWKEY_KPAD_ASTERISK: return CCKEY_KP_MULTIPLY;
@@ -141,7 +141,7 @@ static int MapKey(int k) {
 	case KB_RAWKEY_KPAD_0:        return CCKEY_KP0;
 	case KB_RAWKEY_KPAD_PERIOD:   return CCKEY_KP_DECIMAL;
 	case KB_RAWKEY_BACKSLASH_106: return CCKEY_BACKSLASH;
-	
+
 	case 147: return CCKEY_TILDE;
 	}
 	return 0;
@@ -150,21 +150,21 @@ static cc_bool kb_deferredClear;
 static void ProcessKBButtons(void) {
 	// PS3 keyboard APIs only seem to return current keys pressed,
 	//  which is a massive pain to work with
-	// 
+	//
 	// The API is really strange and when pressing two keys produces e.g.
 	//   - Event 1) pressed 82
 	//   - Event 2) pressed 46
 	// instead of
 	//   - Event 1) pressed 82
 	//   - Event 2) pressed 82 46
-	// 
+	//
 	// Additionally on real hardware, the following events when observed
 	//   - Releasing key: [key] [0]
 	//   - Holding key: [key] [0] [key] [0] [key] [0]
 	// I don't really know why this happens, so try to detect this by
 	//  deferring resetting all keys to next Window_ProcessEvents
-	// TODO properly investigate this	
-	
+	// TODO properly investigate this
+
 	if (kb_deferredClear && (kb_data.nb_keycode == 0 || kb_data.keycode[0] == 0)) {
 		Mem_Set(now_pressed, 0, sizeof(now_pressed));
 		kb_deferredClear = false;
@@ -172,26 +172,26 @@ static void ProcessKBButtons(void) {
 		kb_deferredClear = false;
 		if (!kb_data.nb_keycode) return;
 	}
-	
+
 	// possibly unpress all keys next time around
 	if (kb_data.keycode[0] == 0) kb_deferredClear = true;
-	
+
 	for (int i = 0; i < kb_data.nb_keycode; i++)
 	{
 		int rawcode = kb_data.keycode[i];
-		if (rawcode > 0 && rawcode < MAX_KEYCODE_MAPPINGS) 
+		if (rawcode > 0 && rawcode < MAX_KEYCODE_MAPPINGS)
 			now_pressed[rawcode] = true;
 	}
-	
+
 	for (int i = 0; i < MAX_KEYCODE_MAPPINGS; i++)
 	{
 		if (now_pressed[i] == was_pressed[i]) continue;
-		
+
 		int key = MapKey(i);
 		if (key) Input_SetNonRepeatable(key, now_pressed[i]);
 		//if (key) Platform_Log3("UPDATE %h: %c = %t", &i, Input_DisplayNames[key], &now_pressed[i]);
 	}
-	
+
 	Mem_Copy(was_pressed, now_pressed, sizeof(now_pressed));
 }
 
@@ -201,7 +201,7 @@ static KbMkey old_mods;
 static void ProcessKBModifiers(KbMkey* mods) {
 	KbMkey diff;
 	diff._KbMkeyU.mkeys = mods->_KbMkeyU.mkeys ^ old_mods._KbMkeyU.mkeys;
-	
+
 	ToggleMod(l_alt,   CCKEY_LALT);
 	ToggleMod(r_alt,   CCKEY_RALT);
 	ToggleMod(l_ctrl,  CCKEY_LCTRL);
@@ -210,7 +210,7 @@ static void ProcessKBModifiers(KbMkey* mods) {
 	ToggleMod(r_shift, CCKEY_RSHIFT);
 	ToggleMod(l_win,   CCKEY_LWIN);
 	ToggleMod(r_win,   CCKEY_RWIN);
-	
+
 	old_mods = *mods;
 }
 
@@ -220,10 +220,10 @@ static void ProcessKBTextInput(void) {
 		int rawcode = kb_data.keycode[i];
 		if (!rawcode) continue;
 		int unicode = ioKbCnvRawCode(kb_config.mapping, kb_data.mkey, kb_data.led, rawcode);
-		
-		if (unicode && unicode <= 0xFF) 
+
+		if (unicode && unicode <= 0xFF)
 			Event_RaiseInt(&InputEvents.Press, (cc_unichar)unicode);
-			
+
 		//char C = unicode;
 		//Platform_Log4("%i --> %i / %h / %r", &rawcode, &unicode, &unicode, &C);
 	}
@@ -260,12 +260,12 @@ void Window_DisableRawMouse(void) { Input.RawMode = false; }
 *-------------------------------------------------------Gamepads----------------------------------------------------------*
 *#########################################################################################################################*/
 static const BindMapping defaults_ps3[BIND_COUNT] = {
-	[BIND_FORWARD]      = { CCPAD_UP    },  
+	[BIND_FORWARD]      = { CCPAD_UP    },
 	[BIND_BACK]         = { CCPAD_DOWN  },
-	[BIND_LEFT]         = { CCPAD_LEFT  },  
+	[BIND_LEFT]         = { CCPAD_LEFT  },
 	[BIND_RIGHT]        = { CCPAD_RIGHT },
 	[BIND_JUMP]         = { CCPAD_1     },
-	[BIND_SET_SPAWN]    = { CCPAD_START }, 
+	[BIND_SET_SPAWN]    = { CCPAD_START },
 	[BIND_CHAT]         = { CCPAD_4     },
 	[BIND_INVENTORY]    = { CCPAD_3     },
 	[BIND_SEND_CHAT]    = { CCPAD_START },
@@ -276,7 +276,7 @@ static const BindMapping defaults_ps3[BIND_COUNT] = {
 	[BIND_NOCLIP]       = { CCPAD_2, CCPAD_3 },
 	[BIND_FLY_UP]       = { CCPAD_2, CCPAD_UP },
 	[BIND_FLY_DOWN]     = { CCPAD_2, CCPAD_DOWN },
-	[BIND_HOTBAR_LEFT]  = { CCPAD_ZL    }, 
+	[BIND_HOTBAR_LEFT]  = { CCPAD_ZL    },
 	[BIND_HOTBAR_RIGHT] = { CCPAD_ZR    }
 };
 
@@ -292,7 +292,7 @@ void Gamepads_Init(void) {
 	int ret = 0;
  	sysUtilGetSystemParamInt(SYSUTIL_SYSTEMPARAM_ID_ENTER_BUTTON_ASSIGN, &ret);
 	circle_main = ret == 0;
-	
+
 	Input_DisplayNames[CCPAD_1] = circle_main ? "CIRCLE" : "CROSS";
 	Input_DisplayNames[CCPAD_2] = circle_main ? "CROSS" : "CIRCLE";
 	Input_DisplayNames[CCPAD_3] = "SQUARE";
@@ -305,7 +305,7 @@ static void HandleButtons(int port, padData* data) {
 	Gamepad_SetButton(port, CCPAD_2, circle_main ? data->BTN_CROSS  : data->BTN_CIRCLE);
 	Gamepad_SetButton(port, CCPAD_3, data->BTN_SQUARE);
 	Gamepad_SetButton(port, CCPAD_4, data->BTN_TRIANGLE);
-      
+
 	Gamepad_SetButton(port, CCPAD_START,  data->BTN_START);
 	Gamepad_SetButton(port, CCPAD_SELECT, data->BTN_SELECT);
 	Gamepad_SetButton(port, CCPAD_LSTICK, data->BTN_L3);
@@ -315,7 +315,7 @@ static void HandleButtons(int port, padData* data) {
 	Gamepad_SetButton(port, CCPAD_RIGHT,  data->BTN_RIGHT);
 	Gamepad_SetButton(port, CCPAD_UP,     data->BTN_UP);
 	Gamepad_SetButton(port, CCPAD_DOWN,   data->BTN_DOWN);
-	
+
 	Gamepad_SetButton(port, CCPAD_L,  data->BTN_L1);
 	Gamepad_SetButton(port, CCPAD_R,  data->BTN_R1);
 	Gamepad_SetButton(port, CCPAD_ZL, data->BTN_L2);
@@ -325,8 +325,8 @@ static void HandleButtons(int port, padData* data) {
 #define AXIS_SCALE 16.0f
 static void HandleJoystick(int port, int axis, int x, int y, float delta) {
 	if (Math_AbsI(x) <= 32) x = 0;
-	if (Math_AbsI(y) <= 32) y = 0;	
-	
+	if (Math_AbsI(y) <= 32) y = 0;
+
 	Gamepad_SetAxis(port, axis, x / AXIS_SCALE, y / AXIS_SCALE, delta);
 }
 
@@ -363,7 +363,7 @@ void Window_AllocFramebuffer(struct Bitmap* bmp, int width, int height) {
 	bmp->scan0  = pixels;
 	bmp->width  = width;
 	bmp->height = height;
-	
+
 	Gfx_ClearColor(PackedCol_Make(0x40, 0x60, 0x80, 0xFF));
 }
 

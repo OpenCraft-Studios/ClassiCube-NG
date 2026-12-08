@@ -1,5 +1,5 @@
 extern "C" {
-#include "../Platform.h"
+#include <Platform.h>
 #include "../String_.h"
 #include "../Funcs.h"
 #include "../Utils.h"
@@ -27,7 +27,7 @@ cc_result Process_StartOpen(const cc_string* args) {
 
 	cc_bool https    = String_CaselessStarts(args, &https_protocol);
 	const char* mime = https ? "application/x-vnd.Be.URL.https" : "application/x-vnd.Be.URL.http";
-	
+
 	char* argv[] = { str, NULL };
 	return be_roster->Launch(mime, 1, argv);
 }
@@ -48,7 +48,7 @@ static int32 ExecThread(void* param) {
 void Thread_Run(void** handle, Thread_StartFunc func, int stackSize, const char* name) {
 	thread_id thread = spawn_thread(ExecThread, name, B_NORMAL_PRIORITY, func);
 	*handle = (void*)thread;
-	
+
 	resume_thread(thread);
 }
 
@@ -112,4 +112,3 @@ void Waitable_WaitFor(void* handle, cc_uint32 milliseconds) {
 	acquire_sem_etc(id, 1, B_RELATIVE_TIMEOUT, microseconds);
 }
 #endif
-

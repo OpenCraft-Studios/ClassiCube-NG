@@ -1,7 +1,7 @@
 #define CC_ALWAYS_FULLSCREEN
 #define CC_NO_CURSOR
 #include "../_WindowBase.h"
-#include "../Platform.h"
+#include <Platform.h>
 #include "../Input.h"
 #include "../Event.h"
 #include "../String_.h"
@@ -21,7 +21,7 @@
 
 // TODO backup palette
 void Window_PreInit(void) {
-	for (int i = 0; i < 16; i++) 
+	for (int i = 0; i < 16; i++)
 	{
 		int R = (i & 0x1) >> 0;
 		int B = (i & 0x2) >> 1;
@@ -35,16 +35,16 @@ void Window_PreInit(void) {
 	}
 }
 
-void Window_Init(void) {  
+void Window_Init(void) {
 	DisplayInfo.Width  = SCREEN_WIDTH;
 	DisplayInfo.Height = SCREEN_HEIGHT;
 	DisplayInfo.ScaleX = 0.5f;
 	DisplayInfo.ScaleY = 0.5f;
-	
+
 	Window_Main.Width    = DisplayInfo.Width;
 	Window_Main.Height   = DisplayInfo.Height;
 	Window_Main.Focused  = true;
-	
+
 	Window_Main.Exists   = true;
 	Window_Main.UIScaleX = DEFAULT_UI_SCALE_X;
 	Window_Main.UIScaleY = DEFAULT_UI_SCALE_Y;
@@ -108,11 +108,11 @@ static void Window_DrawFramebufferSlow(Rect2D r, struct Bitmap* bmp, struct GRWO
 	Mem_Set(planes, 0, 32000);
 	int idx = 0;
 
-	for (int y = 0; y < r.height; y++) 
+	for (int y = 0; y < r.height; y++)
 	{
         BitmapCol* row = Bitmap_GetRow(bmp, y);
 
-        for (int x = 0; x < r.width; x++, idx++) 
+        for (int x = 0; x < r.width; x++, idx++)
 		{
             // TODO optimise
             BitmapCol col = row[x];
@@ -176,7 +176,7 @@ static void Window_DrawFramebufferBulk(struct Bitmap* bmp, struct GRWORD* planes
 void Window_DrawFramebuffer(Rect2D r, struct Bitmap* bmp) {
 	struct GRWORD* planes = (struct GRWORD*)Physbase();
 	//cc_uint64 beg = Stopwatch_Measure();
-	
+
 	if (r.x == 0 && r.y == 0 && r.width == SCREEN_WIDTH && r.height == SCREEN_HEIGHT) {
 		Window_DrawFramebufferBulk(bmp, planes);
 	} else {
@@ -221,4 +221,3 @@ cc_result Window_OpenFileDialog(const struct OpenFileDialogArgs* args) {
 cc_result Window_SaveFileDialog(const struct SaveFileDialogArgs* args) {
 	return ERR_NOT_SUPPORTED;
 }
-

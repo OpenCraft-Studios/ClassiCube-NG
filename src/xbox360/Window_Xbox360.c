@@ -2,7 +2,7 @@
 #define CC_NO_CURSOR
 #define CC_VIRTUAL_KEYBOARD
 #include "../_WindowBase.h"
-#include "../Platform.h"
+#include <Platform.h>
 #include "../Input.h"
 #include "../Event.h"
 #include "../String_.h"
@@ -45,7 +45,7 @@ void Window_Init(void) {
 	Window_Main.Width    = DisplayInfo.Width;
 	Window_Main.Height   = DisplayInfo.Height;
 	Window_Main.Focused  = true;
-	
+
 	Window_Main.Exists   = true;
 	Window_Main.UIScaleX = DEFAULT_UI_SCALE_X;
 	Window_Main.UIScaleY = DEFAULT_UI_SCALE_Y;
@@ -85,12 +85,12 @@ void Window_UpdateRawMouse(void)  { }
 *-------------------------------------------------------Gamepads----------------------------------------------------------*
 *#########################################################################################################################*/
 static const BindMapping defaults_xbox360[BIND_COUNT] = {
-	[BIND_FORWARD]      = { CCPAD_UP    },  
+	[BIND_FORWARD]      = { CCPAD_UP    },
 	[BIND_BACK]         = { CCPAD_DOWN  },
-	[BIND_LEFT]         = { CCPAD_LEFT  },  
+	[BIND_LEFT]         = { CCPAD_LEFT  },
 	[BIND_RIGHT]        = { CCPAD_RIGHT },
 	[BIND_JUMP]         = { CCPAD_1     },
-	[BIND_SET_SPAWN]    = { CCPAD_START }, 
+	[BIND_SET_SPAWN]    = { CCPAD_START },
 	[BIND_CHAT]         = { CCPAD_4     },
 	[BIND_INVENTORY]    = { CCPAD_3     },
 	[BIND_SEND_CHAT]    = { CCPAD_START },
@@ -101,7 +101,7 @@ static const BindMapping defaults_xbox360[BIND_COUNT] = {
 	[BIND_NOCLIP]       = { CCPAD_2, CCPAD_3 },
 	[BIND_FLY_UP]       = { CCPAD_2, CCPAD_UP },
 	[BIND_FLY_DOWN]     = { CCPAD_2, CCPAD_DOWN },
-	[BIND_HOTBAR_LEFT]  = { CCPAD_ZL    }, 
+	[BIND_HOTBAR_LEFT]  = { CCPAD_ZL    },
 	[BIND_HOTBAR_RIGHT] = { CCPAD_ZR    }
 };
 
@@ -118,15 +118,15 @@ static void HandleButtons(int port, INPUT_GAMEPAD* pad) {
 	Gamepad_SetButton(port, CCPAD_ZL, pad->buttons & INPUT_GAMEPAD_LEFT_SHOULDER);
 	Gamepad_SetButton(port, CCPAD_ZR, pad->buttons & INPUT_GAMEPAD_RIGHT_SHOULDER);
 	// TODO guide button?
-	
+
 	Gamepad_SetButton(port, CCPAD_1, pad->buttons & INPUT_GAMEPAD_A);
 	Gamepad_SetButton(port, CCPAD_2, pad->buttons & INPUT_GAMEPAD_B);
 	Gamepad_SetButton(port, CCPAD_3, pad->buttons & INPUT_GAMEPAD_X);
 	Gamepad_SetButton(port, CCPAD_4, pad->buttons & INPUT_GAMEPAD_Y);
-	
+
 	Gamepad_SetButton(port, CCPAD_START,  pad->buttons & INPUT_GAMEPAD_START);
 	Gamepad_SetButton(port, CCPAD_SELECT, pad->buttons & INPUT_GAMEPAD_BACK);
-	
+
 	Gamepad_SetButton(port, CCPAD_LEFT,   pad->buttons & INPUT_GAMEPAD_DPAD_LEFT);
 	Gamepad_SetButton(port, CCPAD_RIGHT,  pad->buttons & INPUT_GAMEPAD_DPAD_RIGHT);
 	Gamepad_SetButton(port, CCPAD_UP,     pad->buttons & INPUT_GAMEPAD_DPAD_UP);
@@ -136,8 +136,8 @@ static void HandleButtons(int port, INPUT_GAMEPAD* pad) {
 #define AXIS_SCALE 8192.0f
 static void HandleJoystick(int port, int axis, int x, int y, float delta) {
 	if (Math_AbsI(x) <= 4096) x = 0;
-	if (Math_AbsI(y) <= 4096) y = 0;	
-	
+	if (Math_AbsI(y) <= 4096) y = 0;
+
 	Gamepad_SetAxis(port, axis, x / AXIS_SCALE, -y / AXIS_SCALE, delta);
 }
 
@@ -147,9 +147,9 @@ void Gamepads_Process(float delta) {
 		INPUT_STATE input = { 0 };
 		if (XamInputGetState(i, 0, &input)) continue;
 
-		int port = Gamepad_Connect(0xB0360 + i, defaults_xbox360);	
+		int port = Gamepad_Connect(0xB0360 + i, defaults_xbox360);
 		INPUT_GAMEPAD* pad = &input.gamepad;
-	
+
 		HandleButtons(port, pad);
 		HandleJoystick(port, PAD_AXIS_LEFT,  pad->thumb_lx, pad->thumb_ly, delta);
 		HandleJoystick(port, PAD_AXIS_RIGHT, pad->thumb_rx, pad->thumb_ry, delta);

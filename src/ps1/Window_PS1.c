@@ -4,7 +4,7 @@
 #define KB_TILE_HEIGHT 16
 #define CC_VIRTUAL_KEYBOARD
 #include "../_WindowBase.h"
-#include "../Platform.h"
+#include <Platform.h>
 #include "../Input.h"
 #include "../Event.h"
 #include "../String_.h"
@@ -35,11 +35,11 @@ void Window_Init(void) {
 	DisplayInfo.Height = SCREEN_YRES;
 	DisplayInfo.ScaleX = 0.5f;
 	DisplayInfo.ScaleY = 0.5f;
-	
+
 	Window_Main.Width    = DisplayInfo.Width;
 	Window_Main.Height   = DisplayInfo.Height;
 	Window_Main.Focused  = true;
-	
+
 	Window_Main.Exists   = true;
 	Window_Main.UIScaleX = DEFAULT_UI_SCALE_X;
 	Window_Main.UIScaleY = DEFAULT_UI_SCALE_Y;
@@ -76,7 +76,7 @@ static void InitScreen(void) {
 // Resets screen to an initial grey colour
 static void ClearScreen(void)
 {
-	for (int i = 0; i < 10000; i++) 
+	for (int i = 0; i < 10000; i++)
 	{
 		if (GPU_GP1 & GPU_STATUS_CMD_READY) break;
 	}
@@ -95,7 +95,7 @@ void Window_Create2D(int width, int height) {
 	ClearScreen();
 }
 
-void Window_Create3D(int width, int height) { 
+void Window_Create3D(int width, int height) {
 	Gfx_ResetGPU();
 	Window_Main.Is3D = true;
 
@@ -119,7 +119,7 @@ static void ProcessMouse(PADTYPE* pad, float delta) {
 	int btns = ~pad->btn;
 	Input_SetNonRepeatable(CCMOUSE_L, btns & MOUSE_LEFT);
 	Input_SetNonRepeatable(CCMOUSE_R, btns & MOUSE_RIGHT);
-	
+
 	VirtualCursor_Update(pad->x_mov, pad->y_mov, delta);
 }
 
@@ -140,21 +140,21 @@ static const BindMapping pad_defaults[BIND_COUNT] = {
 	[BIND_LOOK_DOWN]    = { CCPAD_4, CCPAD_DOWN },
 	[BIND_LOOK_LEFT]    = { CCPAD_4, CCPAD_LEFT },
 	[BIND_LOOK_RIGHT]   = { CCPAD_4, CCPAD_RIGHT },
-	[BIND_FORWARD]      = { CCPAD_UP    },  
+	[BIND_FORWARD]      = { CCPAD_UP    },
 	[BIND_BACK]         = { CCPAD_DOWN  },
-	[BIND_LEFT]         = { CCPAD_LEFT  },  
+	[BIND_LEFT]         = { CCPAD_LEFT  },
 	[BIND_RIGHT]        = { CCPAD_RIGHT },
 	[BIND_JUMP]         = { CCPAD_1     },
 	[BIND_SET_SPAWN]    = { CCPAD_START },
 	[BIND_INVENTORY]    = { CCPAD_3     },
 	[BIND_SPEED]        = { CCPAD_2, CCPAD_L },
 	[BIND_NOCLIP]       = { CCPAD_2, CCPAD_3 },
-	[BIND_FLY]          = { CCPAD_2, CCPAD_R }, 
+	[BIND_FLY]          = { CCPAD_2, CCPAD_R },
 	[BIND_FLY_UP]       = { CCPAD_2, CCPAD_UP },
 	[BIND_FLY_DOWN]     = { CCPAD_2, CCPAD_DOWN },
 	[BIND_PLACE_BLOCK]  = { CCPAD_L  },
 	[BIND_DELETE_BLOCK] = { CCPAD_R  },
-	[BIND_HOTBAR_LEFT]  = { CCPAD_ZL }, 
+	[BIND_HOTBAR_LEFT]  = { CCPAD_ZL },
 	[BIND_HOTBAR_RIGHT] = { CCPAD_ZR }
 };
 
@@ -180,12 +180,12 @@ static void HandleButtons(int port, int buttons) {
 	// Confusingly, it seems that when a bit is on, it means the button is NOT pressed
 	// So just flip the bits to make more sense
 	buttons = ~buttons;
-	
+
 	Gamepad_SetButton(port, CCPAD_1, buttons & PAD_CIRCLE);
 	Gamepad_SetButton(port, CCPAD_2, buttons & PAD_CROSS);
 	Gamepad_SetButton(port, CCPAD_3, buttons & PAD_SQUARE);
 	Gamepad_SetButton(port, CCPAD_4, buttons & PAD_TRIANGLE);
-      
+
 	Gamepad_SetButton(port, CCPAD_START,  buttons & PAD_START);
 	Gamepad_SetButton(port, CCPAD_SELECT, buttons & PAD_SELECT);
 
@@ -193,7 +193,7 @@ static void HandleButtons(int port, int buttons) {
 	Gamepad_SetButton(port, CCPAD_RIGHT,  buttons & PAD_RIGHT);
 	Gamepad_SetButton(port, CCPAD_UP,     buttons & PAD_UP);
 	Gamepad_SetButton(port, CCPAD_DOWN,   buttons & PAD_DOWN);
-	
+
 	Gamepad_SetButton(port, CCPAD_L,  buttons & PAD_L1);
 	Gamepad_SetButton(port, CCPAD_R,  buttons & PAD_R1);
 	Gamepad_SetButton(port, CCPAD_ZL, buttons & PAD_L2);
@@ -204,7 +204,7 @@ static void HandleButtons(int port, int buttons) {
 static void HandleJoystick(int port, int axis, int x, int y, float delta) {
 	if (Math_AbsI(x) <= 8) x = 0;
 	if (Math_AbsI(y) <= 8) y = 0;
-	
+
 	Gamepad_SetAxis(port, axis, x / AXIS_SCALE, y / AXIS_SCALE, delta);
 }
 
@@ -271,4 +271,3 @@ cc_result Window_OpenFileDialog(const struct OpenFileDialogArgs* args) {
 cc_result Window_SaveFileDialog(const struct SaveFileDialogArgs* args) {
 	return ERR_NOT_SUPPORTED;
 }
-
