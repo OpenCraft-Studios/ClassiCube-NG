@@ -3,7 +3,7 @@
 #define OVERRIDE_BEGEND2D_FUNCTIONS
 #include "../_GraphicsBase.h"
 #include "../Errors.h"
-#include "../Window.h"
+#include <Window.h>
 #include "../_BlockAlloc.h"
 
 #include <stdint.h>
@@ -89,7 +89,7 @@ static void CalcGouraudColours(void) {
 		int g_idx = (i & 0x078) >> 3, G = g_idx << (5 - 4);
 		int b_idx = (i & 0x380) >> 7, B = b_idx << (5 - 3);
 		rgb1555_t gouraud = RGB1555(1, R, G, B);
-		
+
 		vdp1_gouraud_table_t* cur = &gouraud_base[i];
 		cur->colors[0] = gouraud;
 		cur->colors[1] = gouraud;
@@ -101,7 +101,7 @@ static void CalcGouraudColours(void) {
 static GfxResourceID white_square;
 static void Gfx_RestoreState(void) {
 	InitDefaultResources();
-	
+
 	struct Bitmap bmp;
 	BitmapCol pixels[8 * 8];
 	Mem_Set(pixels, 0xFF, sizeof(pixels));
@@ -111,7 +111,7 @@ static void Gfx_RestoreState(void) {
 }
 
 static void Gfx_FreeState(void) {
-	FreeDefaultResources(); 
+	FreeDefaultResources();
 	Gfx_DeleteTexture(&white_square);
 }
 
@@ -150,7 +150,7 @@ void Gfx_Create(void) {
 	SetupHeaderCommands();
 }
 
-void Gfx_Free(void) { 
+void Gfx_Free(void) {
 	Gfx_FreeState();
 }
 
@@ -182,7 +182,7 @@ GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags,
 	if (addr == -1) {
 		Platform_LogConst("OUT OF VRAM");
 		Mem_Free(tex);
-		return NULL; 
+		return NULL;
 	}
 
 	tex->width  = width;
@@ -370,7 +370,7 @@ void* Gfx_LockVb(GfxResourceID vb, VertexFormat fmt, int count) {
 	return vb;
 }
 
-void Gfx_UnlockVb(GfxResourceID vb) { 
+void Gfx_UnlockVb(GfxResourceID vb) {
     if (buf_fmt == VERTEX_FORMAT_TEXTURED) {
         PreprocessTexturedVertices(vb);
     } else {
@@ -393,15 +393,15 @@ static void LoadTransformMatrix(struct Matrix* src) {
 	mvp_.x.trans = XYZFixed(1) * ToFixed(src->row4.x);
 	mvp_.y.trans = XYZFixed(1) * ToFixed(src->row4.y);
 	mvp_.w.trans = XYZFixed(1) * ToFixed(src->row4.w);
-	
+
 	mvp_.x.col1 = ToFixed(src->row1.x);
 	mvp_.y.col1 = ToFixed(src->row1.y);
 	mvp_.w.col1 = ToFixed(src->row1.w);
-	
+
 	mvp_.x.col2 = ToFixed(src->row2.x);
 	mvp_.y.col2 = ToFixed(src->row2.y);
 	mvp_.w.col2 = ToFixed(src->row2.w);
-	
+
 	mvp_.x.col3 = ToFixed(src->row3.x);
 	mvp_.y.col3 = ToFixed(src->row3.y);
 	mvp_.w.col3 = ToFixed(src->row3.w);
@@ -417,7 +417,7 @@ void Gfx_LoadMatrix(MatrixType type, const struct Matrix* matrix) {
 	} else {
 		Matrix_Mul(&mvp, &_view, &_proj);
 	}
-	
+
 	LoadTransformMatrix(&mvp);
 }
 
@@ -500,7 +500,7 @@ static void DrawColouredQuads2D(int verticesCount, int startVertex) {
 	struct SATVertexColoured* v = (struct SATVertexColoured*)gfx_vertices + startVertex;
 	return; // TODO menus invisible otherwise
 
-	for (int i = 0; i < verticesCount; i += 4, v += 4) 
+	for (int i = 0; i < verticesCount; i += 4, v += 4)
 	{
 		if (cmds_cur >= &cmds.extra) return;
 		vdp1_cmdt_t* cmd = cmds_cur++;
@@ -576,14 +576,14 @@ static int TransformColoured(struct SATVertexColoured* a, vdp1_cmdt_t* cmd) {
 static void DrawColouredQuads3D(int verticesCount, int startVertex) {
 	struct SATVertexColoured* v = (struct SATVertexColoured*)gfx_vertices + startVertex;
 
-	for (int i = 0; i < verticesCount; i += 4, v += 4) 
+	for (int i = 0; i < verticesCount; i += 4, v += 4)
 	{
 		vdp1_cmdt_t* cmd = cmds_cur;
 		if (cmd >= &cmds.extra) return;
 
 		int z = TransformColoured(v, cmd);
 		if (z < 0) continue;
-	
+
 		cmds_cur++;
 		*z_cur++ = UInt16_MaxValue - z;
 
@@ -629,14 +629,14 @@ static void DrawTexturedQuads3D(int verticesCount, int startVertex) {
 	uint16_t char_base = cur_char_base;
 	uint16_t gour_base = ((vdp1_vram_t)gouraud_base  >> 3);
 
-	for (int i = 0; i < verticesCount; i += 4, v += 4) 
+	for (int i = 0; i < verticesCount; i += 4, v += 4)
 	{
 		vdp1_cmdt_t* cmd = cmds_cur;
 		if (cmd >= &cmds.extra) return;
 
 		int z = TransformTextured(v, cmd);
 		if (z < 0) continue;
-	
+
 		cmds_cur++;
 		*z_cur++ = UInt16_MaxValue - z;
 

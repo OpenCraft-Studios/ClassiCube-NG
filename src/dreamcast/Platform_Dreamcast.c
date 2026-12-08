@@ -7,7 +7,7 @@
 #include "../Stream.h"
 #include "../ExtMath.h"
 #include "../Funcs.h"
-#include "../Window.h"
+#include <Window.h>
 #include "../Utils.h"
 #include "../Errors.h"
 #include "../SystemFonts.h"
@@ -57,10 +57,10 @@ int main(int argc, char** argv) {
 	arch_set_exit_path(ARCH_EXIT_MENU);
 
 	SetupProgram(argc, argv);
-	while (Window_Main.Exists) { 
+	while (Window_Main.Exists) {
 		RunProgram(argc, argv);
 	}
-	
+
 	Window_Free();
 	return 0;
 }
@@ -94,7 +94,7 @@ static void PlotOnscreen(int x, int y, void* ctx) {
 	x += pos->x;
 	if (x >= vid_mode->width) return;
 	y += pos->y;
-	
+
 	uint32 line_offset = Onscreen_LineOffset(y);
 	vram_s[line_offset + x] = 0xFFFF;
 }
@@ -104,7 +104,7 @@ static void LogOnscreen(const char* msg, int len) {
 	cc_string str;
 	uint32 secs, ms;
 	timer_ms_gettime(&secs, &ms);
-	
+
 	String_InitArray(str, buffer);
 	if (log_timestamp) String_Format2(&str, "[%p2.%p3] ", &secs, &ms);
 	String_AppendAll(&str, msg, len);
@@ -119,7 +119,7 @@ static void LogOnscreen(const char* msg, int len) {
 	int num_pixels = ONSCREEN_LINE_HEIGHT * 2 * vid_mode->width;
 	for (int i = 0; i < num_pixels; i++) dst[i] = 0;
 	//sq_set16(vram_s + Onscreen_LineOffset(pos.y), 0, ONSCREEN_LINE_HEIGHT * 2 * vid_mode->width);
-	
+
 	for (int i = 0; i < str.length; i++)
 	{
 		pos.x += FallbackFont_Plot((cc_uint8)str.buffer[i], PlotOnscreen, 3, &pos);
@@ -131,7 +131,7 @@ void Platform_Log(const char* msg, int len) {
 		dbgio_write_buffer_xlat(msg,  len);
 		dbgio_write_buffer_xlat("\n",   1);
 	}
-	
+
 	if (window_inited) return;
 	// Log details on-screen for initial modem initing etc
 	//  (this can take around 40 seconds on average)
@@ -141,7 +141,7 @@ void Platform_Log(const char* msg, int len) {
 TimeMS DateTime_CurrentUTC(void) {
 	uint32 secs, ms;
 	timer_ms_gettime(&secs, &ms);
-	
+
 	time_t boot_time  = rtc_boot_time();
 	cc_uint64 curSecs = boot_time + secs;
 	return curSecs + UNIX_EPOCH_SECONDS;
@@ -151,7 +151,7 @@ void DateTime_CurrentLocal(struct cc_datetime* t) {
 	uint32 secs, ms;
 	time_t total_secs;
 	struct tm loc_time;
-	
+
 	timer_ms_gettime(&secs, &ms);
 	total_secs = rtc_boot_time() + secs;
 	localtime_r(&total_secs, &loc_time);
@@ -188,28 +188,28 @@ static void HandleCrash(irq_t evt, irq_context_t* ctx, void* data) {
 		Platform_Log3("PC: %h, error: %h, thd: %s",
 						&ctx->pc, &code, &name);
 		Platform_LogConst("");
-	
+
 		static const char* const regNames[] = {
 			"R0 ", "R1 ", "R2 ", "R3 ", "R4 ", "R5 ", "R6 ", "R7 ",
 			"R8 ", "R9 ", "R10", "R11", "R12", "R13", "R14", "R15"
 		};
-	
+
 		for (int i = 0; i < 8; i++) {
 			Platform_Log4("    %c: %h    %c: %h",
 						regNames[i],     &ctx->r[i],
 						regNames[i + 8], &ctx->r[i + 8]);
 		}
-	
+
 		Platform_Log4("    %c : %h    %c : %h",
 					"SR", &ctx->sr,
 					"PR", &ctx->pr);
-	
+
 		Platform_LogConst("");
 		Platform_LogConst("Please report on ClassiCube Discord or forums");
 		Platform_LogConst("");
 		Platform_LogConst("You will need to restart your Dreamcast");
 		Platform_LogConst("");
-		
+
 		// Only log to serial/emu console first time
 		log_debugger = false;
 	}
@@ -232,7 +232,7 @@ void Process_Abort2(cc_result result, const char* raw_msg) {
 *----------------------------------------------------VMU options file-----------------------------------------------------*
 *#########################################################################################################################*/
 static const cc_uint8 icon_pal[] = {
-0xff,0xff, 0xdd,0xfd, 0x00,0x50, 0x33,0xf3, 0xee,0xfe, 0xcc,0xfc, 0xbb,0xfb, 0x00,0x40, 
+0xff,0xff, 0xdd,0xfd, 0x00,0x50, 0x33,0xf3, 0xee,0xfe, 0xcc,0xfc, 0xbb,0xfb, 0x00,0x40,
 0x88,0xf8, 0x00,0xb0, 0x22,0xf2, 0x00,0xb0, 0x00,0xf0, 0x00,0x30, 0x00,0x00, 0x00,0xf0,
 };
 static const cc_uint8 icon_data[] = {
@@ -275,25 +275,25 @@ static int VMUFile_Do(cc_file* file, int mode) {
 	void* data = NULL;
 	int fd, err = -1, len;
 	vmu_pkg_t pkg;
-	
+
 	errno = 0;
 	fd    = fs_open("/vmu/a1/CCOPT.txt", O_RDONLY | O_META);
-	
+
 	// Try to extract stored data from the VMU
 	if (fd >= 0) {
 		len  = fs_total(fd);
 		data = Mem_Alloc(len, 1, "VMU data");
 		fs_read(fd, data, len);
-		
+
 		err = vmu_pkg_parse(data, len, &pkg);
 		fs_close(fd);
 	}
-	
+
 	// Copy VMU data into a RAM temp file
 	errno = 0;
 	fd    = fs_open("/ram/ccopt", O_RDWR | O_CREAT | O_TRUNC);
 	if (fd < 0) return errno;
-	
+
 	if (err >= 0) {
 		fs_write(fd, pkg.data, pkg.data_len);
 		fs_seek(fd,  0, SEEK_SET);
@@ -311,15 +311,15 @@ static cc_result VMUFile_Close(cc_file file) {
 	int fd, err = -1, len, pkg_len;
 	vmu_pkg_t pkg = { 0 };
 	vmu_write_FD  = -10000;
-	
+
 	len  = fs_total(file);
 	data = Mem_Alloc(len, 1, "VMU data");
 	fs_seek(file, 0, SEEK_SET);
 	fs_read(file, data, len);
-	
+
 	fs_close(file);
 	fs_unlink("/ram/ccopt");
-	
+
 	strcpy(pkg.desc_short, "CC options file");
 	strcpy(pkg.desc_long,  "ClassiCube config/settings");
 	strcpy(pkg.app_id,     "ClassiCube");
@@ -330,15 +330,15 @@ static cc_result VMUFile_Close(cc_file file) {
 	pkg.icon_cnt  = 1;
 	pkg.icon_data = icon_data;
 	Mem_Copy(pkg.icon_pal, icon_pal, sizeof(icon_pal));
-		
+
 	err = vmu_pkg_build(&pkg, &pkg_data, &pkg_len);
 	if (err) { Mem_Free(data); return ERR_OUT_OF_MEMORY; }
-	
+
 	// Copy into VMU file
 	errno = 0;
 	fd    = fs_open("/vmu/a1/CCOPT.txt", O_RDWR | O_CREAT | O_TRUNC | O_META);
 	if (fd < 0) return errno;
-	
+
 	fs_write(fd, pkg_data, pkg_len);
 	fs_close(fd);
 	free(pkg_data);
@@ -368,7 +368,7 @@ void Directory_GetCachePath(cc_string* path) { }
 cc_result Directory_Create2(const cc_filepath* path) {
 	int res = fs_mkdir(path->buffer);
 	int err = res == -1 ? errno : 0;
-	
+
 	// Filesystem returns EINVAL when operation unsupported (e.g. CD system)
 	//  so rather than logging an error, just pretend it already exists
 	if (err == EINVAL) err = EEXIST;
@@ -398,7 +398,7 @@ cc_result Directory_Enum(const cc_string* dirPath, void* obj, Directory_EnumCall
 	String_InitArray(path, pathBuffer);
 	const dirent_t* entry;
 	errno = 0;
-	
+
 	while ((entry = fs_readdir(fd))) {
 		path.length = 0;
 		String_Format1(&path, "%s/", dirPath);
@@ -408,7 +408,7 @@ cc_result Directory_Enum(const cc_string* dirPath, void* obj, Directory_EnumCall
 		const char* src = entry->name;
 		if (src[0] == '.' && src[1] == '\0')                  continue;
 		if (src[0] == '.' && src[1] == '.' && src[2] == '\0') continue;
-		
+
 		int len = String_Length(src);
 		String_AppendUtf8(&path, src, len);
 
@@ -429,7 +429,7 @@ static cc_result File_Do(cc_file* file, const char* path, int mode) {
 
 	int res = fs_open(path, mode);
 	*file   = res;
-	
+
 	int err = res == -1 ? errno : 0;
 	if (res == -1 && err == 0) err = ENOENT;
 
@@ -464,9 +464,9 @@ cc_result File_Write(cc_file file, const void* data, cc_uint32 count, cc_uint32*
 }
 
 cc_result File_Close(cc_file file) {
-	if (file == vmu_write_FD) 
+	if (file == vmu_write_FD)
 		return VMUFile_Close(file);
-	
+
 	// Changes are cached in memory, sync to SD card
 	// TODO maybe use fs_shutdown/fs_unmount and only sync once??
 	if (usingSD) fs_fat_sync("/sd");
@@ -477,7 +477,7 @@ cc_result File_Close(cc_file file) {
 
 cc_result File_Seek(cc_file file, int offset, int seekType) {
 	static cc_uint8 modes[3] = { SEEK_SET, SEEK_CUR, SEEK_END };
-	
+
 	int res = fs_seek(file, offset, modes[seekType]);
 	return res == -1 ? errno : 0;
 }
@@ -499,8 +499,8 @@ cc_result File_Length(cc_file file, cc_uint32* len) {
 *--------------------------------------------------------Threading--------------------------------------------------------*
 *#########################################################################################################################*/
 // !!! NOTE: Dreamcast is configured to use preemptive multithreading !!!
-void Thread_Sleep(cc_uint32 milliseconds) { 
-	thd_sleep(milliseconds); 
+void Thread_Sleep(cc_uint32 milliseconds) {
+	thd_sleep(milliseconds);
 }
 
 static void* ExecThread(void* param) {
@@ -577,7 +577,7 @@ void Waitable_Wait(void* handle) {
 void Waitable_WaitFor(void* handle, cc_uint32 milliseconds) {
 	int res = sem_wait_timed((semaphore_t*)handle, milliseconds);
 	if (res >= 0) return;
-	
+
 	int err = errno;
 	if (err != ETIMEDOUT) Process_Abort2(err, "Event timed wait");
 }
@@ -589,7 +589,7 @@ void Waitable_WaitFor(void* handle, cc_uint32 milliseconds) {
 cc_bool SockAddr_ToString(const cc_sockaddr* addr, cc_string* dst) {
 	struct sockaddr_in* addr4 = (struct sockaddr_in*)addr->data;
 
-	if (addr4->sin_family == AF_INET) 
+	if (addr4->sin_family == AF_INET)
 		return IPv4_ToString(&addr4->sin_addr, &addr4->sin_port, dst);
 	return false;
 }
@@ -602,7 +602,7 @@ static cc_bool ParseIPv4(const cc_string* ip, int port, cc_sockaddr* dst) {
 	addr4->sin_addr.s_addr = ip_addr;
 	addr4->sin_family      = AF_INET;
 	addr4->sin_port        = SockAddr_EncodePort(port);
-		
+
 	dst->size = sizeof(*addr4);
 	return true;
 }
@@ -619,7 +619,7 @@ static cc_result ParseHost(const char* host, int port, cc_sockaddr* addrs, int* 
 
 	hints.ai_socktype = SOCK_STREAM;
 	hints.ai_protocol = IPPROTO_TCP;
-	
+
 	String_InitArray(portStr,  portRaw);
 	String_AppendInt(&portStr, port);
 	portRaw[portStr.length] = '\0';
@@ -631,7 +631,7 @@ static cc_result ParseHost(const char* host, int port, cc_sockaddr* addrs, int* 
 	if (res) return res;
 
 	int i = 0;
-	for (cur = result; cur && i < SOCKET_MAX_ADDRS; cur = cur->ai_next, i++) 
+	for (cur = result; cur && i < SOCKET_MAX_ADDRS; cur = cur->ai_next, i++)
 	{
 		SocketAddr_Set(&addrs[i], cur->ai_addr, cur->ai_addrlen);
 	}
@@ -686,7 +686,7 @@ cc_result Socket_Poll(cc_socket s, int timeoutMS, int mode, cc_bool* success) {
 	pfd.fd     = s;
 	pfd.events = mode == SOCKET_POLL_READ ? POLLIN : POLLOUT;
 	if (poll(&pfd, 1, timeoutMS) == -1) { *success = false; return errno; }
-	
+
 	/* to match select, closed socket still counts as readable */
 	flags    = mode == SOCKET_POLL_READ ? (POLLIN | POLLHUP) : POLLOUT;
 	*success = (pfd.revents & flags) != 0;
@@ -707,16 +707,16 @@ static void TryInitSDCard(void) {
 		scif_init();
 		Platform_LogConst("Failed to init SD card"); return;
 	}
-	
+
 	if (sd_blockdev_for_partition(0, &sd_dev, &partition_type)) {
 		Platform_LogConst("Unable to find first partition on SD card"); return;
 	}
 	Platform_Log1("Found SD card (partitioned using: %b)", &partition_type);
-	
+
 	if (fs_fat_init()) {
 		Platform_LogConst("Failed to init FAT filesystem"); return;
 	}
-	
+
 	if (fs_fat_mount("/sd", &sd_dev, FS_FAT_MOUNT_READWRITE)) {
 		Platform_LogConst("Failed to mount SD card"); return;
 	}
@@ -735,12 +735,12 @@ static void TryInitSDCard(void) {
 static void InitModem(void) {
 	int err;
 	Platform_LogConst("Initialising modem..");
-	
+
 	if (!modem_init()) {
 		Platform_LogConst("Modem initing failed"); return;
 	}
 	ppp_init();
-	
+
 	Platform_LogConst("Dialling modem.. (can take ~20 seconds)");
 	err = ppp_modem_init("111111111111", 1, NULL);
 	if (err) {
@@ -768,7 +768,7 @@ void Platform_Init(void) {
 	} else {
 		TryInitSDCard();
 	}
-	
+
 	if (net_default_dev) return;
 	// in case Broadband Adapter isn't active
 	InitModem();
