@@ -6,7 +6,7 @@
 #include "Event.h"
 #include "Game.h"
 #include "Funcs.h"
-#include "Errors.h"
+#include <Errors.h>
 #include "Chat.h"
 #include "ExtMath.h"
 #include "Options.h"

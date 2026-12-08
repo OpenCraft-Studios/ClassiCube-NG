@@ -4,7 +4,7 @@
 #include <Core.h>
 #if CC_GFX_BACKEND == CC_GFX_BACKEND_SOFTMIN
 #include "_GraphicsBase.h"
-#include "Errors.h"
+#include <Errors.h>
 #include <Window.h>
 
 static cc_bool faceCulling;

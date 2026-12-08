@@ -2,7 +2,7 @@
 #define OVERRIDE_MEM_FUNCTIONS
 
 extern "C" {
-#include "Errors.h"
+#include <Errors.h>
 #include <Platform.h>
 #include "Logger.h"
 #include "String_.h"
@@ -12,7 +12,7 @@ extern "C" {
 #include "Funcs.h"
 #include <Window.h>
 #include "Utils.h"
-#include "Errors.h"
+#include <Errors.h>
 #include "PackedCol.h"
 
 #include <unistd.h>

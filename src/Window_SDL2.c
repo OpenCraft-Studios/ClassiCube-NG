@@ -6,7 +6,7 @@
 #include "String_.h"
 #include "Funcs.h"
 #include "Bitmap.h"
-#include "Errors.h"
+#include <Errors.h>
 #include <SDL2/SDL.h>
 
 static SDL_Window* win_handle;

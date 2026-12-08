@@ -2,7 +2,7 @@
 #define CC_DYNAMIC_VBS_ARE_STATIC
 #define CC_SCRATCH_VBS_ARE_SHARED_DYNAMIC
 #include "../_GraphicsBase.h"
-#include "../Errors.h"
+#include <Errors.h>
 #include <Window.h>
 
 #include <assert.h>

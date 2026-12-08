@@ -10,7 +10,7 @@
 #include "../Funcs.h"
 #include <Window.h>
 #include "../Utils.h"
-#include "../Errors.h"
+#include <Errors.h>
 #include "../PackedCol.h"
 
 #define LIBCGLUE_SYS_SOCKET_ALIASES 0

@@ -7,7 +7,7 @@
 extern "C" {
 #include <Audio.h>
 #include <Platform.h>
-#include "Errors.h"
+#include <Errors.h>
 #include "Funcs.h"
 }
 
