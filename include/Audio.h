@@ -1,32 +1,31 @@
-#ifndef CC_AUDIO_H
-#define CC_AUDIO_H
+// Copyright (c) 2027, OpenCraft Studios
+// SPDX-License-Identifier: BSD-3-Clause
+#pragma once
 #include <Core.h>
-/* Manages playing sound and music.
-   Copyright 2014-2025 ClassiCube | Licensed under BSD-3
-*/
+
+// TODO: Move elsewhere
+#ifdef CC_BUILD_WEBAUDIO
+#define DEFAULT_SOUNDS_VOLUME   0
+#else
+#define DEFAULT_SOUNDS_VOLUME 100
+#endif
+
+#if defined CC_BUILD_NOMUSIC || defined CC_BUILD_SYMBIAN
+#define DEFAULT_MUSIC_VOLUME   0
+#else
+#define DEFAULT_MUSIC_VOLUME 100
+#endif
+
 CC_BEGIN_HEADER
 
 struct IGameComponent;
 extern struct IGameComponent Audio_Component;
 struct AudioContext;
 
-#ifdef CC_BUILD_WEBAUDIO
-	#define DEFAULT_SOUNDS_VOLUME   0
-#else
-	#define DEFAULT_SOUNDS_VOLUME 100
-#endif
-
-#if defined CC_BUILD_NOMUSIC || defined CC_BUILD_SYMBIAN
-	#define DEFAULT_MUSIC_VOLUME   0
-#else
-	#define DEFAULT_MUSIC_VOLUME 100
-#endif
-
-union AudioChunkMeta { void* ptr; cc_uintptr val; };
 struct AudioChunk {
 	void* data; /* the raw 16 bit integer samples */
+	cc_pointer meta;
 	cc_uint32 size;
-	union AudioChunkMeta meta;
 };
 
 struct AudioData {
@@ -138,4 +137,3 @@ extern struct Soundboard digBoard, stepBoard;
 void Sounds_LoadDefault(void);
 
 CC_END_HEADER
-#endif

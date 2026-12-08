@@ -1,5 +1,5 @@
 #include <kos.h>
-#include "../Audio.h"
+#include <Audio.h>
 
 /* TODO needs way more testing, especially with sounds */
 #define HANDLE_STATE_UNUSED    0
@@ -44,14 +44,14 @@ void AudioBackend_Free(void) {
 static void* AudioCallback(snd_stream_hnd_t hnd, int smp_req, int *smp_recv) {
 	struct AudioContext* ctx = snd_stream_get_userdata(hnd);
 	struct AudioBuffer* buf  = &ctx->bufs[ctx->bufHead];
-	
+
 	int samples = min(buf->bytesLeft, smp_req);
 	*smp_recv   = samples;
 	void* ptr   = buf->samples;
-	
+
 	buf->samples   += samples;
 	buf->bytesLeft -= samples;
-	
+
 	if (buf->bytesLeft == 0) {
 		ctx->bufHead   = (ctx->bufHead + 1) % ctx->count;
 		buf->samples   = NULL;
@@ -67,12 +67,12 @@ cc_result Audio_Init(struct AudioContext* ctx, int buffers) {
 	ctx->hnd = snd_stream_alloc(AudioCallback, SND_STREAM_BUFFER_MAX);
 	if (ctx->hnd == SND_STREAM_INVALID) return ERR_NOT_SUPPORTED;
 	snd_stream_set_userdata(ctx->hnd, ctx);
-	
+
 	Mem_Set(ctx->bufs, 0, sizeof(ctx->bufs));
 	for (int i = 0; i < buffers; i++) {
 		ctx->bufs[i].available = true;
 	}
-	
+
 	ctx->count   = buffers;
 	ctx->bufHead = 0;
 	valid_handles[ctx->hnd] = HANDLE_STATE_ALLOCATED;
@@ -85,7 +85,7 @@ void Audio_Close(struct AudioContext* ctx) {
 		snd_stream_destroy(ctx->hnd);
 		valid_handles[ctx->hnd] = HANDLE_STATE_UNUSED;
 	}
-	
+
 	ctx->hnd   = SND_STREAM_INVALID;
 	ctx->count = 0;
 }
@@ -147,7 +147,7 @@ cc_result StreamContext_SetFormat(struct AudioContext* ctx, int channels, int sa
 }
 
 cc_result StreamContext_Enqueue(struct AudioContext* ctx, struct AudioChunk* chunk) {
-	return Audio_QueueChunk(ctx, chunk); 
+	return Audio_QueueChunk(ctx, chunk);
 }
 
 cc_result StreamContext_Play(struct AudioContext* ctx) {
@@ -216,4 +216,3 @@ cc_result Audio_AllocChunks(cc_uint32 size, struct AudioChunk* chunks, int numCh
 void Audio_FreeChunks(struct AudioChunk* chunks, int numChunks) {
 	free(chunks[0].data);
 }
-

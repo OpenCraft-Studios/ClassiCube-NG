@@ -1,4 +1,4 @@
-#include "../Audio.h"
+#include <Audio.h>
 
 #include <asndlib.h>
 #include <stdio.h>
@@ -119,7 +119,7 @@ cc_result Audio_Play(struct AudioContext* ctx) {
 	int format = (ctx->channels == 2) ? VOICE_STEREO_16BIT : VOICE_MONO_16BIT;
 	cc_bool music = ctx->count > 1;
 
-	ASND_SetVoice(ctx->chanID, format, ctx->sampleRate, 0, ctx->bufs[0].samples, ctx->bufs[0].size, 
+	ASND_SetVoice(ctx->chanID, format, ctx->sampleRate, 0, ctx->bufs[0].samples, ctx->bufs[0].size,
 					ctx->volume, ctx->volume, music ? MusicCallback : NULL);
 	if (!music) ctx->bufs[0].available = true;
 
@@ -148,7 +148,7 @@ cc_result StreamContext_SetFormat(struct AudioContext* ctx, int channels, int sa
 }
 
 cc_result StreamContext_Enqueue(struct AudioContext* ctx, struct AudioChunk* chunk) {
-	return Audio_QueueChunk(ctx, chunk); 
+	return Audio_QueueChunk(ctx, chunk);
 }
 
 cc_result StreamContext_Play(struct AudioContext* ctx) {
@@ -214,4 +214,3 @@ cc_result Audio_AllocChunks(cc_uint32 size, struct AudioChunk* chunks, int numCh
 void Audio_FreeChunks(struct AudioChunk* chunks, int numChunks) {
 	free(chunks[0].data);
 }
-
