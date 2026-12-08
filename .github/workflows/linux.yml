@@ -45,23 +45,22 @@ jobs:
 
         - name: Install X11 and OpenGL SDK (${{ matrix.arch }})
           uses: Eeems-Org/apt-cache-action@v1.5
-          if: always()
           with:
             packages: mold ${{ matrix.packages }}
 
       - name: 🔨 Compile
         env:
-          CFLAGS: -pipe -Os -g0 -fno-ident -fvisibility=hidden -ffunction-sections -fdata-sections -Weverything -Wno-unsafe-buffer-usage
-          LDFLAGS: -s -Wl,--gc-sections
+          USELD:    mold
+          BUILDDIR: /tmp/opencraft
+          DIAG:     -Weverything -Wno-unsafe-buffer-usage
+          CFLAGS:   ${{ matrix.archflags }} ${{ env.DIAG }} -pipe -Os -g0 -fno-ident -fvisibility=hidden -ffunction-sections -fdata-sections
+          LDFLAGS:  ${{ matrix.archflags }} -s -Wl,--gc-sections
         run: |
           set -o pipefail
           # Necessary so ninja doesn't rebuild everything
           find . -exec touch -d "2020-01-01" {} +
 
-          ./configure --cflags='${{ matrix.archflags }} ${{ env.CFLAGS }}' \
-                      --ldflags='${{ matrix.archflags }} ${{ env.LDFLAGS }}' \
-                      --builddir=/tmp/opencraft \
-                      --fuse-ld=mold  -- -gl1 gl2
+          ./configure -- -gl1 gl2
 
           NINJA_STATUS="" ninja -d keepdepfile -d keeprsp
           mv OpenCraft '${{ matrix.target }}'

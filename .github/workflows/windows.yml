@@ -44,14 +44,12 @@ jobs:
       - name: 🔨 Compile
         shell: bash
         env:
-          CFLAGS: -fno-stack-protector -DCC_NOMAIN -fno-ident
-          LDFLAGS: -nostartfiles -Wl,-emain_real
+          CC:       ${{ matrix.arch }}-w64-mingw32-gcc
+          BUILDDIR: /tmp/opencraft
+          CFLAGS:   -fno-stack-protector -DCC_NOMAIN -fno-ident
+          LDFLAGS:  -nostartfiles -Wl,-emain_real
         run: |
-          ./configure --cc='${{ matrix.arch }}-w64-mingw32-gcc' \
-                      --builddir=/tmp/opencraft \
-                      --cflags='${{ env.CFLAGS }}' \
-                      --ldflags='${{ env.LDFLAGS }}' \
-                      -- -* win32 ${{ matrix.gfxuse }}
+          ./configure -- -* win32 ${{ matrix.gfxuse }}
 
           NINJA_STATUS="" ninja -d keepdepfile -d keeprsp
           mv OpenCraft.exe 'OpenCraft-${{ matrix.gfx }}.exe'
