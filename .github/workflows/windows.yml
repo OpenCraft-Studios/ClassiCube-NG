@@ -31,7 +31,7 @@ jobs:
           uses: actions/cache@v6.1.0
           with:
             path: /tmp/opencraft
-            key: build-mingw-${{ matrix.arch }}-${{ matrix.gfx }}-${{ hashFiles('src/**/*') }}
+            key: build-mingw-${{ matrix.arch }}-${{ matrix.gfx }}-${{ github.sha }}
             restore-keys: |
               build-mingw-${{ matrix.arch }}-${{ matrix.gfx }}-
 

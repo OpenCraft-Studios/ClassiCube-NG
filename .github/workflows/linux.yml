@@ -39,7 +39,7 @@ jobs:
           uses: actions/cache@v6.1.0
           with:
             path: /tmp/opencraft
-            key: build-linux-${{ matrix.arch }}-${{ hashFiles('src/**/*') }}
+            key: build-linux-${{ matrix.arch }}-${{ github.sha }}
             restore-keys: |
               build-linux-${{ matrix.arch }}-
 
