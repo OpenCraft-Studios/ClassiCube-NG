@@ -1,4 +1,4 @@
-#include "Core.h"
+#include <Core.h>
 #if defined CC_BUILD_SYMBIAN && CC_AUD_BACKEND != CC_AUD_BACKEND_NULL
 
 #include <e32base.h>
@@ -56,7 +56,7 @@ public:
 	void Stop();
 	void Start();
 	void Request();
-	
+
 
 protected:
 	CAudioStream(struct AudioContext* ctx);
@@ -107,7 +107,7 @@ void CAudioStream::Stop() {
 		iState &= ~STATE_STARTED;
 		iState |= STATE_STOPPED;
 	}
-	
+
 	for (int i = 0; i < iContext->count; i++) {
 		iContext->bufs[i].available = true;
 	}
@@ -156,7 +156,7 @@ static int GetSampleRate(int sampleRate) {
 static int GetNearestSampleRate(int sampleRate) {
 	if (sampleRate >= 96000) return 96000;
 	if (sampleRate < 8000) return 8000;
-	
+
 	while (GetSampleRate(sampleRate) == 0) {
 		++sampleRate;
 	}
@@ -166,7 +166,7 @@ static int GetNearestSampleRate(int sampleRate) {
 void CAudioStream::MaoscOpenComplete(TInt aError) {
 	if (aError == KErrNone) {
 		iOutputStream->SetPriority(EMdaPriorityNormal, EMdaPriorityPreferenceTime);
-		
+
 		iState |= STATE_INITIALIZED | STATE_CHANGE_VOLUME | STATE_CHANGE_FORMAT;
 		if (iState & STATE_STARTED) {
 			Request();
@@ -189,7 +189,7 @@ void CAudioStream::MaoscBufferCopied(TInt aError, const TDesC8& aBuffer) {
 		iContext->bufHead = (iContext->bufHead + 1) % iContext->count;
 		buf->available = true;
 	}
-	
+
 	if (aError == KErrNone) {
 		if (iState & STATE_INITIALIZED) {
 			Request();
@@ -202,7 +202,7 @@ void CAudioStream::MaoscBufferCopied(TInt aError, const TDesC8& aBuffer) {
 void CAudioStream::MaoscPlayComplete(TInt aError) {
 	iPtr.Set(KNullDesC8);
 	iState &= ~STATE_STARTED;
-	
+
 	for (int i = 0; i < iContext->count; i++) {
 		iContext->bufs[i].available = true;
 	}
@@ -212,7 +212,7 @@ void CAudioStream::Request() {
 	if (iState & STATE_INITIALIZED) {
 		iPtr.Set(KNullDesC8);
 		TInt err = 0;
-		
+
 		if (iState & STATE_CHANGE_FORMAT) {
 			iState &= ~STATE_CHANGE_FORMAT;
 			int sampleRate = GetSampleRate(GetNearestSampleRate(iContext->sampleRate));
@@ -233,12 +233,12 @@ void CAudioStream::Request() {
 				return;
 			}
 		}
-		
+
 		if (iState & STATE_CHANGE_VOLUME) {
 			iState &= ~STATE_CHANGE_VOLUME;
 			iOutputStream->SetVolume((iContext->volume * iOutputStream->MaxVolume()) / 100);
 		}
-		
+
 		if (iState & STATE_STARTED) {
 			struct AudioBuffer* buf = &iContext->bufs[iContext->bufHead];
 			if (buf->size == 0 && buf->samples == NULL) {
@@ -248,11 +248,11 @@ void CAudioStream::Request() {
 			buf->size = 0;
 			buf->samples = NULL;
 		}
-		
+
 		if (iPtr.Length() == 0) {
 			return;
 		}
-		
+
 		TRAP(err, iOutputStream->WriteL(iPtr));
 		if (err != KErrNone) {
 			Audio_Warn(err, "writing to audio stream");
@@ -273,16 +273,16 @@ cc_result Audio_Init(struct AudioContext* ctx, int buffers) {
 	if (err != KErrNone) {
 		return err;
 	}
-	
+
 	ctx->count = buffers;
 	ctx->bufHead = 0;
 	ctx->volume = 100;
-	
+
 	Mem_Set(ctx->bufs, 0, sizeof(ctx->bufs));
 	for (int i = 0; i < buffers; i++) {
 		ctx->bufs[i].available = true;
 	}
-	
+
 	return 0;
 }
 
@@ -311,7 +311,7 @@ cc_result Audio_QueueChunk(struct AudioContext* ctx, struct AudioChunk* chunk) {
 		buf->available = false;
 		return 0;
 	}
-		
+
 	return ERR_INVALID_ARGUMENT;
 }
 
@@ -323,13 +323,13 @@ cc_result Audio_Play(struct AudioContext* ctx) {
 cc_result Audio_SetFormat(struct AudioContext* ctx, int channels, int sampleRate, int playbackRate) {
 	// playbackRate not supported
 	int sampleRateNew = /* Audio_AdjustSampleRate(sampleRate, playbackRate) */ sampleRate;
-	
+
 	if (ctx->channels != channels || ctx->sampleRate != sampleRateNew) {
 		ctx->channels = channels;
 		ctx->sampleRate = sampleRateNew;
 		ctx->stream->iState |= STATE_CHANGE_FORMAT;
 	}
-	
+
 	if (ctx->stream->iState & STATE_STOPPED) {
 		ctx->stream->Open();
 	}
@@ -345,7 +345,7 @@ cc_result StreamContext_SetFormat(struct AudioContext* ctx, int channels, int sa
 }
 
 cc_result StreamContext_Enqueue(struct AudioContext* ctx, struct AudioChunk* chunk) {
-	return Audio_QueueChunk(ctx, chunk); 
+	return Audio_QueueChunk(ctx, chunk);
 }
 
 cc_result StreamContext_Play(struct AudioContext* ctx) {
@@ -360,7 +360,7 @@ cc_result StreamContext_Pause(struct AudioContext* ctx) {
 cc_result StreamContext_Update(struct AudioContext* ctx, int* inUse) {
 	struct AudioBuffer* buf;
 	int i, count = 0;
-	
+
 	// Process background tasks in music thread
 	RThread thread;
 	TInt error = KErrNone;
@@ -369,7 +369,7 @@ cc_result StreamContext_Update(struct AudioContext* ctx, int* inUse) {
 		User::WaitForAnyRequest();
 	}
 
-	for (i = 0; i < ctx->count; i++) 
+	for (i = 0; i < ctx->count; i++)
 	{
 		buf = &ctx->bufs[i];
 		if (!buf->available) count++;
@@ -410,4 +410,3 @@ cc_bool Audio_DescribeError(cc_result res, cc_string* dst) {
 	return false;
 }
 #endif
-

@@ -1,9 +1,9 @@
 #ifndef CC_WINDOW_H
 #define CC_WINDOW_H
-#include "Core.h"
+#include <Core.h>
 CC_BEGIN_HEADER
 
-/* 
+/*
 Abstracts interaction with a windowing system (creating window, moving cursor, etc)
 Copyright 2014-2025 ClassiCube | Licensed under BSD-3
 */
@@ -185,11 +185,11 @@ void Window_DrawFramebuffer(Rect2D r, struct Bitmap* bmp);
 /* Frees the previously allocated framebuffer. */
 void Window_FreeFramebuffer(struct Bitmap* bmp);
 
-struct OpenKeyboardArgs { 
-	const cc_string* text; 
+struct OpenKeyboardArgs {
+	const cc_string* text;
 	int type, yOffset;
-	const char* placeholder; 
-	cc_bool opaque, multiline; 
+	const char* placeholder;
+	cc_bool opaque, multiline;
 	struct InputDevice* device;
 };
 static CC_INLINE void OpenKeyboardArgs_Init(struct OpenKeyboardArgs* args, STRING_REF const cc_string* text, int type) {
