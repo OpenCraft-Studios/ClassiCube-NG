@@ -1,13 +1,10 @@
-#ifndef CC_CONSTANTS_H
-#define CC_CONSTANTS_H
-/* 
-Defines useful constants
-Copyright 2014-2025 ClassiCube | Licensed under BSD-3
-*/
+// Copyright (c) 2027, OpenCraft Studios
+// SPDX-License-Identifier: BSD-3-Clause
+#pragma once
 
 #define GAME_MAX_CMDARGS 5
-#define GAME_APP_NAME "ClassiCube"
-#define GAME_APP_VER  "1.4.0"
+#define GAME_APP_NAME "OpenCraft"
+#define GAME_APP_VER  "27r01"
 
 #if defined CC_BUILD_WEB
 #define GAME_APP_TITLE GAME_APP_NAME
@@ -59,7 +56,7 @@ Copyright 2014-2025 ClassiCube | Licensed under BSD-3
 #define FACE_BIT_XMAX (1 << FACE_XMAX)
 #define FACE_BIT_ZMIN (1 << FACE_ZMIN)
 #define FACE_BIT_ZMAX (1 << FACE_ZMAX)
-#define FACE_BIT_YMIN (1 << FACE_YMIN) 
+#define FACE_BIT_YMIN (1 << FACE_YMIN)
 #define FACE_BIT_YMAX (1 << FACE_YMAX)
 #define FACE_BITS_ALL 0x3F
 
@@ -84,4 +81,3 @@ enum SKIN_TYPE { SKIN_64x32, SKIN_64x64, SKIN_64x64_SLIM, SKIN_INVALID = 0xF0 };
 #define REGISTERNEW_URL "https://www.classicube.net/acc/register/"
 
 #define DEFAULT_USERNAME "Singleplayer"
-#endif

@@ -126,7 +126,6 @@ typedef bool cc_bool;
 #define CC_BUILD_FILESYSTEM
 #define CC_BUILD_ADVLIGHTING
 #define CC_BUILD_COMPRESSION
-/*#define CC_BUILD_GL11*/
 
 #ifdef CC_BUILD_MANUAL
 #elif defined NXDK
@@ -342,7 +341,7 @@ typedef bool cc_bool;
 #elif defined __BEOS__
 	#define CC_BUILD_BEOS
 	#define CC_BUILD_POSIX
-	#define CC_BUILD_GL11
+	#define CC_GFX_BACKEND CC_GFX_BACKEND_GL11
 	#define CC_BACKTRACE_BUILTIN
 	#define DEFAULT_AUD_BACKEND CC_AUD_BACKEND_OPENAL
 	#define DEFAULT_GFX_BACKEND CC_GFX_BACKEND_GL1
