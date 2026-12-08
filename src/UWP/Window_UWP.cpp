@@ -4,7 +4,7 @@
 #include "../Bitmap.h"
 #include "../Options.h"
 #include "../Errors.h"
-#include "../Graphics.h"
+#include <Graphics.h>
 #include "../Game.h"
 
 #include <winrt/Windows.ApplicationModel.DataTransfer.h>
@@ -36,7 +36,7 @@ using namespace Windows::UI::Input;
 /*########################################################################################################################*
 *--------------------------------------------------Public implementation--------------------------------------------------*
 *#########################################################################################################################*/
-void Window_PreInit(void) { 
+void Window_PreInit(void) {
 	DisplayInfo.CursorVisible = true;
 }
 
@@ -258,7 +258,7 @@ void Window_FreeFramebuffer(struct Bitmap* bmp) {
 
 static cc_bool rawMouseInited, rawMouseSupported;
 static void InitRawMouse(void) {
-	
+
 }
 
 void OnscreenKeyboard_Open(struct OpenKeyboardArgs* args) { }
@@ -281,7 +281,7 @@ void Window_UpdateRawMouse(void) {
 	}
 }
 
-void Window_DisableRawMouse(void) { 
+void Window_DisableRawMouse(void) {
 	DefaultDisableRawMouse();
 }
 

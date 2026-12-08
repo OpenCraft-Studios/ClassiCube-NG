@@ -35,7 +35,7 @@ extern "C" {
 #include "Logger.h"
 #include "String_.h"
 #include "Gui.h"
-#include "Graphics.h"
+#include <Graphics.h>
 #include "Game.h"
 #include "Platform.h"
 #include "Options.h"
@@ -60,11 +60,11 @@ const BindMapping symbian_binds_12[BIND_COUNT] = {
 	{ 0, 0 },            { 0, 0 },                  /* BIND_SET_SPAWN, BIND_CHAT */
 	{ '1', 0 },          { 0, 0 },                  /* BIND_INVENTORY, BIND_FOG */
 	{ 0, 0 },            { 0, 0 },                  /* BIND_SEND_CHAT, BIND_TABLIST */
-	{ 0, 0 }, { '7', 0 },{ '9', 0 },                /* BIND_SPEED, BIND_NOCLIP, BIND_FLY */ 
+	{ 0, 0 }, { '7', 0 },{ '9', 0 },                /* BIND_SPEED, BIND_NOCLIP, BIND_FLY */
 	{ 0, 0 },            { '0', 0 },                /* BIND_FLY_UP, BIND_FLY_DOWN */
 	{ 0, 0 },            { 0, 0 },                  /* BIND_EXT_INPUT, BIND_HIDE_FPS */
 	{ 0, 0 },            { 0, 0 },                  /* BIND_SCREENSHOT, BIND_FULLSCREEN */
-	{ 0, 0 },            { 0, 0 },                  /* BIND_THIRD_PERSON, BIND_HIDE_GUI */ 
+	{ 0, 0 },            { 0, 0 },                  /* BIND_THIRD_PERSON, BIND_HIDE_GUI */
 	{ 0, 0 }, { 0, 0 },  { 0, 0 },                  /* BIND_AXIS_LINES, BIND_ZOOM_SCROLL, BIND_HALF_SPEED */
 	{ '5', 0 }, { 0, 0 },{ CCKEY_F1, 0},            /* BIND_DELETE_BLOCK, BIND_PICK_BLOCK, BIND_PLACE_BLOCK */
 	{ 0, 0 },            { 0, 0 },                  /* BIND_AUTOROTATE, BIND_HOTBAR_SWITCH */
@@ -85,11 +85,11 @@ const BindMapping symbian_binds_qwerty[BIND_COUNT] = {
 	{ 0, 0 },            { 'K', 0 },                /* BIND_SET_SPAWN, BIND_CHAT */
 	{ CCKEY_F1, 0 },     { 'L', 0 },                /* BIND_INVENTORY, BIND_FOG */
 	{ CCKEY_ENTER, 0 },  { CCKEY_TAB, 0 },          /* BIND_SEND_CHAT, BIND_TABLIST */
-	{ CCKEY_LSHIFT, 0 }, { 'X', 0}, { 'Z', 0 },     /* BIND_SPEED, BIND_NOCLIP, BIND_FLY */ 
+	{ CCKEY_LSHIFT, 0 }, { 'X', 0}, { 'Z', 0 },     /* BIND_SPEED, BIND_NOCLIP, BIND_FLY */
 	{ 'C', 0 },          { 'D', 0 },                /* BIND_FLY_UP, BIND_FLY_DOWN */
 	{ CCKEY_LALT, 0 },   { 0, 0 },                  /* BIND_EXT_INPUT, BIND_HIDE_FPS */
 	{ 0, 0 },            { 0, 0 },                  /* BIND_SCREENSHOT, BIND_FULLSCREEN */
-	{ 0, 0 },            { 0, 0 },                  /* BIND_THIRD_PERSON, BIND_HIDE_GUI */ 
+	{ 0, 0 },            { 0, 0 },                  /* BIND_THIRD_PERSON, BIND_HIDE_GUI */
 	{ 0, 0 }, { 0, 0 },  { CCKEY_LCTRL, 0 },        /* BIND_AXIS_LINES, BIND_ZOOM_SCROLL, BIND_HALF_SPEED */
 	{ 'E', 0 }, { 0, 0 },{ 'Q', 0},                 /* BIND_DELETE_BLOCK, BIND_PICK_BLOCK, BIND_PLACE_BLOCK */
 	{ 0, 0 },            { 0, 0 },                  /* BIND_AUTOROTATE, BIND_HOTBAR_SWITCH */
@@ -140,7 +140,7 @@ static void Events_Push(const CCEvent* event) {
 
 static cc_bool Events_Pull(CCEvent* event) {
 	cc_bool found = false;
-	
+
 	Mutex_Lock(events_mutex);
 	{
 		if (events_count) {
@@ -169,7 +169,7 @@ class CCContainer: public CCoeControl, MCoeControlObserver, MAknWsEventObserver 
 public:
 	void ConstructL(const TRect& aRect, CAknAppUi* aAppUi);
 	virtual ~CCContainer();
-	
+
 	void DrawFramebuffer(Rect2D r, struct Bitmap* bmp);
 	static TInt LoopCallBack(TAny* aInstance);
 	void RestartTimerL(TInt aInterval);
@@ -262,7 +262,7 @@ void CCAppUi::HandleForegroundEventL(TBool aForeground) {
 	Event_RaiseVoid(&WindowEvents.InactiveChanged);
 }
 
-void CCAppUi::HandleCommandL(TInt aCommand) {	
+void CCAppUi::HandleCommandL(TInt aCommand) {
 	switch (aCommand) {
 	case EAknSoftkeyBack:
 	case EEikCmdExit: {
@@ -290,7 +290,7 @@ TInt CCContainer::LoopCallBack(TAny*) {
 			container->iAppUi->Exit();
 			return EFalse;
 		}
-		
+
 		if (run) {
 			run = false;
 			gameRunning = true;
@@ -298,14 +298,14 @@ TInt CCContainer::LoopCallBack(TAny*) {
 			Game_Setup();
 			container->RestartTimerL(100);
 		}
-		
+
 		if (!gameRunning) {
 			if (Launcher_Tick()) break;
 			Launcher_Finish();
 			run = true;
 			continue;
 		}
-		
+
 		if (!Game_Running) {
 			gameRunning = false;
 			Game_Free();
@@ -314,7 +314,7 @@ TInt CCContainer::LoopCallBack(TAny*) {
 			WindowInfo.Exists = false;
 			continue;
 		}
-		
+
 		Game_RenderFrame();
 		break;
 	}
@@ -332,24 +332,24 @@ void CCContainer::RestartTimerL(TInt aInterval) {
 
 void CCContainer::ConstructL(const TRect& aRect, CAknAppUi* aAppUi) {
 	iAppUi = aAppUi;
-	
+
 	CAknWsEventMonitor* monitor = iAppUi->EventMonitor();
 	monitor->AddObserverL(this);
 	monitor->Enable();
-	
+
 	// create window
 	CreateWindowL();
 	SetExtentToWholeScreen();
-	
+
 	// enable multi-touch and drag events
 #ifdef CC_BUILD_SYMBIAN_3
 	Window().EnableAdvancedPointers();
 #endif
 	EnableDragEvents();
-	
+
 	ActivateL();
 	container = this;
-	
+
 	SetupProgram(0, 0);
 
 	TSize size = Size();
@@ -373,7 +373,7 @@ void CCContainer::ConstructL(const TRect& aRect, CAknAppUi* aAppUi) {
 		DisplayInfo.ScaleX = 1;
 		DisplayInfo.ScaleY = 1;
 	}
-	
+
 	TDisplayMode displayMode = Window().DisplayMode();
 	TInt bufferSize = 0;
 
@@ -417,7 +417,7 @@ void CCContainer::SizeChanged() {
 		Process_Abort("Failed to create bitmap");
 		return;
 	}
-	
+
 	DisplayInfo.Width  = size.iWidth;
 	DisplayInfo.Height = size.iHeight;
 
@@ -770,7 +770,7 @@ static void ConvertToUnicode(TDes& dst, const char* src, size_t length) {
 
 	wchar_t* uni = reinterpret_cast<wchar_t*>(const_cast <TUint16*> (dst.Ptr()));
 	mbstowcs(uni, src, length);
-	
+
 	dst.SetLength(length);
 }
 
@@ -812,20 +812,20 @@ static cc_result OpenBrowserL(const cc_string* url) {
 static void ShowDialogL(const char* title, const char* msg) {
 	TBuf<512> msgBuf;
 	ConvertToUnicode(msgBuf, msg, String_Length(msg));
-	
+
 	CAknMessageQueryDialog* dialog = CAknMessageQueryDialog::NewL(msgBuf);
 	dialog->PrepareLC(R_QUERY_DIALOG);
-	
+
 	TBuf<100> titleBuf;
 	ConvertToUnicode(titleBuf, title, String_Length(title));
 	dialog->SetHeaderTextL(titleBuf);
-	
+
 	dialog->RunLD();
 }
 
 static void GetClipboardL(cc_string* value) {
 	TUid uid = {268450333}; // KClipboardUidTypePlainText
-	
+
 	CClipboard* cb = CClipboard::NewForReadingLC(CCoeEnv::Static()->FsSession());
 	TStreamId stid = cb->StreamDictionary().At(uid);
 	if (stid != KNullStreamId) {
@@ -850,11 +850,11 @@ static void GetClipboardL(cc_string* value) {
 
 static void SetClipboardL(const cc_string* value) {
 	TUid uid = {268450333}; // KClipboardUidTypePlainText
-	
+
 	HBufC* buf = HBufC::NewLC(value->length + 1);
 	TPtr16 des = buf->Des();
 	ConvertToUnicode(des, value);
-	
+
 	CClipboard* cb = CClipboard::NewForWritingLC(CCoeEnv::Static()->FsSession());
 
 	RStoreWriteStream stream;
@@ -876,7 +876,7 @@ static void SetClipboardL(const cc_string* value) {
 	stream.Close();
 	CleanupStack::PopAndDestroy();
 	CleanupStack::PopAndDestroy(cb);
-	
+
 	CleanupStack::PopAndDestroy(buf);
 }
 
@@ -886,7 +886,7 @@ void Window_PreInit(void) {
 	TInt keyboardType = -1;
 	TUid categoryUid = { 0x101F876E }; //  KCRUidAvkon
 	RProperty::Get(categoryUid, 0x0000000B /* KAknKeyBoardLayout */, keyboardType);
-	
+
 	switch (keyboardType) {
 	case 0: // ENoKeyboard
 		break;
@@ -975,7 +975,7 @@ void Window_ProcessEvents(float delta) {
 		switch (event.type) {
 		case CC_KEY_DOWN:
 			Input_SetPressed(event.i1);
-			break; 
+			break;
 		case CC_KEY_UP:
 			Input_SetReleased(event.i1);
 			break;
@@ -1059,7 +1059,7 @@ void OnscreenKeyboard_Open(struct OpenKeyboardArgs* args) {
 	if (CCoeEnv::Static()->AppUi()->IsDisplayingDialog()) {
 		return;
 	}
-	
+
 	inputBuffer.Zero();
 	kb_str.length = 0;
 
@@ -1119,7 +1119,7 @@ void GLContext_Create(void) {
 	ctx_display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
 	eglInitialize(ctx_display, NULL, NULL);
 	EGLint numConfigs;
-	
+
 	eglChooseConfig(ctx_display, attribs, &ctx_config, 1, &numConfigs);
 	ctx_context = eglCreateContext(ctx_display, ctx_config, EGL_NO_CONTEXT, NULL);
 	if (!ctx_context) Process_Abort2(eglGetError(), "Failed to create EGL context");

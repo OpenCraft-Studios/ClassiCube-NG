@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 import argparse
 import os
+import shlex
 import shutil
 import subprocess
 import sys
-
-TMP = "config.ninja.tmp"
-OUT = "config.ninja"
 
 OPTIONS = [
     ("cc",       "CC",       "C compiler (default: clang, gcc or cc)"),
@@ -16,199 +14,192 @@ OPTIONS = [
     ("cflags",   "CFLAGS",   "compiler flags"),
     ("ldflags",  "LDFLAGS",  "linker flags"),
     ("ldlibs",   "LDLIBS",   "libraries to link"),
-    ("ldpath",   "LDPATH",   "library search paths"),
+    ("ldpath",  "LDPATH",   "library search paths"),
     ("builddir", "BUILDDIR", "build directory (default: build)"),
 ]
 
 DEFAULTS = {
     "CLANGD": "-Weverything",
     "CFLAGS": "-Os -g0 -fno-ident -fvisibility=hidden -ffunction-sections -fdata-sections",
-    "LDFLAGS": "-Wl,--icf=all -Wl,-z,norelro",
+    "LDFLAGS": "",
     "LDLIBS": "-lm",
     "BUILDDIR": "build",
 }
-
 
 def die(msg):
     print(f"{sys.argv[0]}: {msg}", file=sys.stderr)
     sys.exit(1)
 
 
-def quote(s):
-    return "'" + s.replace("'", "'\\''").replace("$", "$$") + "'"
-
-
-def run(cmd):
+def run(*args):
     try:
-        r = subprocess.run(
-            cmd,
+        result = subprocess.run(
+            args,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
             text=True,
+            check=False,
         )
     except OSError:
         return ""
-    return r.stdout.rstrip("\n")
+    return result.stdout.strip()
+
+
+def emit(text=""):
+    print(text, file=config)
+
+
+def var(name, value):
+    if value:
+        emit(f"{name:<9}= {value}")
+    else:
+        emit(f"# variable {name} is not set.")
+
+
+def append(name, *values):
+    value = " ".join(filter(None, values))
+    if value:
+        emit(f"{name:<9}= ${name} {value}")
 
 
 def parse_args(argv):
-    p = argparse.ArgumentParser(
-        description="""Generate config.ninja.
-Each option can also be specified as an environment variable.""",
+    parser = argparse.ArgumentParser(
+        description="Generate config.ninja.\n"
+                    "Each option can also be specified as an environment variable.",
         allow_abbrev=False,
     )
-    for flag, dest, help_ in OPTIONS:
-        p.add_argument(
+    for flag, name, help_ in OPTIONS:
+        parser.add_argument(
             f"--{flag}",
-            dest=dest,
+            dest=name,
             metavar="VALUE",
-            help=f"{help_} [${dest}]",
+            help=f"{help_} [${name}]",
         )
-    p.add_argument(
-        "uses",
-        nargs="*",
-        metavar="USE",
-        help="passed to misc/getuse",
-    )
-    ns = p.parse_args(argv)
-    given = {
-        k: v
-        for k, v in vars(ns).items()
-        if k != "uses" and v is not None
-    }
-    return given, ns.uses
+    parser.add_argument("uses", nargs="*", metavar="USE",
+                        help="passed to misc/getuse")
+    return parser.parse_args(argv)
+
+
+def set_gfx_backend(use):
+    backends = ["gl1", "gl11", "gl2", "d3d9", "d3d11",
+                "softgpu", "softfp", "softmin"]
+    choice = next((flag for flag in reversed(use)
+                   if flag in backends), None)
+    if not choice:
+        die("No graphics backend selected")
+
+    emit(f"\n## -> {choice}")
+    macro = f"-DCC_GFX_BACKEND=CC_GFX_BACKEND_{choice.upper()}"
+    var("GFXUSE", choice)
+    var("GFXMACRO", macro)
+    append("cppflags", macro)
+
+    if choice in ("gl1", "gl11", "gl2"):
+        append("cppflags", run("pkgconf", "--cflags", "gl"))
+        append("ldlibs", run("pkgconf", "--libs", "gl"))
+
+
+def set_win_backend(use):
+    backends = ["x11", "wayland", "sdl2", "sdl3"]
+    choice = next((flag for flag in reversed(use)
+                   if flag in backends), None)
+    if not choice:
+        die("No window backend selected")
+
+    emit(f"\n## -> {choice}")
+    macro = f"-DCC_WIN_BACKEND=CC_WIN_BACKEND_{choice.upper()}"
+    var("WINUSE", choice)
+    var("WINMACRO", macro)
+    append("cppflags", macro)
+
+    if choice in ("sdl2", "sdl3"):
+        append("cppflags", run("pkgconf", "--cflags", choice))
+        append("ldlibs", run("pkgconf", "--libs", choice))
+    if choice == "x11":
+        append("cppflags", run("pkgconf", "--cflags", "x11", "xi"))
+        append("ldlibs", run("pkgconf", "--libs", "x11", "xi"))
+
+
+def set_crt_backend(use):
+    backends = ["openssl", "android", "applesec", "wincrypto"]
+    choice = next((flag for flag in reversed(use)
+                   if flag in backends), None)
+    if not choice:
+        die("No certificate backend selected")
+
+    emit(f"\n## -> {choice}")
+    macro = f"-DCC_CRT_BACKEND=CC_CRT_BACKEND_{choice.upper()}"
+    var("CRTUSE", choice)
+    var("CRTMACRO", macro)
+    append("cppflags", macro)
+
+
+def set_aud_backend(use):
+    backends = ["openal", "winmm", "sles", "null"]
+    choice = next((flag for flag in reversed(use)
+                   if flag in backends), None)
+    if not choice:
+        die("No audio backend selected")
+
+    emit(f"\n## -> {choice}")
+    macro = f"-DCC_AUD_BACKEND=CC_AUD_BACKEND_{choice.upper()}"
+    var("AUDUSE", choice)
+    var("AUDMACRO", macro)
+    append("cppflags", macro)
 
 
 def main():
+    global config
+
     argv = sys.argv[1:]
-    original_args = "".join(quote(a) + " " for a in argv)
-    given, rest = parse_args(argv)
+    args = parse_args(argv)
+    options = vars(args)
 
     def cfg(name):
-        return given.get(
-            name,
-            os.environ.get(name, DEFAULTS.get(name, "")),
-        )
+        return options.get(name) or os.environ.get(name) or DEFAULTS.get(name, "")
 
     cc = (
-        given.get("CC")
-        or os.environ.get("CC")
+        cfg("CC")
         or shutil.which("clang")
         or shutil.which("gcc")
         or shutil.which("cc")
-        or ""
     )
     if not cc:
         die("no C compiler found")
 
-    out = []
-
-    def emit(s=""):
-        out.append(s + "\n")
-
-    def var(name, value):
-        if value:
-            emit(f"{name:<9}= {value}")
-        else:
-            emit(f"# variable {name} is not set.")
-
-    def add(name, value):
-        if value:
-            emit(f"{name:<9}= ${name:<9}{value}")
-
-    def pkg(kind, use, *libs):
-        emit(f"{kind + 'USE':<9}= {use}")
-        add(
-            "cppflags",
-            f"-DCC_{kind}_BACKEND=CC_{kind}_BACKEND_{use.upper()}",
+    with open("config.ninja", "w") as config:
+        useld = cfg("USELD")
+        version = run(
+            "git", "describe", "--always", "--tags",
+            "--abbrev=1", "--dirty=*"
         )
-        if not libs:
-            return
-        add("cppflags", run(["pkgconf", "--cflags", *libs]))
-        add("ldlibs", run(["pkgconf", "--libs", *libs]))
 
-    useld = cfg("USELD")
-    version = run([
-        "git",
-        "describe",
-        "--always",
-        "--tags",
-        "--abbrev=1",
-        "--dirty=*",
-    ])
+        var("builddir", cfg("BUILDDIR"))
+        var("version", version)
+        var("cc", cc)
+        var("fuseld", f"-fuse-ld={useld}" if useld else "")
+        var("cppflags", cfg("CPPFLAGS"))
+        var("cflags", cfg("CFLAGS"))
+        var("ldflags", cfg("LDFLAGS"))
+        var("ldpath", cfg("LDPATH"))
+        var("ldlibs", cfg("LDLIBS"))
 
-    var("builddir", cfg("BUILDDIR"))
-    var("version", version)
-    var("cc", cc)
-    var("fuseld", f"-fuse-ld={useld}" if useld else "")
-    var("cppflags", cfg("CPPFLAGS"))
-    var("cflags", cfg("CFLAGS"))
-    var("ldflags", cfg("LDFLAGS"))
-    var("ldpath", cfg("LDPATH"))
-    var("ldlibs", cfg("LDLIBS"))
-
-    out.append(f"""
+        original_args = shlex.join(argv).replace("$", "$$")
+        emit(f"""
 build .clangd: clangd | config.ninja misc/rules.ninja
-  extra_cflags = {cfg('CLANGD')}
+  extra_cflags = {cfg("CLANGD")}
 
 build config.ninja: regenerate configure misc/getuse
   args = {original_args}
-""")
 
-    r = subprocess.run(
-        ["misc/getuse", "openssl", "x11", "gl1", "openal", *rest],
-        stdout=subprocess.PIPE,
-        text=True,
-        check=False
-    )
-    if r.returncode != 0:
-        die("misc/getuse failed")
+default config.ninja""")
 
-    for use in r.stdout.split():
-        emit(f"\n## -> {use}")
-        if use == "sdl2":
-            pkg("WIN", use, "sdl2")
-        elif use == "sdl3":
-            pkg("WIN", use, "sdl3")
-        elif use == "x11":
-            pkg("WIN", use, "x11", "xi")
-        elif use == "wayland":
-            pkg(
-                "WIN",
-                use,
-                "wayland-client",
-                "wayland-cursor",
-                "wayland-egl",
-                "xkbcommon",
-                "egl",
-                "gl",
-            )
-        elif use == "win32":
-            pkg("AUD", "winmm")
-            pkg("WIN", use)
-            add("cppflags", "-DUNICODE")
-            add("ldflags", "-mwindows")
-            add("ldlibs", "-lwinmm")
-        elif use in ("d3d9", "d3d11"):
-            pkg("GFX", use)
-        elif use.startswith("gl"):
-            pkg("GFX", use, "gl")
-        elif use.startswith("soft"):
-            pkg("GFX", use)
-        elif use in ("openal", "sles", "null"):
-            pkg("AUD", use)
-        elif use in ("openssl", "applesec", "android", "wincrypto"):
-            pkg("CRT", use)
+        use = run("misc/getuse", "openssl", "x11", "gl1", "openal", *args.uses).split()
 
-    try:
-        with open(TMP, "w") as f:
-            f.writelines(out)
-        os.replace(TMP, OUT)
-    finally:
-        try:
-            os.unlink(TMP)
-        except FileNotFoundError:
-            pass
+        set_gfx_backend(use)
+        set_crt_backend(use)
+        set_win_backend(use)
+        set_aud_backend(use)
 
 
 if __name__ == "__main__":

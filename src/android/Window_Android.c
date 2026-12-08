@@ -3,7 +3,7 @@
 #include "../Funcs.h"
 #include "../Bitmap.h"
 #include "../Errors.h"
-#include "../Graphics.h"
+#include <Graphics.h>
 #include "../Gui.h"
 #include "interop_android.h"
 
@@ -146,7 +146,7 @@ static void JNICALL java_processKeyChar(JNIEnv* env, jobject o, jint code) {
 static void JNICALL java_processKeyText(JNIEnv* env, jobject o, jstring str) {
 	char buffer[NATIVE_STR_LEN]; cc_string text;
 	String_InitArray(text, buffer);
-	
+
 	Java_DecodeString(env, str, &text);
 	Platform_Log1("KEY - TEXT %s", &text);
 	Event_RaiseString(&InputEvents.TextChanged, &text);
@@ -281,7 +281,7 @@ static void DoCreateWindow(void) {
 	Window_Main.Exists   = true;
 	Window_Main.UIScaleX = DEFAULT_UI_SCALE_X;
 	Window_Main.UIScaleY = DEFAULT_UI_SCALE_Y;
-	
+
 	Window_Main.SoftKeyboardInstant = true;
 	RemakeWindowSurface();
 	/* always start as fullscreen */
@@ -304,7 +304,7 @@ void Clipboard_GetText(cc_string* value) {
 
 	obj = Java_ICall_Obj(env, JAVA_getClipboardText, NULL);
 	if (obj) Java_DecodeString(env, obj, value);
-	
+
 	Java_DeleteLocalRef(env, obj);
 }
 
@@ -318,7 +318,7 @@ void Clipboard_SetText(const cc_string* value) {
 	Java_DeleteLocalRef(env, args[0].l);
 }
 
-int Window_GetWindowState(void) { 
+int Window_GetWindowState(void) {
 	JNIEnv* env;
 	Java_GetCurrentEnv(env);
 	return Java_ICall_Int(env, JAVA_getWindowState, NULL);
@@ -328,14 +328,14 @@ cc_result Window_EnterFullscreen(void) {
 	JNIEnv* env;
 	Java_GetCurrentEnv(env);
 	Java_ICall_Void(env, JAVA_enterFullscreen, NULL);
-	return 0; 
+	return 0;
 }
 
 cc_result Window_ExitFullscreen(void) {
 	JNIEnv* env;
 	Java_GetCurrentEnv(env);
 	Java_ICall_Void(env, JAVA_exitFullscreen, NULL);
-	return 0; 
+	return 0;
 }
 
 int Window_IsObscured(void) { return 0; }
@@ -391,7 +391,7 @@ static void JNICALL java_processOFDResult(JNIEnv* env, jobject o, jstring str) {
     const char* raw;
     char buffer[NATIVE_STR_LEN]; cc_string path;
 	String_InitArray(path, buffer);
-	
+
 	// TODO should be raw
 	Java_DecodeString(env, str, &path);
 	ofd_callback(&path);
@@ -417,7 +417,7 @@ cc_result Window_OpenFileDialog(const struct OpenFileDialogArgs* open_args) {
     args[0].l = Java_AllocConst(env, open_args->uploadFolder);
     int OK = Java_ICall_Int(env, JAVA_openFileDialog, args);
     Java_DeleteLocalRef(env, args[0].l);
-	
+
     // TODO: Better error handling
     return OK ? 0 : ERR_INVALID_ARGUMENT;
 }
@@ -443,7 +443,7 @@ cc_result Window_SaveFileDialog(const struct SaveFileDialogArgs* save_args) {
     int OK = Java_ICall_Int(env, JAVA_saveFileDialog, args);
     Java_DeleteLocalRef(env, args[0].l);
     Java_DeleteLocalRef(env, args[1].l);
-	
+
     // TODO: Better error handling
     return OK ? 0 : ERR_INVALID_ARGUMENT;
 }
@@ -481,7 +481,7 @@ void Window_DrawFramebuffer(Rect2D r, struct Bitmap* bmp) {
 	dst  = (cc_uint32*)buffer.bits + b.left;
 	size = (b.right - b.left) * 4;
 
-	for (y = b.top; y < b.bottom; y++) 
+	for (y = b.top; y < b.bottom; y++)
 	{
 		Mem_Copy(dst + y * buffer.stride, src + y * bmp->width, size);
 	}
@@ -552,7 +552,7 @@ static cc_bool LoadDroidFuncs(void) {
 		DynamicLib_ReqSym(ANativeWindow_release),
 	};
 	void* lib;
-	
+
 	return DynamicLib_LoadAll(&droidLib, funcs, Array_Elems(funcs), &lib);
 }
 
@@ -576,16 +576,16 @@ static int32_t fallback_lock(ANativeWindow* window, ANativeWindow_Buffer* oBuffe
 	args[1].i = ioDirtyBounds->top;
 	args[2].i = ioDirtyBounds->right;
 	args[3].i = ioDirtyBounds->bottom;
-	
+
 	jmethodID method = Java_GetIMethod(env, "legacy_lockCanvas", "(IIII)[I");
 	canvas_arr = Java_ICall_Obj(env, method, args);
     canvas_ptr = (*env)->GetIntArrayElements(env, canvas_arr, NULL);
-	
+
 	oBuffer->stride = ioDirtyBounds->right - ioDirtyBounds->left;
 	// Counteract pointer adjustment done in Window_DrawFramebuffer
 	oBuffer->bits   = canvas_ptr - (ioDirtyBounds->top * oBuffer->stride) - ioDirtyBounds->left;
 	canvas_rect     = *ioDirtyBounds;
-	
+
 	if (!canvas_ptr) Process_Abort("Out of memory for canvas");
 	return 0;
 }
@@ -601,10 +601,10 @@ static int32_t fallback_unlockAndPost(ANativeWindow* window) {
 	args[2].i = canvas_rect.right;
 	args[3].i = canvas_rect.bottom;
 	args[4].l = canvas_arr;
-	
+
 	jmethodID method = Java_GetIMethod(env, "legacy_unlockCanvas", "(IIII[I)V");
 	Java_ICall_Void(env, method, args);
-	
+
 	(*env)->DeleteLocalRef(env, canvas_arr);
 	canvas_arr = NULL;
 	return 0;
@@ -672,7 +672,7 @@ static void CacheJavaMethodRefs(JNIEnv* env) {
 	JAVA_setRequestedOri = Java_GetIMethod(env, "setRequestedOrientation", "(I)V");
 	JAVA_openFileDialog  = Java_GetIMethod(env, "openFileDialog", "(Ljava/lang/String;)I");
 	JAVA_saveFileDialog  = Java_GetIMethod(env, "saveFileDialog", "(Ljava/lang/String;Ljava/lang/String;)I");
-	
+
 	JAVA_getClipboardText = Java_GetIMethod(env, "getClipboardText", "()Ljava/lang/String;");
 	JAVA_setClipboardText = Java_GetIMethod(env, "setClipboardText", "(Ljava/lang/String;)V");
 }
@@ -682,7 +682,7 @@ void Window_PreInit(void) {
 	Java_GetCurrentEnv(env);
 	Java_RegisterNatives(env, methods);
 	CacheJavaMethodRefs(env);
-	
+
 	DisplayInfo.CursorVisible = true;
 	if (!LoadDroidFuncs()) UseFallbackDroidFuncs();
 }

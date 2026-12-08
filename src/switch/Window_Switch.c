@@ -5,7 +5,7 @@
 #include "../Platform.h"
 #include "../Input.h"
 #include "../Event.h"
-#include "../Graphics.h"
+#include <Graphics.h>
 #include "../String_.h"
 #include "../Funcs.h"
 #include "../Bitmap.h"
@@ -132,12 +132,12 @@ void Window_UpdateRawMouse(void)  { }
 *-------------------------------------------------------Gamepads----------------------------------------------------------*
 *#########################################################################################################################*/
 static const BindMapping defaults_switch[BIND_COUNT] = {
-	[BIND_FORWARD]      = { CCPAD_UP    },  
+	[BIND_FORWARD]      = { CCPAD_UP    },
 	[BIND_BACK]         = { CCPAD_DOWN  },
-	[BIND_LEFT]         = { CCPAD_LEFT  },  
+	[BIND_LEFT]         = { CCPAD_LEFT  },
 	[BIND_RIGHT]        = { CCPAD_RIGHT },
 	[BIND_JUMP]         = { CCPAD_1     },
-	[BIND_SET_SPAWN]    = { CCPAD_START }, 
+	[BIND_SET_SPAWN]    = { CCPAD_START },
 	[BIND_CHAT]         = { CCPAD_4     },
 	[BIND_INVENTORY]    = { CCPAD_3     },
 	[BIND_SEND_CHAT]    = { CCPAD_START },
@@ -148,7 +148,7 @@ static const BindMapping defaults_switch[BIND_COUNT] = {
 	[BIND_NOCLIP]       = { CCPAD_2, CCPAD_3 },
 	[BIND_FLY_UP]       = { CCPAD_2, CCPAD_UP },
 	[BIND_FLY_DOWN]     = { CCPAD_2, CCPAD_DOWN },
-	[BIND_HOTBAR_LEFT]  = { CCPAD_ZL    }, 
+	[BIND_HOTBAR_LEFT]  = { CCPAD_ZL    },
 	[BIND_HOTBAR_RIGHT] = { CCPAD_ZR    }
 };
 
@@ -167,15 +167,15 @@ static void HandleButtons(int port, u64 mods) {
 	Gamepad_SetButton(port, CCPAD_R,  mods & HidNpadButton_R);
 	Gamepad_SetButton(port, CCPAD_ZL, mods & HidNpadButton_ZL);
 	Gamepad_SetButton(port, CCPAD_ZR, mods & HidNpadButton_ZR);
-	
+
 	Gamepad_SetButton(port, CCPAD_1, mods & HidNpadButton_A);
 	Gamepad_SetButton(port, CCPAD_2, mods & HidNpadButton_B);
 	Gamepad_SetButton(port, CCPAD_3, mods & HidNpadButton_X);
 	Gamepad_SetButton(port, CCPAD_4, mods & HidNpadButton_Y);
-	
+
 	Gamepad_SetButton(port, CCPAD_START,  mods & HidNpadButton_Plus);
 	Gamepad_SetButton(port, CCPAD_SELECT, mods & HidNpadButton_Minus);
-	
+
 	Gamepad_SetButton(port, CCPAD_LEFT,   mods & HidNpadButton_Left);
 	Gamepad_SetButton(port, CCPAD_RIGHT,  mods & HidNpadButton_Right);
 	Gamepad_SetButton(port, CCPAD_UP,     mods & HidNpadButton_Up);
@@ -187,7 +187,7 @@ static void ProcessJoystickInput(int port, int axis, HidAnalogStickState* pos, f
 	// May not be exactly 0 on actual hardware
 	if (Math_AbsI(pos->x) <= 16) pos->x = 0;
 	if (Math_AbsI(pos->y) <= 16) pos->y = 0;
-	
+
 	Gamepad_SetAxis(port, axis, pos->x / AXIS_SCALE, -pos->y / AXIS_SCALE, delta);
 }
 
@@ -225,7 +225,7 @@ void Window_DrawFramebuffer(Rect2D r, struct Bitmap* bmp) {
 
 	BitmapCol* src = bmp->scan0 + src_stride * r.y + r.x;
 	cc_uint32* dst = framebuf   + dst_stride * r.y + r.x;
-	 
+
 	for (int y = 0; y < r.height; y++)
 	{
 		for (int x = 0; x < r.width; x++) { dst[x] = src[x]; }
@@ -264,7 +264,7 @@ static void GLContext_InitSurface(void) {
 	ctx_surface = eglCreateWindowSurface(ctx_display, ctx_config, window, NULL);
 	window->width  = real_w;
 	window->height = real_h;
-	
+
 	if (!ctx_surface) return;
 	eglMakeCurrent(ctx_display, ctx_surface, ctx_surface, ctx_context);
 }
@@ -350,7 +350,7 @@ static void OnscreenTextChanged(const char* text) {
 	char tmpBuffer[NATIVE_STR_LEN];
 	cc_string tmp = String_FromArray(tmpBuffer);
 	String_AppendUtf8(&tmp, text, String_Length(text));
-    
+
 	Event_RaiseString(&InputEvents.TextChanged, &tmp);
 }
 
@@ -359,7 +359,7 @@ void OnscreenKeyboard_Open(struct OpenKeyboardArgs* args) {
 	char input[NATIVE_STR_LEN]  = { 0 };
 	char output[NATIVE_STR_LEN] = { 0 };
 	String_EncodeUtf8(input, args->text);
-	
+
 	int mode = args->type & 0xFF;
 	SwkbdType type = (mode == KEYBOARD_TYPE_NUMBER || mode == KEYBOARD_TYPE_INTEGER) ? SwkbdType_NumPad : SwkbdType_Normal;
 
@@ -403,4 +403,3 @@ cc_result Window_OpenFileDialog(const struct OpenFileDialogArgs* args) {
 cc_result Window_SaveFileDialog(const struct SaveFileDialogArgs* args) {
 	return ERR_NOT_SUPPORTED;
 }
-

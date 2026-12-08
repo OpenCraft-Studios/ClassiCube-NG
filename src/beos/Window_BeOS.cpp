@@ -1,6 +1,6 @@
 extern "C" {
 #include "../_WindowBase.h"
-#include "../Graphics.h"
+#include <Graphics.h>
 #include "../String_.h"
 #include "../Funcs.h"
 #include "../Bitmap.h"
@@ -10,9 +10,9 @@ extern "C" {
 // Other
 #include <errno.h>
 // AppKit
-#include <Application.h> 
-#include <Clipboard.h> 
-#include <Message.h> 
+#include <Application.h>
+#include <Clipboard.h>
+#include <Message.h>
 // GLKit
 #include <GL/gl.h>
 #include <GLView.h>
@@ -68,7 +68,7 @@ static void Events_Push(const CCEvent* event) {
 
 static cc_bool Events_Pull(CCEvent* event) {
 	cc_bool found = false;
-	
+
 	Mutex_Lock(events_mutex);
 	{
 		if (events_count) {
@@ -97,7 +97,7 @@ void CC_BApp::DispatchMessage(BMessage* msg, BHandler* handler) {
 	CCEvent event = { 0 };
 	const char* filename;
 	entry_ref fileRef;
-	
+
 	switch (msg->what)
 	{
 	case B_QUIT_REQUESTED:
@@ -113,7 +113,7 @@ void CC_BApp::DispatchMessage(BMessage* msg, BHandler* handler) {
 		break;
 	case B_SAVE_REQUESTED:
 		// TODO do we need to support more than 1 ref?
-		if (msg->FindRef("directory", 0, &fileRef) == B_OK && 
+		if (msg->FindRef("directory", 0, &fileRef) == B_OK &&
 			msg->FindString("name", &filename) == B_OK) {
 			BDirectory folder(&fileRef);
 			BPath path(&folder, filename);
@@ -136,10 +136,10 @@ class CC_BWindow : public BWindow
 	public:
 		CC_BWindow(BRect frame) : BWindow(frame, "", B_TITLED_WINDOW, 0) { }
 		void DispatchMessage(BMessage* msg, BHandler* handler);
-		
+
 		virtual ~CC_BWindow() {
 			if (!view_3D) return;
-			
+
 			// Fixes OpenGL related crashes on exit since Mesa 21
 			//  Calling RemoveChild seems to fix the crash as per https://dev.haiku-os.org/ticket/16840
 			//  "Some OpenGL applications like GLInfo crash on exit under Mesa 21"
@@ -153,10 +153,10 @@ static void ProcessKeyInput(BMessage* msg) {
 	CCEvent event;
 	const char* value;
 	cc_codepoint cp;
-	
+
 	if (msg->FindString("bytes", &value) != B_OK) return;
 	if (!Convert_Utf8ToCodepoint(&cp, (const cc_uint8*)value, String_Length(value))) return;
-	
+
 	event.type = CC_KEY_INPUT;
 	event.v1.i32 = cp;
 	Events_Push(&event);
@@ -176,9 +176,9 @@ static void UpdateMouseButtons(int buttons) {
 	// BeOS API is really odd in that it only provides you with a bitmask
 	//  of 'current mouse buttons pressed'
 	int changed  = buttons ^ last_buttons;
-	
+
 	// TODO move logic to UpdateMouseButton instead?
-	if (changed & B_PRIMARY_MOUSE_BUTTON)   
+	if (changed & B_PRIMARY_MOUSE_BUTTON)
 		UpdateMouseButton(CCMOUSE_L,  buttons & B_PRIMARY_MOUSE_BUTTON);
 	if (changed & B_SECONDARY_MOUSE_BUTTON)
 		UpdateMouseButton(CCMOUSE_R,  buttons & B_SECONDARY_MOUSE_BUTTON);
@@ -188,23 +188,23 @@ static void UpdateMouseButtons(int buttons) {
 		UpdateMouseButton(CCMOUSE_X1, buttons & B_MOUSE_BUTTON(4));
 	if (changed & B_MOUSE_BUTTON(5))
 		UpdateMouseButton(CCMOUSE_X2, buttons & B_MOUSE_BUTTON(5));
-		
+
 	last_buttons = buttons;
 }
 
 static void HandleMouseMovement(BMessage* msg) {
 	int32 dx, dy;
 	float prs;
-	
+
 	if (msg->FindInt32("be:delta_x", &dx) == B_OK &&
 		msg->FindInt32("be:delta_y", &dy) == B_OK) {
-	
+
 		CCEvent event = { 0 };
 		event.type   = CC_RAW_MOUSE;
 		event.v1.i32 =  dx;
 		event.v2.i32 = -dy;
 		Events_Push(&event);
-			
+
 		mouse_raw_delta = true;
 	} else if (msg->FindFloat("be:tablet_pressure", &prs) == B_OK) {
 		mouse_is_tablet = true;
@@ -217,7 +217,7 @@ void CC_BWindow::DispatchMessage(BMessage* msg, BHandler* handler) {
 	float delta;
 	int32 value, width, height;
 	bool active;
-	
+
 	switch (msg->what)
 	{
 	case B_KEY_DOWN:
@@ -225,21 +225,21 @@ void CC_BWindow::DispatchMessage(BMessage* msg, BHandler* handler) {
 		if (msg->FindInt32("key", &value) == B_OK) {
 			event.type   = CC_KEY_DOWN;
 			event.v1.i32 = value;
-		} 
+		}
 		break;
 	case B_KEY_UP:
 	case B_UNMAPPED_KEY_UP:
 		if (msg->FindInt32("key", &value) == B_OK) {
 			event.type   = CC_KEY_UP;
 			event.v1.i32 = value;
-		} 
+		}
 		break;
 	case B_MOUSE_DOWN:
 	case B_MOUSE_UP:
 		if (msg->FindInt32("buttons", &value) == B_OK) {
 			UpdateMouseButtons(value);
 			HandleMouseMovement(msg);
-		} 
+		}
 		break;
 	case B_MOUSE_MOVED:
 		if (msg->FindPoint("where", &where) == B_OK) {
@@ -247,24 +247,24 @@ void CC_BWindow::DispatchMessage(BMessage* msg, BHandler* handler) {
 			event.v1.i32 = where.x;
 			event.v2.i32 = where.y;
 			HandleMouseMovement(msg);
-		} 
+		}
 		break;
 	case B_MOUSE_WHEEL_CHANGED:
 		if (msg->FindFloat("be:wheel_delta_y", &delta) == B_OK) {
 			event.type   = CC_MOUSE_SCROLL;
 			event.v1.f32 = -delta; // negate to match other platforms
-		} 
+		}
 		if (msg->FindFloat("be:wheel_delta_x", &delta) == B_OK) {
 			event.type   = CC_MOUSE_SCROLL;
 			event.v2.f32 = -delta; // negate to match other platforms
-		} 
+		}
 		break;
-		
+
 	case B_WINDOW_ACTIVATED:
 		if (msg->FindBool("active", &active) == B_OK) {
 			event.type   = CC_WIN_FOCUS;
 			event.v1.i32 = active;
-		} 
+		}
 		break;
 	case B_WINDOW_MOVED:
 		break; // avoid unhandled message spam
@@ -275,7 +275,7 @@ void CC_BWindow::DispatchMessage(BMessage* msg, BHandler* handler) {
 			// width/height is 1 less than actual width/height
 			event.v1.i32 = width  + 1;
 			event.v2.i32 = height + 1;
-		} 
+		}
 		break;
 	case B_QUIT_REQUESTED:
 		event.type = CC_WIN_QUIT;
@@ -289,7 +289,7 @@ void CC_BWindow::DispatchMessage(BMessage* msg, BHandler* handler) {
 		//msg->PrintToStream();
 		break;
 	}
-	
+
 	if (event.type) Events_Push(&event);
 	if (msg->what == B_KEY_DOWN) ProcessKeyInput(msg);
 	BWindow::DispatchMessage(msg, handler);
@@ -310,16 +310,16 @@ static void RunApp(void) {
 	void* thread;
 	Thread_Run(&thread, AppThread, 128 * 1024, "App thread");
 	Thread_Detach(thread);
-	
+
 	// wait for BApplication to be started in other thread
 	do {
 		Thread_Sleep(10);
 	} while (!app_handle || app_handle->IsLaunching());
-	
+
 	Platform_LogConst("App initialised");
 }
 
-void Window_PreInit(void) { 
+void Window_PreInit(void) {
 	DisplayInfo.CursorVisible = true;
 }
 
@@ -327,10 +327,10 @@ void Window_Init(void) {
 	Events_Init();
 	RunApp();
 	Input.Sources = INPUT_SOURCE_NORMAL;
-	
+
 	BScreen screen(B_MAIN_SCREEN_ID);
 	BRect frame = screen.Frame();
-	
+
 	// e.g. frame = (l:0.0, t:0.0, r:1023.0, b:767.0)
 	//  so have to add 1 here for actual width/height
 	DisplayInfo.Width  = frame.IntegerWidth()  + 1;
@@ -348,12 +348,12 @@ static void DoCreateWindow(int width, int height) {
 	int x = Display_CentreX(width), y = Display_CentreY(height);
 	BRect frame(x, y, x + width - 1, y + height - 1);
 	win_handle = new CC_BWindow(frame);
-	
+
 	Window_Main.Exists     = true;
 	Window_Main.Handle.ptr = win_handle;
 	Window_Main.UIScaleX   = DEFAULT_UI_SCALE_X;
 	Window_Main.UIScaleY   = DEFAULT_UI_SCALE_Y;
-	
+
 	frame = win_handle->Bounds();
 	Window_Main.Width  = frame.IntegerWidth()  + 1;
 	Window_Main.Height = frame.IntegerHeight() + 1;
@@ -381,7 +381,7 @@ void Window_Destroy(void) {
 void Window_SetTitle(const cc_string* title) {
 	char raw[NATIVE_STR_LEN];
 	String_EncodeUtf8(raw, title);
-	
+
 	win_handle->Lock(); // TODO even need to lock/unlock?
 	win_handle->SetTitle(raw);
 	win_handle->Unlock();
@@ -389,28 +389,28 @@ void Window_SetTitle(const cc_string* title) {
 
 void Clipboard_GetText(cc_string* value) {
 	if (!be_clipboard->Lock()) return;
-	
+
 	BMessage* clip  = be_clipboard->Data();
 	char* str       = NULL;
 	ssize_t str_len = 0;
-	
+
 	clip->FindData("text/plain", B_MIME_TYPE, (const void**)&str, &str_len);
 	if (str) String_AppendUtf8(value, str, str_len);
-		
+
 	be_clipboard->Unlock();
 }
 
 void Clipboard_SetText(const cc_string* value) {
 	char str[NATIVE_STR_LEN];
 	int str_len = String_EncodeUtf8(str, value);
-	
+
 	if (!be_clipboard->Lock()) return;
 	be_clipboard->Clear();
-	
+
 	BMessage* clip = be_clipboard->Data();
 	clip->AddData("text/plain", B_MIME_TYPE, str, str_len);
 	be_clipboard->Commit();
-	
+
 	be_clipboard->Unlock();
 }
 
@@ -425,10 +425,10 @@ cc_result Window_EnterFullscreen(void) {
 	// TODO is there a better fullscreen API to use
 	win_fullscreen = true;
 	win_rect = win_handle->Frame();
-	
+
 	BScreen screen(B_MAIN_SCREEN_ID);
 	BRect screen_frame = screen.Frame();
-	
+
 	win_handle->Lock();
 	win_handle->MoveTo(screen_frame.left, screen_frame.top);
 	win_handle->ResizeTo(screen_frame.Width(), screen_frame.Height());
@@ -439,14 +439,14 @@ cc_result Window_EnterFullscreen(void) {
 }
 cc_result Window_ExitFullscreen(void) {
 	win_fullscreen = false;
-	
+
 	win_handle->Lock();
 	win_handle->MoveTo(win_rect.left, win_rect.top);
 	win_handle->ResizeTo(win_rect.Width(), win_rect.Height());
 	win_handle->SetFlags(win_handle->Flags() | (B_NOT_RESIZABLE | B_NOT_ZOOMABLE));
 	//win_handle->SetLook(B_TITLED_WINDOW_LOOK);
 	win_handle->Unlock();
-	return 0; 
+	return 0;
 }
 
 int Window_IsObscured(void) { return 0; }
@@ -469,7 +469,7 @@ void Window_RequestClose(void) {
 }
 
 static const cc_uint8 key_map[] = {
-	/* 0x00 */ 0,CCKEY_ESCAPE,CCKEY_F1,CCKEY_F2, CCKEY_F3,CCKEY_F4,CCKEY_F5,CCKEY_F6, 
+	/* 0x00 */ 0,CCKEY_ESCAPE,CCKEY_F1,CCKEY_F2, CCKEY_F3,CCKEY_F4,CCKEY_F5,CCKEY_F6,
 	/* 0x08 */ CCKEY_F7,CCKEY_F8,CCKEY_F9,CCKEY_F10, CCKEY_F11,CCKEY_F12,CCKEY_PRINTSCREEN,CCKEY_SCROLLLOCK,
 	/* 0x10 */ CCKEY_PAUSE,CCKEY_TILDE,'1','2', '3','4','5','6',
 	/* 0x18 */ '7','8','9','0', CCKEY_MINUS,CCKEY_EQUALS,CCKEY_BACKSPACE,CCKEY_INSERT,
@@ -477,11 +477,11 @@ static const cc_uint8 key_map[] = {
 	/* 0x28 */ 'W','E','R','T', 'Y','U','I','O',
 	/* 0x30 */ 'P',CCKEY_LBRACKET,CCKEY_RBRACKET,CCKEY_BACKSLASH, CCKEY_DELETE,CCKEY_END,CCKEY_PAGEDOWN,CCKEY_KP7,
 	/* 0x38 */ CCKEY_KP8,CCKEY_KP9,CCKEY_KP_PLUS,CCKEY_CAPSLOCK, 'A','S','D','F',
-	/* 0x40 */ 'G','H','J','K', 'L',CCKEY_SEMICOLON,CCKEY_QUOTE,CCKEY_ENTER,	
-	/* 0x48 */ CCKEY_KP4,CCKEY_KP5,CCKEY_KP6,CCKEY_LSHIFT, 'Z','X','C','V',	
-	/* 0x50 */ 'B','N','M',CCKEY_COMMA, CCKEY_PERIOD,CCKEY_SLASH,CCKEY_RSHIFT,CCKEY_UP,	
-	/* 0x58 */ CCKEY_KP1,CCKEY_KP2,CCKEY_KP3,CCKEY_KP_ENTER, CCKEY_LCTRL,CCKEY_LALT,CCKEY_SPACE,CCKEY_RALT,	
-	/* 0x60 */ CCKEY_RCTRL,CCKEY_LEFT,CCKEY_DOWN,CCKEY_RIGHT, CCKEY_KP0,CCKEY_KP_DECIMAL,CCKEY_LWIN,0,	
+	/* 0x40 */ 'G','H','J','K', 'L',CCKEY_SEMICOLON,CCKEY_QUOTE,CCKEY_ENTER,
+	/* 0x48 */ CCKEY_KP4,CCKEY_KP5,CCKEY_KP6,CCKEY_LSHIFT, 'Z','X','C','V',
+	/* 0x50 */ 'B','N','M',CCKEY_COMMA, CCKEY_PERIOD,CCKEY_SLASH,CCKEY_RSHIFT,CCKEY_UP,
+	/* 0x58 */ CCKEY_KP1,CCKEY_KP2,CCKEY_KP3,CCKEY_KP_ENTER, CCKEY_LCTRL,CCKEY_LALT,CCKEY_SPACE,CCKEY_RALT,
+	/* 0x60 */ CCKEY_RCTRL,CCKEY_LEFT,CCKEY_DOWN,CCKEY_RIGHT, CCKEY_KP0,CCKEY_KP_DECIMAL,CCKEY_LWIN,0,
 	/* 0x68 */ CCKEY_RWIN,0,0,0, 0,0,0,0,
 };
 
@@ -494,7 +494,7 @@ static int MapNativeKey(int raw) {
 void Window_ProcessEvents(float delta) {
 	CCEvent event;
 	int key;
-	
+
 	while (Events_Pull(&event))
 	{
 		switch (event.type)
@@ -508,14 +508,14 @@ void Window_ProcessEvents(float delta) {
 			break;
 		case CC_MOUSE_UP:
 			Input_SetReleased(event.v1.i32);
-			break; 
+			break;
 		case CC_MOUSE_MOVE:
 			Pointer_SetPosition(0, event.v1.i32, event.v2.i32);
 			break;
 		case CC_KEY_DOWN:
 			key = MapNativeKey(event.v1.i32);
 			if (key) Input_SetPressed(key);
-			break; 
+			break;
 		case CC_KEY_UP:
 			key = MapNativeKey(event.v1.i32);
 			if (key) Input_SetReleased(key);
@@ -555,11 +555,11 @@ void Gamepads_Process(float delta) { }
 static void Cursor_GetRawPos(int* x, int* y) {
 	BPoint where;
 	uint32 buttons;
-	
+
 	win_handle->Lock();
 	view_handle->GetMouse(&where, &buttons, false);
 	win_handle->Unlock();
-	
+
 	// TODO: Should checkQueue be true
 	*x = (int)where.x;
 	*y = (int)where.y;
@@ -595,7 +595,7 @@ class CC_BRefFilter : public BRefFilter
 {
 public:
 	CC_BRefFilter() : BRefFilter() { }
-	
+
 #if defined CC_BUILD_BEOS
 	bool Filter(const entry_ref* ref, BNode* node, struct stat* st, const char* filetype) {
 #else
@@ -604,10 +604,10 @@ public:
 		BPath path(ref);
 		cc_string str;
 		int i;
-		
+
 		if (node->IsDirectory()) return true;
 		str = String_FromReadonly(path.Path());
-		
+
 		for (i = 0; file_filters[i]; i++)
 		{
 			cc_string ext = String_FromReadonly(file_filters[i]);
@@ -621,7 +621,7 @@ static void CallOpenFileCallback(const char* rawPath) {
 	cc_string path; char pathBuffer[1024];
 	String_InitArray(path, pathBuffer);
 	if (!file_callback) return;
-	
+
 	String_AppendUtf8(&path, rawPath, String_Length(rawPath));
 	file_callback(&path);
 	file_callback = NULL;
@@ -634,7 +634,7 @@ cc_result Window_OpenFileDialog(const struct OpenFileDialogArgs* args) {
 		// NOTE: the CC_BRefFilter is NOT owned by the BFilePanel,
 		//  so this is technically a memory leak.. but meh
 	}
-	
+
 	file_callback = args->Callback;
 	file_filters  = args->filters;
 	open_panel->Show();
@@ -648,7 +648,7 @@ cc_result Window_SaveFileDialog(const struct SaveFileDialogArgs* args) {
 		// NOTE: the CC_BRefFilter is NOT owned by the BFilePanel,
 		//  so this is technically a memory leak.. but meh
 	}
-	
+
 	file_callback = args->Callback;
 	file_filters  = args->filters;
 	save_panel->Show();
@@ -660,7 +660,7 @@ void Window_AllocFramebuffer(struct Bitmap* bmp, int width, int height) {
 	// right/bottom coordinates are inclusive of the coordinates,
 	//  so need to subtract 1 to end up with correct width/height
 	BRect bounds(0, 0, width - 1, height - 1);
-	
+
 	win_framebuffer = new BBitmap(bounds, B_RGB32);
 	bmp->scan0  = (BitmapCol*)win_framebuffer->Bits();
 	bmp->width  = width;
@@ -684,7 +684,7 @@ void OnscreenKeyboard_SetText(const cc_string* text) { }
 void OnscreenKeyboard_Close(void) {  }
 
 void Window_EnableRawMouse(void) {
-	DefaultEnableRawMouse(); 
+	DefaultEnableRawMouse();
 }
 
 void Window_UpdateRawMouse(void) {
@@ -698,8 +698,8 @@ void Window_UpdateRawMouse(void) {
 	}
 }
 
-void Window_DisableRawMouse(void) { 
-	DefaultDisableRawMouse(); 
+void Window_DisableRawMouse(void) {
+	DefaultDisableRawMouse();
 }
 
 
@@ -713,7 +713,7 @@ void GLContext_Create(void) {
 	view_3D->LockGL();
 }
 
-void GLContext_Update(void) { 
+void GLContext_Update(void) {
 	// it's necessary to call UnlockGL then LockGL, otherwise resizing doesn't work
 	//  (backbuffer rendering is performed to doesn't get resized)
 	//  https://github.com/anholt/mesa/blob/01e511233b24872b08bff862ff692dfb5b22c1f4/src/gallium/targets/haiku-softpipe/SoftwareRenderer.cpp#L120..L127
@@ -745,4 +745,3 @@ void GLContext_SetVSync(cc_bool vsync) {
 }
 void GLContext_GetApiInfo(cc_string* info) { }
 #endif // CC_GFX_BACKEND_IS_GL() && !CC_BUILD_EGL
-

@@ -7,7 +7,7 @@ YELLOW   = [1;93m
 DIM      = [2m
 
 rule cc
-  command         = $cc -pipe $cppflags $cflags -MMD -MF $out.d -c $in -o $out
+  command         = $cc -pipe $cppflags $cflags $includes -MMD -MF $out.d -c $in -o $out
   depfile         = $out.d
   deps            = gcc
   description     = ${HEADER}   Compiling${RESET} $in ${DIM}$version${RESET}

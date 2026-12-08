@@ -1,10 +1,10 @@
 #ifndef CC_GFXAPI_H
 #define CC_GFXAPI_H
-#include "Vectors.h"
-#include "PackedCol.h"
+#include "../src/Vectors.h"
+#include "../src/PackedCol.h"
 CC_BEGIN_HEADER
 
-/* 
+/*
 SUMMARY:
 - Provides a low level abstraction over a 3D graphics rendering API.
 - Because of the numerous possible graphics backends, only a small number of
@@ -18,7 +18,7 @@ IMPLEMENTATION NOTES:
   * explicitly defining CC_GFX_BACKEND in the compilation flags (recommended)
   * altering DEFAULT_GFX_BACKEND for the platform in Core.h
 - graphics backends are implemented in Graphics_GL1.c, Graphics_D3D9.c etc
-   
+
 Copyright 2014-2025 ClassiCube | Licensed under BSD-3
 */
 struct Bitmap;
@@ -86,7 +86,7 @@ CC_VAR extern struct _GfxData {
 	cc_uint8 ScissorAlignment;
 	/* Default index buffer for a triangle list representing quads */
 	GfxResourceID DefaultIb;
-	/* Size of the render target (usually back buffer) that contents are drawn to */ 
+	/* Size of the render target (usually back buffer) that contents are drawn to */
 	/* NOTE: Most backends do not allow setting custom back buffer sizes (e.g. OpenGL) */
 	int TargetWidth, TargetHeight;
 } Gfx;
@@ -181,7 +181,7 @@ CC_API void Gfx_DisableMipmaps(void);
 SUMMARY:
 	Clears/Fills colour buffer and/or depth buffer
 IMPLEMENTATION NOTES:
-	Some graphics backends do not support explicit clearing, 
+	Some graphics backends do not support explicit clearing,
      but instead implicitly clear as part of a new frame
 USAGE NOTES:
 	There is usually no need to call these functions
@@ -540,10 +540,10 @@ void Gfx_Draw2DTexture(const struct Texture* tex, PackedCol color);
 void Gfx_Make2DQuad(const struct Texture* tex, PackedCol color, struct VertexTextured** vertices);
 
 /* Builds 4 vertices for a 2D flat coloured rectangle */
-struct VertexColoured* Gfx_Build2DFlat(int x, int y, int width, int height, 
+struct VertexColoured* Gfx_Build2DFlat(int x, int y, int width, int height,
 										PackedCol color, struct VertexColoured* v);
 /* Builds 4 vertices for a 2D flat vertical gradient rectangle */
-struct VertexColoured* Gfx_Build2DGradient(int x, int y, int width, int height, 
+struct VertexColoured* Gfx_Build2DGradient(int x, int y, int width, int height,
 											PackedCol top, PackedCol bottom, struct VertexColoured* v);
 
 /* Switches state to be suitable for drawing 2D graphics */

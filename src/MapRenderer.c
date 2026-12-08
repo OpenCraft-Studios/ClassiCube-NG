@@ -8,7 +8,7 @@
 #include "ExtMath.h"
 #include "Funcs.h"
 #include "Game.h"
-#include "Graphics.h"
+#include <Graphics.h>
 #include "Platform.h"
 #include "TexturePack.h"
 #include "Utils.h"
@@ -46,15 +46,15 @@ static int maxChunkUpdates;
 static int chunksCount;
 
 static void ChunkInfo_Init(struct ChunkInfo* chunk, int x, int y, int z) {
-	chunk->centreX = x + HALF_CHUNK_SIZE; 
-	chunk->centreY = y + HALF_CHUNK_SIZE; 
+	chunk->centreX = x + HALF_CHUNK_SIZE;
+	chunk->centreY = y + HALF_CHUNK_SIZE;
 	chunk->centreZ = z + HALF_CHUNK_SIZE;
 #if CC_GFX_BACKEND != CC_GFX_BACKEND_GL11
 	chunk->vb = 0;
 #endif
 
 	chunk->index     = World_ChunkPack(x >> CHUNK_SHIFT, y >> CHUNK_SHIFT, z >> CHUNK_SHIFT);
-	chunk->flags     = CHUNK_FLAG_VISIBLE | CHUNK_FLAG_DIRTY; 
+	chunk->flags     = CHUNK_FLAG_VISIBLE | CHUNK_FLAG_DIRTY;
 	chunk->drawFlags = 0;
 }
 
@@ -135,7 +135,7 @@ static void RenderNormalBatch(int batch) {
 	int i, offset, count;
 	cc_uint8 flags;
 
-	for (i = 0; i < renderChunksCount; i++) 
+	for (i = 0; i < renderChunksCount; i++)
 	{
 		chunk = renderChunks[i];
 		if (!(chunk->flags & CHUNK_FLAG_NORM_PARTS)) continue;
@@ -202,9 +202,9 @@ void MapRenderer_RenderNormal(float delta) {
 
 	Gfx_SetVertexFormat(VERTEX_FORMAT_TEXTURED);
 	Gfx_SetAlphaTest(true);
-	
+
 	Gfx_EnableMipmaps();
-	for (batch = 0; batch < MapRenderer_1DUsedCount; batch++) 
+	for (batch = 0; batch < MapRenderer_1DUsedCount; batch++)
 	{
 		if (normPartsCount[batch] <= 0) continue;
 		if (hasNormParts[batch] || checkNormParts[batch]) {
@@ -243,7 +243,7 @@ static void RenderTranslucentBatch(int batch) {
 	int i, offset;
 	cc_uint8 flags;
 
-	for (i = 0; i < renderChunksCount; i++) 
+	for (i = 0; i < renderChunksCount; i++)
 	{
 		chunk = renderChunks[i];
 		if (!(chunk->flags & CHUNK_FLAG_TRNS_PARTS)) continue;
@@ -284,7 +284,7 @@ void MapRenderer_RenderTranslucent(float delta) {
 	Gfx_SetAlphaBlending(false);
 	Gfx_DepthOnlyRendering(true);
 
-	for (batch = 0; batch < MapRenderer_1DUsedCount; batch++) 
+	for (batch = 0; batch < MapRenderer_1DUsedCount; batch++)
 	{
 		if (tranPartsCount[batch] <= 0) continue;
 		if (hasTranParts[batch] || checkTranParts[batch]) {
@@ -300,7 +300,7 @@ void MapRenderer_RenderTranslucent(float delta) {
 	Gfx_SetDepthWrite(false); /* already calculated depth values in depth pass */
 
 	Gfx_EnableMipmaps();
-	for (batch = 0; batch < MapRenderer_1DUsedCount; batch++) 
+	for (batch = 0; batch < MapRenderer_1DUsedCount; batch++)
 	{
 		if (tranPartsCount[batch] <= 0) continue;
 		if (!hasTranParts[batch]) continue;
@@ -336,9 +336,9 @@ static void DeleteChunk(struct ChunkInfo* chunk) {
 
 	if (chunk->flags & CHUNK_FLAG_NORM_PARTS) {
 		ptr = &MapRenderer_PartsNormal[chunk->index];
-		for (i = 0; i < MapRenderer_1DUsedCount; i++, ptr += chunksCount) 
+		for (i = 0; i < MapRenderer_1DUsedCount; i++, ptr += chunksCount)
 		{
-			if (ptr->offset < 0) continue; 
+			if (ptr->offset < 0) continue;
 			normPartsCount[i]--;
 #if CC_GFX_BACKEND == CC_GFX_BACKEND_GL11
 			for (j = 0; j < CHUNKPART_MAX_VBS; j++) Gfx_DeleteVb(&ptr->vbs[j]);
@@ -348,7 +348,7 @@ static void DeleteChunk(struct ChunkInfo* chunk) {
 
 	if (chunk->flags & CHUNK_FLAG_TRNS_PARTS) {
 		ptr = &MapRenderer_PartsTranslucent[chunk->index];
-		for (i = 0; i < MapRenderer_1DUsedCount; i++, ptr += chunksCount) 
+		for (i = 0; i < MapRenderer_1DUsedCount; i++, ptr += chunksCount)
 		{
 			if (ptr->offset < 0) continue;
 			tranPartsCount[i]--;
@@ -381,10 +381,10 @@ static void BuildChunk(struct ChunkInfo* chunk, int* chunkUpdates) {
 	chunk->flags &= ~CHUNK_FLAG_DIRTY;
 	chunk->flags &= ~CHUNK_FLAG_EMPTY;
 	if (!(chunk->flags & CHUNK_FLAGS_ANY_PARTS)) chunk->flags |= CHUNK_FLAG_EMPTY;
-	
+
 	if (chunk->flags & CHUNK_FLAG_NORM_PARTS) {
 		ptr = &MapRenderer_PartsNormal[chunk->index];
-		for (i = 0; i < MapRenderer_1DUsedCount; i++, ptr += chunksCount) 
+		for (i = 0; i < MapRenderer_1DUsedCount; i++, ptr += chunksCount)
 		{
 			if (ptr->offset >= 0) normPartsCount[i]++;
 		}
@@ -392,7 +392,7 @@ static void BuildChunk(struct ChunkInfo* chunk, int* chunkUpdates) {
 
 	if (chunk->flags & CHUNK_FLAG_TRNS_PARTS) {
 		ptr = &MapRenderer_PartsTranslucent[chunk->index];
-		for (i = 0; i < MapRenderer_1DUsedCount; i++, ptr += chunksCount) 
+		for (i = 0; i < MapRenderer_1DUsedCount; i++, ptr += chunksCount)
 		{
 			if (ptr->offset >= 0) tranPartsCount[i]++;
 		}
@@ -470,7 +470,7 @@ static void RefreshChunks(void) {
 	int i;
 	if (!mapChunks) return;
 
-	for (i = 0; i < chunksCount; i++) 
+	for (i = 0; i < chunksCount; i++)
 	{
 		ChunkInfo_Refresh(&mapChunks[i]);
 	}
@@ -480,7 +480,7 @@ static void DeleteChunks(void) {
 	int i;
 	if (!mapChunks) return;
 
-	for (i = 0; i < chunksCount; i++) 
+	for (i = 0; i < chunksCount; i++)
 	{
 		DeleteChunk(&mapChunks[i]);
 	}
@@ -559,12 +559,12 @@ static int UpdateChunksAndVisibility(int* chunkUpdates) {
 	struct ChunkInfo* chunk;
 	int i, j = 0, distSqr, res;
 
-	for (i = 0; i < chunksCount; i++) 
+	for (i = 0; i < chunksCount; i++)
 	{
 		chunk = sortedChunks[i];
 		if (chunk->flags & CHUNK_FLAG_EMPTY) continue;
 		distSqr = chunk->distSqr;
-		
+
 		/* Auto unload chunks far away chunks */
 		if ((chunk->flags & CHUNK_FLAGS_ANY_PARTS) && distSqr >= buildDistSqr + 32 * 16) {
 			DeleteChunk(chunk); continue;
@@ -591,7 +591,7 @@ static int UpdateChunksAndVisibility(int* chunkUpdates) {
 		chunk->flags &= ~CHUNK_FLAG_SKIP_CLIP;
 		if (Gfx_CanSphereSkipClipping(chunk->centreX, chunk->centreY, chunk->centreZ, 14)) chunk->flags |= CHUNK_FLAG_SKIP_CLIP;
 
-		if ((chunk->flags & CHUNK_FLAG_VISIBLE) && (chunk->flags & CHUNK_FLAGS_ANY_PARTS)) { 
+		if ((chunk->flags & CHUNK_FLAG_VISIBLE) && (chunk->flags & CHUNK_FLAGS_ANY_PARTS)) {
 			renderChunks[j] = chunk; j++;
 		}
 	}
@@ -605,7 +605,7 @@ static int UpdateChunksStill(int* chunkUpdates) {
 	struct ChunkInfo* chunk;
 	int i, j = 0, distSqr, res;
 
-	for (i = 0; i < chunksCount; i++) 
+	for (i = 0; i < chunksCount; i++)
 	{
 		chunk = sortedChunks[i];
 		if (chunk->flags & CHUNK_FLAG_EMPTY) continue;
@@ -636,7 +636,7 @@ static int UpdateChunksStill(int* chunkUpdates) {
 			if (Gfx_CanSphereSkipClipping(chunk->centreX, chunk->centreY, chunk->centreZ, 14)) chunk->flags |= CHUNK_FLAG_SKIP_CLIP;
 		}
 
-		if ((chunk->flags & CHUNK_FLAG_VISIBLE) && (chunk->flags & CHUNK_FLAGS_ANY_PARTS)) { 
+		if ((chunk->flags & CHUNK_FLAG_VISIBLE) && (chunk->flags & CHUNK_FLAGS_ANY_PARTS)) {
 			renderChunks[j] = chunk; j++;
 		}
 	}
@@ -649,7 +649,7 @@ static void UpdateChunks(float delta) {
 	int chunkUpdates = 0;
 
 	/* Build more chunks if 30 FPS or over, otherwise slowdown */
-	chunksTarget += delta < CHUNK_TARGET_TIME ? 1 : -1; 
+	chunksTarget += delta < CHUNK_TARGET_TIME ? 1 : -1;
 	Math_Clamp(chunksTarget, 4, maxChunkUpdates);
 
 	p = Entities.CurPlayer;
@@ -701,7 +701,7 @@ static void UpdateSortOrder(void) {
 	chunkPos = pos;
 	if (!chunksCount) return;
 
-	for (i = 0; i < chunksCount; i++) 
+	for (i = 0; i < chunksCount; i++)
 	{
 		chunk = sortedChunks[i];
 		/* Calculate distance to chunk centre */
@@ -715,7 +715,7 @@ static void UpdateSortOrder(void) {
 		/*    X-1: DrawXMin = false, DrawXMax = true  */
 		/*    X  : DrawXMin = true,  DrawXMax = true  */
 		/*    X+1: DrawXMin = true,  DrawXMax = false */
-		chunk->drawFlags = 
+		chunk->drawFlags =
 			(dx >= 0 ? FACE_BIT_XMIN : 0) |
 			(dx <= 0 ? FACE_BIT_XMAX : 0) |
 			(dz >= 0 ? FACE_BIT_ZMIN : 0) |
