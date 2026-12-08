@@ -9,7 +9,7 @@
 #include "../Stream.h"
 #include "../ExtMath.h"
 #include "../Funcs.h"
-#include "../Window.h"
+#include <Window.h>
 #include "../Utils.h"
 #include "../Errors.h"
 #include "../Options.h"
@@ -44,10 +44,10 @@ cc_uint8 Platform_Flags = PLAT_FLAG_SINGLE_PROCESS | PLAT_FLAG_APP_EXIT;
 
 int main(int argc, char** argv) {
 	SetupProgram(argc, argv);
-	while (Window_Main.Exists) { 
+	while (Window_Main.Exists) {
 		RunProgram(argc, argv);
 	}
-	
+
 	Window_Free();
 	return 0;
 }
@@ -58,7 +58,7 @@ int main(int argc, char** argv) {
 *#########################################################################################################################*/
 cc_uint64 Stopwatch_ElapsedMicroseconds(cc_uint64 beg, cc_uint64 end) {
 	if (end < beg) return 0;
-	
+
 	cc_uint64 delta = end - beg;
 	return TIMER_MICROS_LL(delta);
 }
@@ -103,7 +103,7 @@ void Platform_EncodePath(cc_filepath* dst, const cc_string* path) {
 		int idx = String_IndexOf(path, '/');
 		if (idx >= 0) path_ = String_UNSAFE_SubstringAt(&path_, idx + 1);
 	}
-	
+
 	Mem_Copy(str, root_path.buffer, root_path.length);
 	str += root_path.length;
 	String_EncodeUtf8(str, &path_);
@@ -208,8 +208,8 @@ cc_result File_Length(cc_file file, cc_uint32* len) {
 *--------------------------------------------------------Threading--------------------------------------------------------*
 *#########################################################################################################################*/
 // !!! NOTE: PSP uses cooperative multithreading (not preemptive multithreading) !!!
-void Thread_Sleep(cc_uint32 milliseconds) { 
-	wait_ms(milliseconds); 
+void Thread_Sleep(cc_uint32 milliseconds) {
+	wait_ms(milliseconds);
 }
 
 
@@ -219,19 +219,19 @@ void Thread_Sleep(cc_uint32 milliseconds) {
 // See src/n64sys.c
 static void DisableFpuExceptions(void) {
     uint32_t fcr31 = C1_FCR31();
-    
+
     fcr31 &= ~(C1_ENABLE_OVERFLOW | C1_ENABLE_UNDERFLOW | C1_ENABLE_INEXACT_OP);
     fcr31 |= C1_ENABLE_DIV_BY_0 | C1_ENABLE_INVALID_OP;
     fcr31 |= C1_FCR31_FS; // flush denormals to zero
 
-    C1_WRITE_FCR31(fcr31);	
+    C1_WRITE_FCR31(fcr31);
 }
 
 void Platform_Init(void) {
 	debug_init_isviewer();
 	debug_init_usblog();
 	DisableFpuExceptions();
-	
+
 	dfs_init(DFS_DEFAULT_LOCATION);
 	timer_init();
 	rtc_init();
@@ -292,4 +292,3 @@ static cc_result GetMachineID(cc_uint32* key) {
 cc_result Platform_GetEntropy(void* data, int len) {
 	return ERR_NOT_SUPPORTED;
 }
-

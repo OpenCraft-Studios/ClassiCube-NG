@@ -11,7 +11,7 @@
 #include "../Stream.h"
 #include "../ExtMath.h"
 #include "../Funcs.h"
-#include "../Window.h"
+#include <Window.h>
 #include "../Utils.h"
 #include "../Errors.h"
 #include "../Options.h"
@@ -58,10 +58,10 @@ cc_uint8 Platform_Flags = PLAT_FLAG_SINGLE_PROCESS | PLAT_FLAG_APP_EXIT;
 
 int main(int argc, char** argv) {
 	SetupProgram(argc, argv);
-	while (Window_Main.Exists) { 
+	while (Window_Main.Exists) {
 		RunProgram(argc, argv);
 	}
-	
+
 	Window_Free();
 	return 0;
 }
@@ -157,7 +157,7 @@ static void LogNocash(const char* msg, int len) {
     // Can only be up to 120 bytes total
 	char buffer[120];
 	len = min(len, 119);
-	
+
 	Mem_Copy(buffer, msg, len);
 	buffer[len] = '\0';
 	nocashWrite(buffer, len + 1);
@@ -177,7 +177,7 @@ TimeMS DateTime_CurrentUTC(void) {
 }
 
 void DateTime_CurrentLocal(struct cc_datetime* t) {
-	struct timeval cur; 
+	struct timeval cur;
 	struct tm loc_time;
 	gettimeofday(&cur, NULL);
 	localtime_r(&cur.tv_sec, &loc_time);
@@ -208,7 +208,7 @@ static void DumpStackRow(cc_uintptr addr) {
 	cc_uintptr dtcm = (cc_uintptr)__dtcm_start;
     if (addr < dtcm || end > dtcm + 0x4000) return;
 
-	for (; addr < end; addr++) 
+	for (; addr < end; addr++)
 	{
 		cc_uint8* ptr = (cc_uint8*)addr;
 		String_AppendHex(&msg, *ptr);
@@ -222,7 +222,7 @@ static void DumpStack(cc_uintptr sp) {
 	cc_uintptr addr = sp - 3 * STACK_ROW;
 	Platform_Log1("STACK from %x:", &addr);
 
-	for (int i = 0; i < 5 * STACK_ROW; i += STACK_ROW) 
+	for (int i = 0; i < 5 * STACK_ROW; i += STACK_ROW)
 	{
 		DumpStackRow(addr + i);
 	}
@@ -269,7 +269,7 @@ static void CrashHandler(void) {
 	for (;;) { }
 }
 
-void CrashHandler_Install(void) { 
+void CrashHandler_Install(void) {
 	setExceptionHandler(CrashHandler);
 }
 
@@ -277,7 +277,7 @@ void CrashHandler_DumpRegisters(void* ctx, cc_string* str) {
 	// TODO Register dumping not implemented
 }
 
-// __attribute__ ((target("arm"))) 
+// __attribute__ ((target("arm")))
 void Process_Abort2(cc_result result, const char* raw_msg) {
 	crash_msg = raw_msg;
 
@@ -321,7 +321,7 @@ cc_result Directory_Create2(const cc_filepath* path) {
 int File_Exists(const cc_filepath* path) {
 	if (!fat_available) return false;
 	Platform_Log1("Check %c", path->buffer);
-	
+
 	int attribs = FAT_getAttr(path->buffer);
 	return attribs >= 0 && (attribs & ATTR_DIRECTORY) == 0;
 }
@@ -425,7 +425,7 @@ static int LoadFatFilesystem(void* arg) {
 static void MountFilesystem(void) {
 	LoadFatFilesystem(NULL);
 	return;
-	
+
 	cothread_t thread = cothread_create(LoadFatFilesystem, NULL, 0, 0);
 	// If running with DSi mode in melonDS and the internal SD card is enabled, then
 	//  fatInitDefault gets stuck in sdmmc_ReadSectors - because the fifoWaitValue32Async will never return
@@ -436,12 +436,12 @@ static void MountFilesystem(void) {
 		LoadFatFilesystem(NULL);
 		return;
 	}
-	
+
 	for (int i = 0; i < 1000; i++)
 	{
 		cothread_yield();
 		if (cothread_has_joined(thread)) return;
-		
+
 		swiDelay(500);
 	}
 	Platform_LogConst("Gave up after 1000 tries");
@@ -450,13 +450,13 @@ static void MountFilesystem(void) {
 static void InitFilesystem(void) {
 	MountFilesystem();
 	char* dir = fatGetDefaultCwd();
-	
+
 	if (dir) {
 		Platform_Log1("CWD: %c", dir);
 		root_path.buffer = dir;
 		root_path.length = String_Length(dir);
 	}
-	
+
 	Platform_ReadonlyFilesystem = !fat_available;
 	if (fat_available) return;
 	Platform_Log1("** FAILED TO MOUNT FILESYSTEM (error %i) **", &fat_error);
@@ -467,7 +467,7 @@ static void InitFilesystem(void) {
 *--------------------------------------------------------Threading--------------------------------------------------------*
 *#########################################################################################################################*/
 // !!! NOTE: PSP uses cooperative multithreading (not preemptive multithreading) !!!
-void Thread_Sleep(cc_uint32 milliseconds) { 
+void Thread_Sleep(cc_uint32 milliseconds) {
 	swiDelay(8378 * milliseconds); // TODO probably wrong
 }
 
@@ -524,7 +524,7 @@ static cc_bool net_supported = true;
 cc_bool SockAddr_ToString(const cc_sockaddr* addr, cc_string* dst) {
 	struct sockaddr_in* addr4 = (struct sockaddr_in*)addr->data;
 
-	if (addr4->sin_family == AF_INET) 
+	if (addr4->sin_family == AF_INET)
 		return IPv4_ToString(&addr4->sin_addr, &addr4->sin_port, dst);
 	return false;
 }
@@ -539,7 +539,7 @@ static cc_bool ParseIPv4(const cc_string* ip, int port, cc_sockaddr* dst) {
 	addr4->sin_addr.s_addr = ip_addr;
 	addr4->sin_family      = AF_INET;
 	addr4->sin_port        = SockAddr_EncodePort(port);
-		
+
 	dst->size = sizeof(*addr4);
 	return true;
 }
@@ -552,17 +552,17 @@ static cc_result ParseHost(const char* host, int port, cc_sockaddr* addrs, int* 
 	struct hostent* res = gethostbyname(host);
 	struct sockaddr_in* addr4;
 	int i;
-	
+
 	if (!net_supported) return ERR_NO_NETWORKING;
 	// avoid confusion with SSL error codes
 	// e.g. FFFF FFF7 > FF00 FFF7
 	if (!res) return -0xFF0000 + errno;
-	
+
 	// Must have at least one IPv4 address
 	if (res->h_addrtype != AF_INET) return ERR_INVALID_ARGUMENT;
 	if (!res->h_addr_list)          return ERR_INVALID_ARGUMENT;
 
-	for (i = 0; i < SOCKET_MAX_ADDRS; i++) 
+	for (i = 0; i < SOCKET_MAX_ADDRS; i++)
 	{
 		char* src_addr = res->h_addr_list[i];
 		if (!src_addr) break;
@@ -607,14 +607,14 @@ cc_result Socket_Connect(cc_socket s, const void* addr, int addrSize) {
 cc_result Socket_Read(cc_socket s, cc_uint8* data, cc_uint32 count, cc_uint32* modified) {
 	int res = recv(s, data, count, 0);
 	if (res < 0) { *modified = 0; return errno; }
-	
+
 	*modified = res; return 0;
 }
 
 cc_result Socket_Write(cc_socket s, const cc_uint8* data, cc_uint32 count, cc_uint32* modified) {
 	int res = send(s, data, count, 0);
 	if (res < 0) { *modified = 0; return errno; }
-	
+
 	*modified = res; return 0;
 }
 
@@ -628,15 +628,15 @@ cc_result Socket_Poll(cc_socket s, int timeoutMS, int mode, cc_bool* success) {
 
 	FD_ZERO(&set);
 	FD_SET(s, &set);
-	
+
 	if (mode == SOCKET_POLL_READ) {
 		res = select(s + 1, &set, NULL, NULL, &time);
 	} else {
 		res = select(s + 1, NULL, &set, NULL, &time);
 	}
-	
+
 	if (res < 0) { *success = false; return errno; }
-	*success = FD_ISSET(s, &set) != 0; 
+	*success = FD_ISSET(s, &set) != 0;
 	return 0;
 }
 
@@ -656,7 +656,7 @@ static void LogWifiStatus(int status) {
 		case ASSOCSTATUS_CANNOTCONNECT:
 			conCurrentPalette = 0b1100;
 			Platform_LogConst("Wifi: FAILED TO CONNECT"); break;
-		default: 
+		default:
 			Platform_Log1("Wifi: status = %i", &status); break;
 	}
 	conCurrentPalette = 0b1111;
@@ -665,7 +665,7 @@ static void LogWifiStatus(int status) {
 #define VSYNCS_PER_SEC 60
 static void InitNetworking(void) {
     if (!Wifi_InitDefault(INIT_ONLY | WIFI_ATTEMPT_DSI_MODE)) {
-        Platform_LogConst("Initing WIFI failed"); 
+        Platform_LogConst("Initing WIFI failed");
 		net_supported = false; return;
     }
     Wifi_AutoConnect();
@@ -673,7 +673,7 @@ static void InitNetworking(void) {
 
     for (int i = 0; i < VSYNCS_PER_SEC * 10; i++)
     {
-        int status = Wifi_AssocStatus();	
+        int status = Wifi_AssocStatus();
 		int do_log = status != last_status || ((i % VSYNCS_PER_SEC) == 0);
 
 		if (do_log) LogWifiStatus(status);
@@ -755,4 +755,3 @@ static cc_result GetMachineID(cc_uint32* key) {
 cc_result Platform_GetEntropy(void* data, int len) {
 	return ERR_NOT_SUPPORTED;
 }
-

@@ -8,7 +8,7 @@
 #include "../Stream.h"
 #include "../ExtMath.h"
 #include "../Funcs.h"
-#include "../Window.h"
+#include <Window.h>
 #include "../Utils.h"
 #include "../Errors.h"
 #include "../PackedCol.h"
@@ -62,10 +62,10 @@ SYS_PROCESS_PARAM(1001, 256 * 1024); // 256kb stack size
 
 int main(int argc, char** argv) {
 	SetupProgram(argc, argv);
-	while (Window_Main.Exists) { 
+	while (Window_Main.Exists) {
 		RunProgram(argc, argv);
 	}
-	
+
 	Window_Free();
 	return 0;
 }
@@ -87,7 +87,7 @@ TimeMS DateTime_CurrentUTC(void) {
 }
 
 void DateTime_CurrentLocal(struct cc_datetime* t) {
-	time_t cur_sec; 
+	time_t cur_sec;
 	struct tm loc_time;
 
 	u64 sec, nsec;
@@ -110,7 +110,7 @@ void DateTime_CurrentLocal(struct cc_datetime* t) {
 *#########################################################################################################################*/
 #define NS_PER_SEC 1000000000ULL
 
-cc_uint64 Stopwatch_Measure(void) { 
+cc_uint64 Stopwatch_Measure(void) {
 	u64 sec, nsec;
 	sysGetCurrentTime(&sec, &nsec);
 	return sec * NS_PER_SEC + nsec;
@@ -172,11 +172,11 @@ cc_result Directory_Enum(const cc_string* dirPath, void* obj, Directory_EnumCall
 		src = entry.d_name;
 		if (src[0] == '.' && src[1] == '\0') continue;
 		if (src[0] == '.' && src[1] == '.' && src[2] == '\0') continue;
-	
+
 		String_InitArray(path, pathBuffer);
 		String_Format1(&path, "%s/", dirPath);
-		
-		int len = String_Length(src);	
+
+		int len = String_Length(src);
 		String_AppendUtf8(&path, src, len);
 
 		int is_dir = entry.d_type == DT_DIR;
@@ -189,10 +189,10 @@ cc_result Directory_Enum(const cc_string* dirPath, void* obj, Directory_EnumCall
 
 static cc_result File_Do(cc_file* file, const char* path, int mode) {
 	int fd = -1;
-	
+
 	int access = S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH;
 	int res    = sysLv2FsOpen(path, mode, &fd, access, NULL, 0);
-	
+
 	if (res) {
 		*file = -1; return res;
 	} else {
@@ -215,7 +215,7 @@ cc_result File_OpenOrCreate(cc_file* file, const cc_filepath* path) {
 cc_result File_Read(cc_file file, void* data, cc_uint32 count, cc_uint32* bytesRead) {
 	u64 read = 0;
 	int res  = sysLv2FsRead(file, data, count, &read);
-	
+
 	*bytesRead = read;
 	return res;
 }
@@ -223,7 +223,7 @@ cc_result File_Read(cc_file file, void* data, cc_uint32 count, cc_uint32* bytesR
 cc_result File_Write(cc_file file, const void* data, cc_uint32 count, cc_uint32* bytesWrote) {
 	u64 wrote = 0;
 	int res   = sysLv2FsWrite(file, data, count, &wrote);
-	
+
 	*bytesWrote = wrote;
 	return res;
 }
@@ -241,7 +241,7 @@ cc_result File_Seek(cc_file file, int offset, int seekType) {
 cc_result File_Position(cc_file file, cc_uint32* pos) {
 	u64 position = 0;
 	int res = sysLv2FsLSeek64(file, 0, SEEK_CUR, &position);
-	
+
 	*pos = position;
 	return res;
 }
@@ -249,7 +249,7 @@ cc_result File_Position(cc_file file, cc_uint32* pos) {
 cc_result File_Length(cc_file file, cc_uint32* len) {
 	sysFSStat st;
 	int res = sysLv2FsFStat(file, &st);
-	
+
 	*len = st.st_size;
 	return res;
 }
@@ -258,18 +258,18 @@ cc_result File_Length(cc_file file, cc_uint32* len) {
 /*########################################################################################################################*
 *--------------------------------------------------------Threading--------------------------------------------------------*
 *#########################################################################################################################*/
-void Thread_Sleep(cc_uint32 milliseconds) { 
-	sysUsleep(milliseconds * 1000); 
+void Thread_Sleep(cc_uint32 milliseconds) {
+	sysUsleep(milliseconds * 1000);
 }
 
 static void ExecThread(void* param) {
-	((Thread_StartFunc)param)(); 
+	((Thread_StartFunc)param)();
 }
 
 void Thread_Run(void** handle, Thread_StartFunc func, int stackSize, const char* name) {
 	sys_ppu_thread_t* thread = (sys_ppu_thread_t*)Mem_Alloc(1, sizeof(sys_ppu_thread_t), "thread");
 	*handle = thread;
-	
+
 	int res = sysThreadCreate(thread, ExecThread, (void*)func,
 			0, stackSize, THREAD_JOINABLE, name);
 	if (res) Process_Abort2(res, "Creating thread");
@@ -295,12 +295,12 @@ void Thread_Join(void* handle) {
 *-----------------------------------------------------Synchronisation-----------------------------------------------------*
 *#########################################################################################################################*/
 void* Mutex_Create(const char* name) {
-	sys_mutex_attr_t attr;	
+	sys_mutex_attr_t attr;
 	sysMutexAttrInitialize(attr);
 
 	cc_string str = String_FromReadonly(name);
 	String_CopyToRaw(attr.name, sizeof(attr.name) - 1, &str);
-	
+
 	sys_mutex_t* mutex = (sys_mutex_t*)Mem_Alloc(1, sizeof(sys_mutex_t), "mutex");
 	int res = sysMutexCreate(mutex, &attr);
 	if (res) Process_Abort2(res, "Creating mutex");
@@ -333,11 +333,11 @@ void* Waitable_Create(const char* name) {
 
 	cc_string str = String_FromReadonly(name);
 	String_CopyToRaw(attr.name, sizeof(attr.name) - 1, &str);
-	
+
 	sys_sem_t* sem = (sys_sem_t*)Mem_Alloc(1, sizeof(sys_sem_t), "waitable");
 	int res = sysSemCreate(sem, &attr, 0, 1000000);
 	if (res) Process_Abort2(res, "Creating waitable");
-	
+
 	return sem;
 }
 
@@ -374,7 +374,7 @@ void Waitable_WaitFor(void* handle, cc_uint32 milliseconds) {
 cc_bool SockAddr_ToString(const cc_sockaddr* addr, cc_string* dst) {
 	struct sockaddr_in* addr4 = (struct sockaddr_in*)addr->data;
 
-	if (addr4->sin_family == AF_INET) 
+	if (addr4->sin_family == AF_INET)
 		return IPv4_ToString(&addr4->sin_addr, &addr4->sin_port, dst);
 	return false;
 }
@@ -387,7 +387,7 @@ static cc_bool ParseIPv4(const cc_string* ip, int port, cc_sockaddr* dst) {
 	addr4->sin_addr.s_addr = ip_addr;
 	addr4->sin_family      = AF_INET;
 	addr4->sin_port        = SockAddr_EncodePort(port);
-		
+
 	dst->size = sizeof(*addr4);
 	return true;
 }
@@ -400,16 +400,16 @@ static cc_result ParseHost(const char* host, int port, cc_sockaddr* addrs, int* 
 	struct net_hostent* res = netGetHostByName(host);
 	struct sockaddr_in* addr4;
 	if (!res) return net_h_errno;
-	
+
 	// Must have at least one IPv4 address
 	if (res->h_addrtype != AF_INET) return ERR_INVALID_ARGUMENT;
 	if (!res->h_addr_list)          return ERR_INVALID_ARGUMENT;
-	
+
 	// each address pointer is only 4 bytes long
 	u32* addr_list = (u32*)res->h_addr_list;
 	int i;
-	
-	for (i = 0; i < SOCKET_MAX_ADDRS; i++) 
+
+	for (i = 0; i < SOCKET_MAX_ADDRS; i++)
 	{
 		char* src_addr = uint_to_ptr(addr_list[i]);
 		if (!src_addr) break;
@@ -453,14 +453,14 @@ cc_result Socket_Connect(cc_socket s, const void* addr, int addrSize) {
 cc_result Socket_Read(cc_socket s, cc_uint8* data, cc_uint32 count, cc_uint32* modified) {
 	int res = netRecv(s, data, count, 0);
 	if (res < 0) return net_errno;
-	
+
 	*modified = res; return 0;
 }
 
 cc_result Socket_Write(cc_socket s, const cc_uint8* data, cc_uint32 count, cc_uint32* modified) {
 	int res = netSend(s, data, count, 0);
 	if (res < 0) return net_errno;
-	
+
 	*modified = res; return 0;
 }
 
@@ -470,9 +470,9 @@ cc_result Socket_Poll(cc_socket s, int timeoutMS, int mode, cc_bool* success) {
 
 	pfd.fd     = s;
 	pfd.events = mode == SOCKET_POLL_READ ? POLLIN : POLLOUT;
-	
+
 	if (netPoll(&pfd, 1, timeoutMS) < 0) return net_errno;
-	
+
 	/* to match select, closed socket still counts as readable */
 	flags    = mode == SOCKET_POLL_READ ? (POLLIN | POLLHUP) : POLLOUT;
 	*success = (pfd.revents & flags) != 0;
@@ -500,7 +500,7 @@ static int InitNetworking(void) {
 void Platform_Init(void) {
 	int res = InitNetworking();
 	if (res) Platform_Log1("Error setting up network: %i", &res);
-	
+
 	cc_filepath* root = FILEPATH_RAW(root_path.buffer);
 	Directory_Create2(root);
 }

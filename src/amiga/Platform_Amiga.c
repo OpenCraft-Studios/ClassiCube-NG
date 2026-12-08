@@ -11,7 +11,7 @@
 #include "../ExtMath.h"
 #include "../SystemFonts.h"
 #include "../Funcs.h"
-#include "../Window.h"
+#include <Window.h>
 #include "../Utils.h"
 #include "../Errors.h"
 #include "../PackedCol.h"
@@ -131,9 +131,9 @@ cc_uint64 Stopwatch_ElapsedMicroseconds(cc_uint64 beg, cc_uint64 end) {
 void Platform_EncodePath(cc_filepath* dst, const cc_string* path) {
 	char* buf = dst->buffer;
 	char* str = dst->buffer;
-	
+
 	// Amiga OS uses : to separate directories
-	for (int i = 0; i < path->length; i++) 
+	for (int i = 0; i < path->length; i++)
 	{
 		char c = (char)path->buffer[i];
 		if (c == '/') c = ':';
@@ -222,7 +222,7 @@ cc_result Process_StartGame2(const cc_string* args, int numArgs) {
 	return SetGameArgs(args, numArgs);
 }
 
-void Process_Exit(cc_result code) { 
+void Process_Exit(cc_result code) {
 	Exit(code);
     for(;;) { }
 }
@@ -242,4 +242,3 @@ void Platform_Init(void) {
 	SysBase = *((struct Library **)4UL);
 	DOSBase = OpenLibrary("dos.library", 0);
 }
-

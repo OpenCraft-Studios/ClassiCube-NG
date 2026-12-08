@@ -4,7 +4,7 @@
 #if CC_GFX_BACKEND == CC_GFX_BACKEND_SOFTGPU
 #include "_GraphicsBase.h"
 #include "Errors.h"
-#include "Window.h"
+#include <Window.h>
 
 static cc_bool faceCulling;
 static int fb_width, fb_height;

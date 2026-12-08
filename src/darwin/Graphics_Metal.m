@@ -4,7 +4,7 @@
 #if CC_GFX_BACKEND == CC_GFX_BACKEND_METAL
 #include "../_GraphicsBase.h"
 #include "../Errors.h"
-#include "../Window.h"
+#include <Window.h>
 #include <QuartzCore/CAMetalLayer.h>
 #include <Metal/Metal.h>
 

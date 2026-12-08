@@ -10,7 +10,7 @@
 #include "../Stream.h"
 #include "../ExtMath.h"
 #include "../Funcs.h"
-#include "../Window.h"
+#include <Window.h>
 #include "../Utils.h"
 #include "../Errors.h"
 #include "../Options.h"
@@ -42,10 +42,10 @@ cc_uint8 Platform_Flags = PLAT_FLAG_SINGLE_PROCESS | PLAT_FLAG_APP_EXIT;
 
 int main(void) {
 	SetupProgram(0, NULL);
-	while (Window_Main.Exists) { 
+	while (Window_Main.Exists) {
 		RunProgram(0, NULL);
 	}
-	
+
 	Window_Free();
 	return 0;
 }
@@ -140,7 +140,7 @@ cc_uint64 Stopwatch_ElapsedMicroseconds(cc_uint64 beg, cc_uint64 end) {
 void Thread_Sleep(cc_uint32 milliseconds) {
 	// TODO sleep a bit
 	cc_uint32 cycles = 26846 * milliseconds;
-	
+
 	for (cc_uint32 i = 0; i < cycles; i++)
 	{
 		__asm__ volatile ("nop;");

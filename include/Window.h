@@ -1,12 +1,8 @@
-#ifndef CC_WINDOW_H
-#define CC_WINDOW_H
+// Copyright (c) 2027, OpenCraft Studios
+// SPDX-License-Identifier: BSD-3-Clause
+#pragma once
 #include <Core.h>
 CC_BEGIN_HEADER
-
-/*
-Abstracts interaction with a windowing system (creating window, moving cursor, etc)
-Copyright 2014-2025 ClassiCube | Licensed under BSD-3
-*/
 
 struct Bitmap;
 struct DynamicLibSym;
@@ -258,4 +254,3 @@ void GLContext_GetApiInfo(cc_string* info);
 void VirtualDialog_Show(const char* title, const char* msg, cc_bool oneshot);
 
 CC_END_HEADER
-#endif
