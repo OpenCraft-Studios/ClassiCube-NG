@@ -1,15 +1,7 @@
-#ifndef CC_STRING_H
-#define CC_STRING_H
+// Copyright (c) 2027, OpenCraft Studios
+// SPDX-License-Identifier: BSD-3-Clause
+#pragma once
 #include "Core.h"
-CC_BEGIN_HEADER
-
-/* 
-Provides various string related operations
-   Also provides conversions betweens strings and numbers
-   Also provides converting code page 437 indices to/from unicode
-   Also provides wrapping a single line of text into multiple lines
-Copyright 2014-2025 ClassiCube | Licensed under BSD-3
-*/
 
 #define STRING_INT_CHARS 24
 /* Converts a character from A-Z to a-z, otherwise is left untouched. */
@@ -18,9 +10,16 @@ Copyright 2014-2025 ClassiCube | Licensed under BSD-3
 /* Constant string that points to NULL and has 0 length. */
 /* NOTE: Do NOT modify the contents of this string! */
 extern const cc_string String_Empty;
-/* Constructs a string from the given arguments. */
+
+/**
+ * @returns string from the given arguments
+ */
 static CC_INLINE cc_string String_Init(STRING_REF char* buffer, int length, int capacity) {
-	cc_string s; s.buffer = buffer; s.length = length; s.capacity = capacity; return s;
+	cc_string s;
+	s.buffer = buffer;
+	s.length = (uint16_t) length;
+	s.capacity = (uint16_t) capacity;
+	return s;
 }
 
 /* Counts number of characters until a '\0' is found, up to capacity. */
@@ -29,9 +28,9 @@ CC_API int String_CalcLen(const char* raw, int capacity);
 int String_Length(const char* raw);
 
 /* Constructs a string from a compile time string constant */
-#define String_FromConst(text) { (char*)(text), (sizeof(text) - 1), (sizeof(text) - 1)}
+#define String_FromConst(text) ((cc_string){ (char*)(text), (sizeof(text) - 1), (sizeof(text) - 1) })
 /* Constructs a string from a compile time array */
-#define String_FromArray(buffer) { buffer, 0, sizeof(buffer)}
+#define String_FromArray(buffer) ((cc_string){ buffer, 0, sizeof(buffer) })
 
 /* Constructs a string from a (maybe null terminated) buffer. */
 CC_NOINLINE cc_string String_FromRaw(STRING_REF char* buffer, int capacity);
@@ -41,11 +40,26 @@ CC_API cc_string String_FromReadonly(STRING_REF const char* buffer);
 #define String_FromRawArray(buffer) String_FromRaw(buffer, sizeof(buffer))
 
 /* Constructs a string from a compile time array (leaving 1 byte of room for null terminator) */
-#define String_NT_Array(buffer) { buffer, 0, (sizeof(buffer) - 1)}
-/* Initialises a string from a compile time array. */
-#define String_InitArray(str, buffr) str.buffer = buffr; str.length = 0; str.capacity = sizeof(buffr);
-/* Initialises a string from a compile time array. (leaving 1 byte of room for null terminator) */
-#define String_InitArray_NT(str, buffr) str.buffer = buffr; str.length = 0; str.capacity = sizeof(buffr) - 1;
+#define String_NT_Array(buffer) ((cc_string){ buffer, 0, (sizeof(buffer) - 1)})
+
+/**
+ * @returns string from a compile time array
+ */
+#define String_InitArray(str, buffer_) do { \
+		str.buffer = buffer_; \
+		str.length = 0; \
+		str.capacity = sizeof(buffer_); \
+	} while(0)
+
+/*
+ * @returns string from a compile time array
+ * (leaving 1 byte of room for the null terminator)
+ */
+#define String_InitArray_NT(str, buffer_) do { \
+		str.buffer = buffer_; \
+		str.length = 0; \
+		str.capacity = sizeof(buffer_) - 1; \
+	} while(0)
 
 /* Sets length of dst to 0, then appends all characters in src. */
 CC_API void String_Copy(cc_string* dst, const cc_string* src);
@@ -159,7 +173,7 @@ CC_API int String_Compare(const cc_string* a, const cc_string* b);
 
 /* String_Format is provided for formatting strings (similiar to printf)
 Supported specifiers for string formatting:
-  TYPE  |  ARGUMENT |        EXAMPLE 
+  TYPE  |  ARGUMENT |        EXAMPLE
 %b      | cc_uint8  | format(%b, 46) = "46"
 %i      | int       | format(%i, -5) = "-5"
 %f[0-9] | float     | format(%f2, 321.3519) = "321.35"
@@ -169,7 +183,7 @@ Supported specifiers for string formatting:
 %s      | cc_string | format(%s, {"ABCD", 2, 4}) = "AB"
 %r      | char      | format(%r, 47) = "\"
 %x      | cc_uintptr| format(%x, 31) = "000000000000002F"
-%h      | cc_uint32 | format(%h, 11) = "0000000B" 
+%h      | cc_uint32 | format(%h, 11) = "0000000B"
 */
 
 /* See String_Format4 */
@@ -274,4 +288,3 @@ int  WordWrap_GetBackLength(const cc_string* text, int index);
 int  WordWrap_GetForwardLength(const cc_string* text, int index);
 
 CC_END_HEADER
-#endif
