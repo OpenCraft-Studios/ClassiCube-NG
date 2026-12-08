@@ -2,7 +2,7 @@
 #include "../ExtMath.h"
 #include "../SystemFonts.h"
 #include "../Funcs.h"
-#include "../Window.h"
+#include <Window.h>
 #include "../Utils.h"
 #include "../Errors.h"
 #include "../Game.h"
@@ -291,7 +291,7 @@ cc_result Socket_Connect(cc_socket s, const void* addr, int addrSize) {
 
 extern int interop_SocketRecv(int sock, void* data, int len);
 cc_result Socket_Read(cc_socket s, cc_uint8* data, cc_uint32 count, cc_uint32* read) {
-	int res; 
+	int res;
 	*read = 0;
 
 	// interop_SocketRecv only reads one WebSocket frame at most, hence call it multiple times
@@ -479,4 +479,3 @@ EMSCRIPTEN_KEEPALIVE void main_phase1(void) {
 
 // Asynchronous callback after IndexedDB is loaded
 EMSCRIPTEN_KEEPALIVE void main_phase2(void) { web_main(); }
-

@@ -9,7 +9,7 @@
 #include "../Stream.h"
 #include "../ExtMath.h"
 #include "../Funcs.h"
-#include "../Window.h"
+#include <Window.h>
 #include "../Utils.h"
 #include "../Errors.h"
 #include "../Options.h"
@@ -57,10 +57,10 @@ int main(int argc, char** argv) {
 	Platform_Log1("Memheap size: %i bytes", &heap_size);
 
 	SetupProgram(argc, argv);
-	while (Window_Main.Exists) { 
+	while (Window_Main.Exists) {
 		RunProgram(argc, argv);
 	}
-	
+
 	Window_Free();
 	return 0;
 }
@@ -73,7 +73,7 @@ void Platform_Log(const char* msg, int len) {
 	char tmp[2048 + 1];
 	len = min(len, 2048);
 	Mem_Copy(tmp, msg, len); tmp[len] = '\0';
-	
+
 	printf("%s\n", tmp);
 }
 
@@ -167,7 +167,7 @@ cc_result File_Close(cc_file file) {
 	return ERR_NOT_SUPPORTED;
 }
 
-cc_result File_Seek(cc_file file, int offset, int seekType) {	
+cc_result File_Seek(cc_file file, int offset, int seekType) {
 	return ERR_NOT_SUPPORTED;
 }
 
@@ -237,4 +237,3 @@ static cc_result GetMachineID(cc_uint32* key) {
 cc_result Platform_GetEntropy(void* data, int len) {
 	return ERR_NOT_SUPPORTED;
 }
-

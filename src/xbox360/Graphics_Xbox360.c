@@ -2,7 +2,7 @@
 #define CC_SCRATCH_VBS_ARE_DYNAMIC
 #include "../_GraphicsBase.h"
 #include "../Errors.h"
-#include "../Window.h"
+#include <Window.h>
 
 #include <xsdk/gpu.h>
 #include <xsdk/present.h>
@@ -14,8 +14,8 @@ static XsdkShader vs_tex, vs_col, vs_oft;
 static XsdkShader ps_tex, ps_col;
 
 #define SAMPLER_0       0
-#define MVP_CONST_INDEX 0 
-#define MVP_CONST_COUNT 4 // each slot is 4 floats/1 vec4 
+#define MVP_CONST_INDEX 0
+#define MVP_CONST_COUNT 4 // each slot is 4 floats/1 vec4
 #define OFT_CONST_INDEX 4
 #define OFT_CONST_COUNT 5
 
@@ -34,7 +34,7 @@ static void CreatePixelShader(XsdkShader* shdr, const XsdkBuiltShader* src) {
 	if (!NT_SUCCESS(status)) Process_Abort2(status, "loading pixel shader");
 }
 
-static void CreateVertexShader(XsdkShader* shdr, const XsdkBuiltShader* src, int stride, 
+static void CreateVertexShader(XsdkShader* shdr, const XsdkBuiltShader* src, int stride,
 								const XsdkVertexElement* attribs, uint32_t num_attribs) {
 	uint32_t status = xsdk_shader_load(shdr, src->container, src->container_bytes);
 	if (!NT_SUCCESS(status)) Process_Abort2(status, "loading vertex shader");
@@ -48,11 +48,11 @@ static void LoadShaders(void) {
 	CreatePixelShader(&ps_tex, &ps_textured_frag);
 	CreatePixelShader(&ps_col, &ps_coloured_frag);
 
-	CreateVertexShader(&vs_oft, &vs_offset_vert, SIZEOF_VERTEX_TEXTURED, 
+	CreateVertexShader(&vs_oft, &vs_offset_vert, SIZEOF_VERTEX_TEXTURED,
 						textured_layout, Array_Elems(textured_layout));
-	CreateVertexShader(&vs_tex, &vs_textured_vert, SIZEOF_VERTEX_TEXTURED, 
+	CreateVertexShader(&vs_tex, &vs_textured_vert, SIZEOF_VERTEX_TEXTURED,
 						textured_layout, Array_Elems(textured_layout));
-	CreateVertexShader(&vs_col, &vs_coloured_vert, SIZEOF_VERTEX_COLOURED, 
+	CreateVertexShader(&vs_col, &vs_coloured_vert, SIZEOF_VERTEX_COLOURED,
 						coloured_layout, Array_Elems(coloured_layout));
 }
 
@@ -60,12 +60,12 @@ static GfxResourceID white_square;
 static XsdkSamplerState sampler_state;
 
 static void AllocResources(void) {
-	const XsdkSampler sampler = { 
+	const XsdkSampler sampler = {
 		.mag_filter = XSDK_FILTER_POINT,
 		.min_filter = XSDK_FILTER_POINT,
 		.mip_filter = XSDK_FILTER_POINT,
 		.address_u  = XSDK_ADDRESS_WRAP,
-		.address_v  = XSDK_ADDRESS_WRAP 
+		.address_v  = XSDK_ADDRESS_WRAP
 	};
 	xsdk_texture_sampler_state(&sampler_state, &sampler);
 
@@ -99,7 +99,7 @@ void Gfx_Free(void) {
 	Gfx_FreeState();
 }
 
-static void Gfx_FreeState(void) { 
+static void Gfx_FreeState(void) {
 	FreeDefaultResources();
 }
 
@@ -267,7 +267,7 @@ static void FlushLockedVb(GfxResourceID vb) {
 	cc_uint32* dst  = (cc_uint32*)vb;
 	int count_words = locked_size / 4;
 
-	for (int i = 0; i < count_words; i++) 
+	for (int i = 0; i < count_words; i++)
 	{
 		uint32_t word;
 		__builtin_memcpy(&word, &src[i], 4);
@@ -294,7 +294,7 @@ void Gfx_UnlockVb(GfxResourceID vb) {
 *#########################################################################################################################*/
 #define PRIM_TYPE_LINELIST  2
 #define PRIM_TYPE_QUADLIST 13
-static cc_uint32 gpu_vb_addr; 
+static cc_uint32 gpu_vb_addr;
 
 static void UpdateShader(void);
 static void SetVertexFormat(VertexFormat fmt) { UpdateShader(); }
@@ -333,7 +333,7 @@ static struct Vec4 texOffset;
 void Gfx_LoadMatrix(MatrixType type, const struct Matrix* matrix) {
 	struct Matrix* dst = type == MATRIX_PROJ ? &_proj : &_view;
 	*dst = *matrix;
-	
+
 	Matrix_Mul(&_mvp, &_view, &_proj);
 	xsdk_gpu_set_vertex_constants(MVP_CONST_INDEX, &_mvp.row1.x, MVP_CONST_COUNT);
 }
@@ -397,7 +397,7 @@ static void UpdateShader(void) {
 	int colored = gfx_format == VERTEX_FORMAT_COLOURED;
 	XsdkShader* vs = colored ? &vs_col : ((texOffset.x || texOffset.y) ? &vs_oft : &vs_tex);
 	XsdkShader* ps = colored ? &ps_col : &ps_tex;
-	
+
 	xsdk_gpu_set_shaders(vs, ps);
 	xsdk_built_shader_set_literals(&vs_coloured_vert); // TODO prob wrong
 	//xsdk_built_shader_set_literals(ps);

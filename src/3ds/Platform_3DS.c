@@ -8,7 +8,7 @@
 #include "../Stream.h"
 #include "../ExtMath.h"
 #include "../Funcs.h"
-#include "../Window.h"
+#include <Window.h>
 #include "../Utils.h"
 #include "../Errors.h"
 #include "../PackedCol.h"
@@ -60,10 +60,10 @@ unsigned int __stacksize__ = 256 * 1024;
 
 int main(int argc, char** argv) {
 	SetupProgram(argc, argv);
-	while (Window_Main.Exists) { 
+	while (Window_Main.Exists) {
 		RunProgram(argc, argv);
 	}
-	
+
 	Window_Free();
 	return 0;
 }
@@ -83,7 +83,7 @@ TimeMS DateTime_CurrentUTC(void) {
 }
 
 void DateTime_CurrentLocal(struct cc_datetime* t) {
-	struct timeval cur; 
+	struct timeval cur;
 	struct tm loc_time;
 	gettimeofday(&cur, NULL);
 	localtime_r(&cur.tv_sec, &loc_time);
@@ -101,10 +101,10 @@ cc_uint64 Stopwatch_Measure(void) {
 }
 
 cc_uint64 Stopwatch_ElapsedMicroseconds(cc_uint64 beg, cc_uint64 end) {
-	if (end < beg) return 0;	
+	if (end < beg) return 0;
 	// TODO: This doesn't seem to accurately measure time in Citra.
 	// hopefully it works better on a real 3DS?
-	
+
 	// See CPU_TICKS_PER_USEC in libctru/include/3ds/os.h
 	return (end - beg) * US_PER_SEC / SYSCLOCK_ARM11;
 }
@@ -222,12 +222,12 @@ cc_result File_Length(cc_file file, cc_uint32* len) {
 /*########################################################################################################################*
 *--------------------------------------------------------Threading--------------------------------------------------------*
 *#########################################################################################################################*/
-void Thread_Sleep(cc_uint32 milliseconds) { 
-	svcSleepThread(milliseconds * NS_PER_MS); 
+void Thread_Sleep(cc_uint32 milliseconds) {
+	svcSleepThread(milliseconds * NS_PER_MS);
 }
 
 static void Exec3DSThread(void* param) {
-	((Thread_StartFunc)param)(); 
+	((Thread_StartFunc)param)();
 }
 
 void Thread_Run(void** handle, Thread_StartFunc func, int stackSize, const char* name) {
@@ -298,7 +298,7 @@ void Waitable_WaitFor(void* handle, cc_uint32 milliseconds) {
 cc_bool SockAddr_ToString(const cc_sockaddr* addr, cc_string* dst) {
 	struct sockaddr_in* addr4 = (struct sockaddr_in*)addr->data;
 
-	if (addr4->sin_family == AF_INET) 
+	if (addr4->sin_family == AF_INET)
 		return IPv4_ToString(&addr4->sin_addr, &addr4->sin_port, dst);
 	return false;
 }
@@ -311,7 +311,7 @@ static cc_bool ParseIPv4(const cc_string* ip, int port, cc_sockaddr* dst) {
 	addr4->sin_addr.s_addr = ip_addr;
 	addr4->sin_family      = AF_INET;
 	addr4->sin_port        = SockAddr_EncodePort(port);
-		
+
 	dst->size = sizeof(*addr4);
 	return true;
 }
@@ -330,7 +330,7 @@ static cc_result ParseHost(const char* host, int port, cc_sockaddr* addrs, int* 
 	hints.ai_family   = AF_INET; // TODO: you need this, otherwise resolving dl.dropboxusercontent.com crashes in Citra. probably something to do with IPv6 addresses
 	hints.ai_socktype = SOCK_STREAM;
 	hints.ai_protocol = IPPROTO_TCP;
-	
+
 	String_InitArray(portStr,  portRaw);
 	String_AppendInt(&portStr, port);
 	portRaw[portStr.length] = '\0';
@@ -339,11 +339,11 @@ static cc_result ParseHost(const char* host, int port, cc_sockaddr* addrs, int* 
 	if (res == -NO_DATA) return SOCK_ERR_UNKNOWN_HOST;
 	if (res) return res;
 
-	for (cur = result; cur && i < SOCKET_MAX_ADDRS; cur = cur->ai_next, i++) 
+	for (cur = result; cur && i < SOCKET_MAX_ADDRS; cur = cur->ai_next, i++)
 	{
-		if (!cur->ai_addrlen) break; 
+		if (!cur->ai_addrlen) break;
 		// TODO citra returns empty addresses past first one? does that happen on real hardware too?
-		
+
 		SocketAddr_Set(&addrs[i], cur->ai_addr, cur->ai_addrlen);
 	}
 
@@ -366,7 +366,7 @@ cc_result Socket_SetNonBlocking(cc_socket s, cc_bool nonblocking) {
 	if (res < 0) return errno;
 
 	int flags = res & ~O_NONBLOCK;
-	if (nonblocking) flags |= O_NONBLOCK;          
+	if (nonblocking) flags |= O_NONBLOCK;
 
 	res = fcntl(s, F_SETFL, flags);
 	return res < 0 ? errno : 0;
@@ -391,7 +391,7 @@ cc_result Socket_Read(cc_socket s, cc_uint8* data, cc_uint32 count, cc_uint32* m
 cc_result Socket_Write(cc_socket s, const cc_uint8* data, cc_uint32 count, cc_uint32* modified) {
 	int sentCount = send(s, data, count, 0);
 	if (sentCount != -1) { *modified = sentCount; return 0; }
-	
+
 	*modified = 0; return errno;
 }
 
@@ -401,11 +401,11 @@ cc_result Socket_Poll(cc_socket s, int timeoutMS, int mode, cc_bool* success) {
 	pfd.fd     = s;
 	pfd.events = mode == SOCKET_POLL_READ ? POLLIN : POLLOUT;
 	if (poll(&pfd, 1, timeoutMS) == -1) { *success = false; return errno; }
-	
+
 	/* to match select, closed socket still counts as readable */
 	int flags = mode == SOCKET_POLL_READ ? (POLLIN | POLLHUP) : POLLOUT;
 	*success  = (pfd.revents & flags) != 0;
-	
+
 	return 0;
 }
 
@@ -420,7 +420,7 @@ static void CreateRootDirectory(const char* path) {
 	// create root directories (no permissions anyways)
 	int res = mkdir(path, 0666);
 	if (res >= 0) return;
-	
+
 	int err = errno;
 	Platform_Log2("mkdir %c FAILED: %i", path, &err);
 }
@@ -428,11 +428,11 @@ static void CreateRootDirectory(const char* path) {
 void Platform_Init(void) {
 	// Take full advantage of new 3DS if running on it
 	osSetSpeedupEnable(true);
-	
+
 	// create root directories (no permissions anyways)
 	CreateRootDirectory("sdmc:/3ds");
 	CreateRootDirectory("sdmc:/3ds/ClassiCube");
-	
+
 	// See https://github.com/devkitPro/libctru/blob/master/libctru/include/3ds/services/soc.h
 	//  * @param context_addr Address of a page-aligned (0x1000) buffer to be used.
 	//  * @param context_size Size of the buffer, a multiple of 0x1000.
@@ -494,4 +494,3 @@ cc_result Platform_GetEntropy(void* data, int len) {
 	return PS_GenerateRandomBytes(data, len);
 	// NOTE: PS_GenerateRandomBytes isn't implemented in Citra
 }
-

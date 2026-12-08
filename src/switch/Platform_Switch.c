@@ -8,7 +8,7 @@
 #include "../Stream.h"
 #include "../ExtMath.h"
 #include "../Funcs.h"
-#include "../Window.h"
+#include <Window.h>
 #include "../Utils.h"
 #include "../Errors.h"
 #include "../Options.h"
@@ -80,10 +80,10 @@ void __libnx_exception_handler(ThreadExceptionDump *ctx)
 
 int main(int argc, char** argv) {
 	SetupProgram(argc, argv);
-	while (Window_Main.Exists) { 
+	while (Window_Main.Exists) {
 		RunProgram(argc, argv);
 	}
-	
+
 	Window_Free();
 	return 0;
 }
@@ -94,7 +94,7 @@ int main(int argc, char** argv) {
 *#########################################################################################################################*/
 cc_uint64 Stopwatch_ElapsedMicroseconds(cc_uint64 beg, cc_uint64 end) {
 	if (end < beg) return 0;
-	
+
 	// See include/switch/arm/counter.h
 	//   static inline u64 armTicksToNs(u64 tick) { return (tick * 625) / 12; }
 	return ((end - beg) * 625) / 12000;
@@ -250,7 +250,7 @@ void Thread_Sleep(cc_uint32 milliseconds) {
 }
 
 static void ExecSwitchThread(void* param) {
-	((Thread_StartFunc)param)(); 
+	((Thread_StartFunc)param)();
 }
 
 void Thread_Run(void** handle, Thread_StartFunc func, int stackSize, const char* name) {
@@ -301,7 +301,7 @@ struct WaitData {
 
 void* Waitable_Create(const char* name) {
 	struct WaitData* ptr = (struct WaitData*)Mem_Alloc(1, sizeof(struct WaitData), "waitable");
-	
+
 	mutexInit(&ptr->mutex);
 	condvarInit(&ptr->cond);
 
@@ -387,7 +387,7 @@ union SocketAddress {
 cc_bool SockAddr_ToString(const cc_sockaddr* addr, cc_string* dst) {
 	struct sockaddr_in* addr4 = (struct sockaddr_in*)addr->data;
 
-	if (addr4->sin_family == AF_INET) 
+	if (addr4->sin_family == AF_INET)
 		return IPv4_ToString(&addr4->sin_addr, &addr4->sin_port, dst);
 	return false;
 }
@@ -400,7 +400,7 @@ static cc_bool ParseIPv4(const cc_string* ip, int port, cc_sockaddr* dst) {
 	addr4->sin_addr.s_addr = ip_addr;
 	addr4->sin_family      = AF_INET;
 	addr4->sin_port        = SockAddr_EncodePort(port);
-		
+
 	dst->size = sizeof(*addr4);
 	return true;
 }
@@ -408,10 +408,10 @@ static cc_bool ParseIPv4(const cc_string* ip, int port, cc_sockaddr* dst) {
 static cc_bool ParseIPv6(const char* ip, int port, cc_sockaddr* dst) {
 	union SocketAddress* addr = (union SocketAddress*)dst->data;
 	if (inet_pton(AF_INET6, ip, &addr->v6.sin6_addr) <= 0) return false;
-	
+
 	addr->v6.sin6_family = AF_INET6;
 	addr->v6.sin6_port   = SockAddr_EncodePort(port);
-		
+
 	dst->size  = sizeof(addr->v6);
 	return true;
 }
@@ -425,7 +425,7 @@ static cc_result ParseHost(const char* host, int port, cc_sockaddr* addrs, int* 
 
 	hints.ai_socktype = SOCK_STREAM;
 	hints.ai_protocol = IPPROTO_TCP;
-	
+
 	String_InitArray(portStr,  portRaw);
 	String_AppendInt(&portStr, port);
 	portRaw[portStr.length] = '\0';
@@ -435,13 +435,13 @@ static cc_result ParseHost(const char* host, int port, cc_sockaddr* addrs, int* 
 	if (res) return res;
 
 	/* Prefer IPv4 addresses first */
-	for (cur = result; cur && i < SOCKET_MAX_ADDRS; cur = cur->ai_next) 
+	for (cur = result; cur && i < SOCKET_MAX_ADDRS; cur = cur->ai_next)
 	{
 		if (cur->ai_family != AF_INET) continue;
 		SocketAddr_Set(&addrs[i], cur->ai_addr, cur->ai_addrlen); i++;
 	}
-	
-	for (cur = result; cur && i < SOCKET_MAX_ADDRS; cur = cur->ai_next) 
+
+	for (cur = result; cur && i < SOCKET_MAX_ADDRS; cur = cur->ai_next)
 	{
 		if (cur->ai_family == AF_INET) continue;
 		SocketAddr_Set(&addrs[i], cur->ai_addr, cur->ai_addrlen); i++;
@@ -498,7 +498,7 @@ cc_result Socket_Poll(cc_socket s, int timeoutMS, int mode, cc_bool* success) {
 	pfd.events  = mode == SOCKET_POLL_READ ? POLLIN : POLLOUT;
 	pfd.revents = 0;
 	if (poll(&pfd, 1, timeoutMS) == -1) { *success = false; return errno; }
-	
+
 	/* to match select, closed socket still counts as readable */
 	flags    = mode == SOCKET_POLL_READ ? (POLLIN | POLLHUP) : POLLOUT;
 	*success = (pfd.revents & flags) != 0;
@@ -565,4 +565,3 @@ static cc_result GetMachineID(cc_uint32* key) {
 cc_result Platform_GetEntropy(void* data, int len) {
 	return ERR_NOT_SUPPORTED;
 }
-

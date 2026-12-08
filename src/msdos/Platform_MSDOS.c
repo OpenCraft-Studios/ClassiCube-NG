@@ -10,7 +10,7 @@
 #include "../ExtMath.h"
 #include "../SystemFonts.h"
 #include "../Funcs.h"
-#include "../Window.h"
+#include <Window.h>
 #include "../Utils.h"
 #include "../Errors.h"
 #include "../PackedCol.h"
@@ -280,7 +280,7 @@ int Platform_GetCommandLineArgs(int argc, STRING_REF char** argv, cc_string* arg
 	if (gameHasArgs) return GetGameArgs(args);
 
 	count = min(argc, GAME_MAX_CMDARGS);
-	for (i = 0; i < count; i++) 
+	for (i = 0; i < count; i++)
 	{
 		args[i] = String_FromReadonly(argv[i]);
 	}
@@ -288,4 +288,3 @@ int Platform_GetCommandLineArgs(int argc, STRING_REF char** argv, cc_string* arg
 }
 
 cc_result Platform_SetDefaultCurrentDirectory(void) { return 0; }
-

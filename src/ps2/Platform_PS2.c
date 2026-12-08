@@ -8,7 +8,7 @@
 #include "../Stream.h"
 #include "../ExtMath.h"
 #include "../Funcs.h"
-#include "../Window.h"
+#include <Window.h>
 #include "../Utils.h"
 #include "../Errors.h"
 #include "../PackedCol.h"
@@ -77,10 +77,10 @@ int main(int argc, char** argv) {
 	SetupIOPCore();
 
 	SetupProgram(argc, argv);
-	while (Window_Main.Exists) { 
+	while (Window_Main.Exists) {
 		RunProgram(argc, argv);
 	}
-	
+
 	Window_Free();
 	return 0;
 }
@@ -144,7 +144,7 @@ void DateTime_CurrentLocal(struct cc_datetime* t) {
 *#########################################################################################################################*/
 #define US_PER_SEC 1000000ULL
 
-cc_uint64 Stopwatch_Measure(void) { 
+cc_uint64 Stopwatch_Measure(void) {
 	return GetTimerSystemTime();
 }
 
@@ -203,7 +203,7 @@ cc_result Directory_Enum(const cc_string* dirPath, void* obj, Directory_EnumCall
 	Platform_EncodePath(&str, dirPath);
 	fd = fioDopen(str.buffer);
 	if (fd < 0) return fd;
-	
+
 	res = 0;
 	String_InitArray(path, pathBuffer);
 	Mem_Set(&entry, 0, sizeof(entry));
@@ -265,7 +265,7 @@ cc_result File_Close(cc_file file) {
 
 cc_result File_Seek(cc_file file, int offset, int seekType) {
 	static cc_uint8 modes[3] = { SEEK_SET, SEEK_CUR, SEEK_END };
-	
+
 	int res = fioLseek(file, offset, modes[seekType]);
 	return res < 0 ? res : 0;
 }
@@ -279,11 +279,11 @@ cc_result File_Position(cc_file file, cc_uint32* pos) {
 cc_result File_Length(cc_file file, cc_uint32* len) {
 	int cur_pos = fioLseek(file, 0, SEEK_CUR);
 	if (cur_pos < 0) return cur_pos; // error occurred
-	
+
 	// get end and then restore position
 	int res = fioLseek(file, 0, SEEK_END);
 	fioLseek(file, cur_pos, SEEK_SET);
-	
+
 	*len    = res;
 	return res < 0 ? res : 0;
 }
@@ -297,14 +297,14 @@ void Thread_Sleep(cc_uint32 milliseconds) {
 }
 
 static int ExecThread(void* param) {
-	((Thread_StartFunc)param)(); 
-	
+	((Thread_StartFunc)param)();
+
 	int thdID = GetThreadId();
 	ee_thread_status_t info;
-	
+
 	int res = ReferThreadStatus(thdID, &info);
 	if (res > 0 && info.stack) Mem_Free(info.stack); // TODO is it okay to free stack of running thread ????
-	
+
 	return 0; // TODO detach ?
 }
 
@@ -315,11 +315,11 @@ void Thread_Run(void** handle, Thread_StartFunc func, int stackSize, const char*
 	thread.stack_size  = stackSize;
 	thread.gp_reg      = &_gp;
 	thread.initial_priority = 18;
-	
+
 	int thdID = CreateThread(&thread);
 	if (thdID < 0) Process_Abort2(thdID, "Creating thread");
 	*handle = (void*)thdID;
-	
+
 	int res = StartThread(thdID, (void*)func);
 	if (res < 0) Process_Abort2(res, "Running thread");
 }
@@ -331,12 +331,12 @@ void Thread_Detach(void* handle) {
 void Thread_Join(void* handle) {
 	int thdID = (int)handle;
 	ee_thread_status_t info;
-	
+
 	for (;;)
 	{
 		int res = ReferThreadStatus(thdID, &info);
 		if (res) Process_Abort("Checking thread status");
-		
+
 		if (info.status == THS_DORMANT) break;
 		Thread_Sleep(10); // TODO better solution
 	}
@@ -350,7 +350,7 @@ void* Mutex_Create(const char* name) {
 	ee_sema_t sema  = { 0 };
 	sema.init_count = 1;
 	sema.max_count  = 1;
-	
+
 	int semID = CreateSema(&sema);
 	if (semID < 0) Process_Abort2(semID, "Creating mutex");
 	return (void*)semID;
@@ -359,21 +359,21 @@ void* Mutex_Create(const char* name) {
 void Mutex_Free(void* handle) {
 	int semID = (int)handle;
 	int res   = DeleteSema(semID);
-	
+
 	if (res) Process_Abort2(res, "Destroying mutex");
 }
 
 void Mutex_Lock(void* handle) {
 	int semID = (int)handle;
 	int res   = WaitSema(semID);
-	
+
 	if (res < 0) Process_Abort2(res, "Locking mutex");
 }
 
 void Mutex_Unlock(void* handle) {
 	int semID = (int)handle;
 	int res   = SignalSema(semID);
-	
+
 	if (res < 0) Process_Abort2(res, "Unlocking mutex");
 }
 
@@ -381,7 +381,7 @@ void* Waitable_Create(const char* name) {
 	ee_sema_t sema  = { 0 };
 	sema.init_count = 0;
 	sema.max_count  = 1;
-	
+
 	int semID = CreateSema(&sema);
 	if (semID < 0) Process_Abort2(semID, "Creating waitable");
 	return (void*)semID;
@@ -390,21 +390,21 @@ void* Waitable_Create(const char* name) {
 void Waitable_Free(void* handle) {
 	int semID = (int)handle;
 	int res   = DeleteSema(semID);
-	
+
 	if (res < 0) Process_Abort2(res, "Destroying waitable");
 }
 
 void Waitable_Signal(void* handle) {
 	int semID = (int)handle;
 	int res   = SignalSema(semID);
-	
+
 	if (res < 0) Process_Abort2(res, "Signalling event");
 }
 
 void Waitable_Wait(void* handle) {
 	int semID = (int)handle;
 	int res   = WaitSema(semID);
-	
+
 	if (res < 0) Process_Abort2(res, "Signalling event");
 }
 
@@ -430,14 +430,14 @@ static void Net_StatusCheckCb(s32 alarm_id, u16 time, void *common) {
 typedef int (*WaitCheckFunc)(void);
 static int WaitUntilReady(WaitCheckFunc checkingFunction) {
 	int threadID = GetThreadId();
-	
+
 	for (int retries = 0; checkingFunction() == 0; retries++)
-	{	
+	{
 		// Sleep for 500ms
 		SetAlarm(500 * 16, &Net_StatusCheckCb, &threadID);
 		SleepThread();
 
-		if (retries >= 15) return -1; // 7.5s = 15 * 500ms 
+		if (retries >= 15) return -1; // 7.5s = 15 * 500ms
 	}
 	return 0;
 }
@@ -451,7 +451,7 @@ static int Net_CheckDHCPStatus(void) {
 	t_ip_info ip_info;
 	int result;
 	if ((result = ps2ip_getconfig("sm0", &ip_info)) < 0) return result;
-	
+
 	if (ip_info.dhcp_enabled) {
 		return ip_info.dhcp_status == DHCP_STATE_BOUND || ip_info.dhcp_status == DHCP_STATE_OFF;
 	}
@@ -465,7 +465,7 @@ static int Net_EnableDHCP(void) {
 	if ((result = ps2ip_getconfig("sm0", &ip_info)) < 0) return result;
 
 	if (!ip_info.dhcp_enabled) {
-		ip_info.dhcp_enabled = 1;	
+		ip_info.dhcp_enabled = 1;
 		return ps2ip_setconfig(&ip_info);
 	}
 	return 1;
@@ -496,7 +496,7 @@ static void Networking_Setup(void) {
 
 static void Networking_LoadIOPModules(void) {
 	int ret;
-	
+
 	SifLoadBuffer(ps2dev9_irx);
 	SifLoadBuffer(netman_irx);
 	SifLoadBuffer(smap_irx);
@@ -521,7 +521,7 @@ int netconn_gethostbyname(const char *name, ip4_addr_t *addr);
 cc_bool SockAddr_ToString(const cc_sockaddr* addr, cc_string* dst) {
 	struct sockaddr_in* addr4 = (struct sockaddr_in*)addr->data;
 
-	if (addr4->sin_family == AF_INET) 
+	if (addr4->sin_family == AF_INET)
 		return IPv4_ToString(&addr4->sin_addr, &addr4->sin_port, dst);
 	return false;
 }
@@ -534,7 +534,7 @@ static cc_bool ParseIPv4(const cc_string* ip, int port, cc_sockaddr* dst) {
 	addr4->sin_addr.s_addr = ip_addr;
 	addr4->sin_family      = AF_INET;
 	addr4->sin_port        = SockAddr_EncodePort(port);
-		
+
 	dst->size = sizeof(*addr4);
 	return true;
 }
@@ -554,7 +554,7 @@ static cc_result ParseHost(const char* host, int port, cc_sockaddr* addrs, int* 
     addr4->sin_addr.s_addr = addr.addr;
 	addr4->sin_family      = AF_INET;
 	addr4->sin_port        = SockAddr_EncodePort(port);
-		
+
 	addrs[0].size  = sizeof(*addr4);
 	*numValidAddrs = 1;
 	return 0;
@@ -597,7 +597,7 @@ cc_result Socket_Read(cc_socket s, cc_uint8* data, cc_uint32 count, cc_uint32* m
 	int recvCount = lwip_recv(s, data, count, 0);
 	//Platform_Log1(" .. read %i", &recvCount);
 	if (recvCount != -1) { *modified = recvCount; return 0; }
-	
+
 	int ERR = GetSocketError(s);
 	Platform_Log1("ERR: %i", &ERR);
 	*modified = 0; return ERR;
@@ -608,7 +608,7 @@ cc_result Socket_Write(cc_socket s, const cc_uint8* data, cc_uint32 count, cc_ui
 	int sentCount = lwip_send(s, data, count, 0);
 	//Platform_Log1(" .. wrote %i", &sentCount);
 	if (sentCount != -1) { *modified = sentCount; return 0; }
-	
+
 	int ERR = GetSocketError(s);
 	Platform_Log1("ERW: %i", &ERR);
 	*modified = 0; return ERR;
@@ -640,18 +640,18 @@ cc_result Socket_Poll(cc_socket s, int timeoutMS, int mode, cc_bool* success) {
 /*########################################################################################################################*
 *----------------------------------------------------USB mass storage-----------------------------------------------------*
 *#########################################################################################################################*/
-static void USBStorage_LoadIOPModules(void) {   
+static void USBStorage_LoadIOPModules(void) {
     int ret;
     // TODO: Seems that
     // BDM, BDMFS_FATFS, USBMASS_BD - newer ?
     // USBHDFSD - older ?
-    
-	SifLoadBuffer(usbd_irx);  
+
+	SifLoadBuffer(usbd_irx);
 	//SifLoadBuffer(USBHDFSD_irx);
-    
+
 	SifLoadBuffer(bdm_irx);
 	SifLoadBuffer(bdmfs_fatfs_irx);
-    
+
 	SifLoadBuffer(usbmass_bd_irx);
 	SifLoadBuffer(ps2mouse_irx);
 	SifLoadBuffer(ps2kbd_irx);
@@ -666,7 +666,7 @@ static void USBStorage_WaitUntilDeviceReady() {
 	for (int retry = 0; retry < 50; retry++)
 	{
 		if (fioGetstat("mass:/", &sb) >= 0) return;
-		
+
     	nopdelay();
     }
     Platform_LogConst("USB device still not ready ??");
@@ -687,26 +687,26 @@ static void ResetIOP(void) { // reboots the IOP
 
 static void LoadIOPModules(void) {
 	int ret;
-	
+
 	// file I/O module
 	ret = SifLoadModule("rom0:FILEIO",  0, NULL);
     if (ret < 0) Platform_Log1("SifLoadModule FILEIO failed: %i", &ret);
     sbv_patch_fileio();
-	
+
 	// serial I/O module (needed for memory card & input pad modules)
 	ret = SifLoadModule("rom0:SIO2MAN", 0, NULL);
     if (ret < 0) Platform_Log1("SifLoadModule SIO2MAN failed: %i", &ret);
-	
-	
+
+
 	// memory card module
 	ret = SifLoadModule("rom0:MCMAN",   0, NULL);
     if (ret < 0) Platform_Log1("SifLoadModule MCMAN failed: %i", &ret);
-	
+
 	// memory card server module
 	ret = SifLoadModule("rom0:MCSERV",  0, NULL);
     if (ret < 0) Platform_Log1("SifLoadModule MCSERV failed: %i", &ret);
-    
-    
+
+
     // Input pad module
     ret = SifLoadModule("rom0:PADMAN",  0, NULL);
     if (ret < 0) Platform_Log1("SifLoadModule PADMAN failed: %i", &ret);
@@ -726,10 +726,10 @@ static void SetupIOPCore(void) {
 void Platform_Init(void) {
 	USBStorage_LoadIOPModules();
 	//USBStorage_WaitUntilDeviceReady();
-	
+
 	Networking_LoadIOPModules();
 	Networking_Setup();
-	
+
 	cc_filepath* root = FILEPATH_RAW("mass:/ClassiCube");
 	int res = Directory_Create2(root);
 	Platform_Log1("ROOT DIRECTORY CREATE %i", &res);
@@ -781,4 +781,3 @@ static cc_result GetMachineID(cc_uint32* key) {
 cc_result Platform_GetEntropy(void* data, int len) {
 	return ERR_NOT_SUPPORTED;
 }
-

@@ -8,7 +8,7 @@
 #include "../Stream.h"
 #include "../ExtMath.h"
 #include "../Funcs.h"
-#include "../Window.h"
+#include <Window.h>
 #include "../Utils.h"
 #include "../Errors.h"
 
@@ -40,10 +40,10 @@ cc_uint8 Platform_Flags = PLAT_FLAG_SINGLE_PROCESS | PLAT_FLAG_APP_EXIT;
 
 int main(int argc, char** argv) {
 	SetupProgram(argc, argv);
-	while (Window_Main.Exists) { 
+	while (Window_Main.Exists) {
 		RunProgram(argc, argv);
 	}
-	
+
 	Window_Free();
 	return 0;
 }
@@ -140,7 +140,7 @@ cc_result Directory_Enum(const cc_string* dirPath, void* obj, Directory_EnumCall
 		char* src = entry.d_name;
 		if (src[0] == '.' && src[1] == '\0')                  continue;
 		if (src[0] == '.' && src[1] == '.' && src[2] == '\0') continue;
-		
+
 		int len = String_Length(src);
 		String_AppendUtf8(&path, src, len);
 
@@ -187,7 +187,7 @@ cc_result File_Close(cc_file file) {
 
 cc_result File_Seek(cc_file file, int offset, int seekType) {
 	static cc_uint8 modes[3] = { SCE_SEEK_SET, SCE_SEEK_CUR, SCE_SEEK_END };
-	
+
 	int result = sceIoLseek32(file, offset, modes[seekType]);
 	return GetSCEResult(result);
 }
@@ -201,7 +201,7 @@ cc_result File_Position(cc_file file, cc_uint32* pos) {
 cc_result File_Length(cc_file file, cc_uint32* len) {
 	int curPos = sceIoLseek32(file, 0, SCE_SEEK_CUR);
 	if (curPos < 0) { *len = -1; return GetSCEResult(curPos); }
-	
+
 	*len = sceIoLseek32(file, 0, SCE_SEEK_END);
 	sceIoLseek32(file, curPos, SCE_SEEK_SET); // restore position
 	return 0;
@@ -212,8 +212,8 @@ cc_result File_Length(cc_file file, cc_uint32* len) {
 *--------------------------------------------------------Threading--------------------------------------------------------*
 *#########################################################################################################################*/
 // !!! NOTE: PSP uses cooperative multithreading (not preemptive multithreading) !!!
-void Thread_Sleep(cc_uint32 milliseconds) { 
-	sceKernelDelayThread(milliseconds * 1000); 
+void Thread_Sleep(cc_uint32 milliseconds) {
+	sceKernelDelayThread(milliseconds * 1000);
 }
 
 static int ExecThread(unsigned int argc, void *argv) {
@@ -226,10 +226,10 @@ void Thread_Run(void** handle, Thread_StartFunc func, int stackSize, const char*
 	#define CC_THREAD_PRIORITY 0x10000100
 	#define CC_THREAD_ATTRS 0 // TODO PSP_THREAD_ATTR_VFPU?
 	Thread_StartFunc func_ = func;
-	
-	int threadID = sceKernelCreateThread(name, ExecThread, CC_THREAD_PRIORITY, 
+
+	int threadID = sceKernelCreateThread(name, ExecThread, CC_THREAD_PRIORITY,
 										stackSize, CC_THREAD_ATTRS, 0, NULL);
-																				
+
 	*handle = (void*)((int)threadID);
 	sceKernelStartThread(threadID, sizeof(func_), (void*)&func_);
 }
@@ -305,7 +305,7 @@ void Waitable_WaitFor(void* handle, cc_uint32 milliseconds) {
 cc_bool SockAddr_ToString(const cc_sockaddr* addr, cc_string* dst) {
 	struct SceNetSockaddrIn* addr4 = (struct SceNetSockaddrIn*)addr->data;
 
-	if (addr4->sin_family == SCE_NET_AF_INET) 
+	if (addr4->sin_family == SCE_NET_AF_INET)
 		return IPv4_ToString(&addr4->sin_addr, &addr4->sin_port, dst);
 	return false;
 }
@@ -318,7 +318,7 @@ static cc_bool ParseIPv4(const cc_string* ip, int port, cc_sockaddr* dst) {
 	addr4->sin_addr.s_addr = ip_addr;
 	addr4->sin_family      = SCE_NET_AF_INET;
 	addr4->sin_port        = SockAddr_EncodePort(port);
-		
+
 	dst->size = sizeof(*addr4);
 	return true;
 }
@@ -329,7 +329,7 @@ static cc_bool ParseIPv6(const char* ip, int port, cc_sockaddr* dst) {
 
 static cc_result ParseHost(const char* host, int port, cc_sockaddr* addrs, int* numValidAddrs) {
 	struct SceNetSockaddrIn* addr4 = (struct SceNetSockaddrIn*)addrs[0].data;
-	
+
 	/* Fallback to resolving as DNS name */
 	int rid = sceNetResolverCreate("CC resolver", NULL, 0);
 	if (rid < 0) return ERR_INVALID_ARGUMENT;
@@ -337,10 +337,10 @@ static cc_result ParseHost(const char* host, int port, cc_sockaddr* addrs, int* 
 	int ret = sceNetResolverStartNtoa(rid, host, &addr4->sin_addr, 0, 0, 0);
 	sceNetResolverDestroy(rid);
 	if (ret) return ret;
-	
+
 	addr4->sin_family = SCE_NET_AF_INET;
 	addr4->sin_port   = SockAddr_EncodePort(port);
-		
+
 	addrs[0].size  = sizeof(*addr4);
 	*numValidAddrs = 1;
 	return 0;
@@ -372,16 +372,16 @@ cc_result Socket_Connect(cc_socket s, const void* addr, int addrSize) {
 cc_result Socket_Read(cc_socket s, cc_uint8* data, cc_uint32 count, cc_uint32* modified) {
 	int recvCount = sceNetRecv(s, data, count, 0);
 	if (recvCount >= 0) { *modified = recvCount; return 0; }
-	
-	*modified = 0; 
+
+	*modified = 0;
 	return recvCount;
 }
 
 cc_result Socket_Write(cc_socket s, const cc_uint8* data, cc_uint32 count, cc_uint32* modified) {
 	int sentCount = sceNetSend(s, data, count, 0);
 	if (sentCount >= 0) { *modified = sentCount; return 0; }
-	
-	*modified = 0; 
+
+	*modified = 0;
 	return sentCount;
 }
 
@@ -392,14 +392,14 @@ cc_result Socket_Poll(cc_socket s, int timeoutMS, int mode, cc_bool* success) {
 	int res, num_events;
 	ev.data.fd = s;
 	ev.events  = flags;
-	
-	if ((res = sceNetEpollControl(epoll_id, SCE_NET_EPOLL_CTL_ADD, s, &ev))) return res;	
+
+	if ((res = sceNetEpollControl(epoll_id, SCE_NET_EPOLL_CTL_ADD, s, &ev))) return res;
 	num_events = sceNetEpollWait(epoll_id, &ev, 1, timeoutMS * 1000);
 	sceNetEpollControl(epoll_id, SCE_NET_EPOLL_CTL_DEL, s, NULL);
 
 	if (num_events < 0)  return num_events;
 	if (num_events == 0) { *success = false; return 0; }
-	
+
 	*success = (ev.events & flags) != 0;
 	return 0;
 }
@@ -411,22 +411,22 @@ cc_result Socket_Poll(cc_socket s, int timeoutMS, int mode, cc_bool* success) {
 static char net_memory[512 * 1024] __attribute__ ((aligned (16))); // TODO is just 256 kb enough ?
 
 static void InitNetworking(void) {
-	sceSysmoduleLoadModule(SCE_SYSMODULE_NET);	
+	sceSysmoduleLoadModule(SCE_SYSMODULE_NET);
 	SceNetInitParam param;
-	
+
 	param.memory = net_memory;
 	param.size   = sizeof(net_memory);
 	param.flags  = 0;
-	
+
 	int ret = sceNetInit(&param);
 	if (ret < 0) Platform_Log1("Network init failed: %i", &ret);
 }
 
 void Platform_Init(void) {
-	/*pspDebugSioInit();*/ 
+	/*pspDebugSioInit();*/
 	InitNetworking();
 	epoll_id = sceNetEpollCreate("CC poll", 0);
-	
+
 	cc_filepath* root = FILEPATH_RAW(root_path.buffer);
 	Directory_Create2(root);
 }

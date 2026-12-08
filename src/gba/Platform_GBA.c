@@ -11,7 +11,7 @@
 #include "../Stream.h"
 #include "../ExtMath.h"
 #include "../Funcs.h"
-#include "../Window.h"
+#include <Window.h>
 #include "../Utils.h"
 #include "../Errors.h"
 #include "../Options.h"
@@ -40,10 +40,10 @@ cc_uint8 Platform_Flags = PLAT_FLAG_SINGLE_PROCESS | PLAT_FLAG_APP_EXIT;
 
 int main(int argc, char** argv) {
 	SetupProgram(argc, argv);
-	while (Window_Main.Exists) { 
+	while (Window_Main.Exists) {
 		RunGame();
 	}
-	
+
 	Window_Free();
 	return 0;
 }
@@ -197,7 +197,7 @@ void DateTime_CurrentLocal(struct cc_datetime* t) {
 *--------------------------------------------------------Threading--------------------------------------------------------*
 *#########################################################################################################################*/
 // !!! NOTE: PSP uses cooperative multithreading (not preemptive multithreading) !!!
-void Thread_Sleep(cc_uint32 milliseconds) { 
+void Thread_Sleep(cc_uint32 milliseconds) {
 	Stopwatch_Measure();
 	//swiDelay(8378 * milliseconds); // TODO probably wrong
 }
@@ -240,9 +240,8 @@ int Platform_GetCommandLineArgs(int argc, STRING_REF char** argv, cc_string* arg
 cc_result Platform_SetDefaultCurrentDirectory(void) { return 0; }
 
 extern void bios_soft_reset(void);
-void Process_Exit(cc_result code) { 
+void Process_Exit(cc_result code) {
 	//*(vu8*)0x03007FFA = 0x00; // controls reset address
 	// TODO jump to start_vector instead?
 	for (;;) { __asm__ volatile(""); }
 }
-

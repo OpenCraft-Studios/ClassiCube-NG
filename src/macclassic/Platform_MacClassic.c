@@ -10,7 +10,7 @@
 #include "../ExtMath.h"
 #include "../SystemFonts.h"
 #include "../Funcs.h"
-#include "../Window.h"
+#include <Window.h>
 #include "../Utils.h"
 #include "../Errors.h"
 #include "../PackedCol.h"
@@ -202,9 +202,9 @@ void Platform_EncodePath(cc_filepath* dst, const cc_string* path) {
 	char* str = dst->buffer;
 	str++; // placeholder for length later
 	*str++ = ':';
-	
+
 	// Classic Mac OS uses : to separate directories
-	for (int i = 0; i < path->length; i++) 
+	for (int i = 0; i < path->length; i++)
 	{
 		char c = (char)path->buffer[i];
 		if (c == '/') c = ':';
@@ -374,7 +374,7 @@ cc_result Process_StartGame2(const cc_string* args, int numArgs) {
 	return SetGameArgs(args, numArgs);
 }
 
-void Process_Exit(cc_result code) { 
+void Process_Exit(cc_result code) {
 	ExitToShell();
     for(;;) { }
 }
@@ -413,4 +413,3 @@ cc_result Platform_Decrypt(const void* data, int len, cc_string* dst) {
 cc_result Platform_GetEntropy(void* data, int len) {
 	return ERR_NOT_SUPPORTED;
 }
-
