@@ -2,14 +2,10 @@ on: [workflow_call]
 
 jobs:
   build:
-    timeout-minutes: 7
+    timeout-minutes: 4
     name: ${{ matrix.arch }} - ${{ matrix.gfx }}
     runs-on: ubuntu-latest
     environment: Canary
-
-    env:
-      CFLAGS: -fno-stack-protector -DCC_NOMAIN -fno-ident
-      LDFLAGS: -nostartfiles -Wl,-emain_real
 
     strategy:
       fail-fast: false
@@ -25,29 +21,44 @@ jobs:
             gfxuse: gl1
 
     steps:
-      - name: 📥 Fetch OpenCraft source code
-        uses: actions/checkout@v7
-        with:
-          submodules: recursive
+      - parallel:
+        - name: 📥 Fetch OpenCraft source code
+          uses: actions/checkout@v7
+          with:
+            submodules: recursive
 
-      - name: 🛠️ Setup MinGW toolchain
-        uses: ./.github/actions/mingw-toolchain
-        with:
-          arch: ${{ matrix.arch }}
+        - name: ♻️ Restore build cache
+          uses: actions/cache@v6.1.0
+          with:
+            path: /tmp/opencraft
+            key: build-mingw-${{ matrix.arch }}-${{ matrix.gfx }}-${{ hashFiles('src/**/*') }}
+            restore-keys: |
+              build-mingw-${{ matrix.arch }}-${{ matrix.gfx }}-
+
+        - name: Install prerequisites
+          if: always()
+          uses: Eeems-Org/apt-cache-action@v1.5
+          with:
+            packages: gcc-mingw-w64-x86-64
 
       - name: 🔨 Compile
         shell: bash
+        env:
+          CFLAGS: -fno-stack-protector -DCC_NOMAIN -fno-ident
+          LDFLAGS: -nostartfiles -Wl,-emain_real
         run: |
-          set -- --cc "$CC" \
-            --cflags '${{ env.CFLAGS }}' \
-            --ldflags '${{ env.LDFLAGS }}'
+          ./configure --cc='${{ matrix.arch }}-w64-mingw32-gcc' \
+                      --builddir=/tmp/opencraft \
+                      --cflags='${{ env.CFLAGS }}' \
+                      --ldflags='${{ env.LDFLAGS }}' \
+                      -- -* win32 ${{ matrix.gfxuse }}
 
-          ./configure "$@" -- -* win32 ${{ matrix.gfxuse }}
-          ninja
+          NINJA_STATUS="" ninja -d keepdepfile -d keeprsp
+          mv OpenCraft.exe 'OpenCraft-${{ matrix.gfx }}.exe'
 
       - name: 📦 Upload binaries
         uses: actions/upload-artifact@v7
         with:
-          path: OpenCraft.exe
+          path: OpenCraft-${{ matrix.gfx }}.exe
           name: OpenCraft-${{ matrix.gfx }}.exe
           archive: false
