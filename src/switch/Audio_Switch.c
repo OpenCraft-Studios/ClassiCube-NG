@@ -1,4 +1,4 @@
-#include "../Audio.h"
+#include <Audio.h>
 
 #include <switch.h>
 #include <stdio.h>
@@ -46,7 +46,7 @@ cc_bool AudioBackend_Init(void) {
 	audrvUpdate(&drv);
 
 	Result res = audrenStartAudioRenderer();
-	
+
 	return R_SUCCEEDED(res);
 }
 
@@ -57,7 +57,7 @@ void AudioBackend_Tick(void) {
 }
 
 void AudioBackend_Free(void) {
-	for (int i = 0; i < MAX_AUDIO_VOICES; i++) 
+	for (int i = 0; i < MAX_AUDIO_VOICES; i++)
 	{
 		audrvVoiceStop(&drv, i);
 	}
@@ -66,16 +66,16 @@ void AudioBackend_Free(void) {
 
 cc_result Audio_Init(struct AudioContext* ctx, int buffers) {
 	int chanID = -1;
-	
+
 	for (int i = 0; i < MAX_AUDIO_VOICES; i++)
 	{
 		// channel in use
 		if (channelIDs & (1 << i)) continue;
-		
+
 		chanID = i; break;
 	}
 	if (chanID == -1) return ERR_INVALID_ARGUMENT;
-	
+
 	channelIDs |= (1 << chanID);
 	ctx->count  = buffers;
 	ctx->chanID = chanID;
@@ -177,7 +177,7 @@ cc_result StreamContext_SetFormat(struct AudioContext* ctx, int channels, int sa
 }
 
 cc_result StreamContext_Enqueue(struct AudioContext* ctx, struct AudioChunk* chunk) {
-	return Audio_QueueChunk(ctx, chunk); 
+	return Audio_QueueChunk(ctx, chunk);
 }
 
 cc_result StreamContext_Play(struct AudioContext* ctx) {
@@ -213,7 +213,7 @@ cc_result SoundContext_PlayData(struct AudioContext* ctx, struct AudioData* data
 
 cc_result SoundContext_PollBusy(struct AudioContext* ctx, cc_bool* isBusy) {
 	AudioDriverWaveBuf* buf = &ctx->bufs[0];
-	
+
 	*isBusy = AudioBuf_InUse(buf);
 	return 0;
 }
@@ -254,4 +254,3 @@ void Audio_FreeChunks(struct AudioChunk* chunks, int numChunks) {
 	}
 	free(chunks[0].data);
 }
-

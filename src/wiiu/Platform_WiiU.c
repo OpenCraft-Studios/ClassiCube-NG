@@ -13,7 +13,7 @@
 #include "../Utils.h"
 #include "../Errors.h"
 #include "../PackedCol.h"
-#include "../Audio.h"
+#include <Audio.h>
 
 #include <errno.h>
 #include <time.h>
@@ -72,10 +72,10 @@ int main(int argc, char** argv) {
 	WHBProcInit();
 
 	SetupProgram(argc, argv);
-	while (Window_Main.Exists) { 
+	while (Window_Main.Exists) {
 		RunProgram(argc, argv);
 	}
-	
+
 	Window_Free();
 	Process_Exit(0);
 	return 0;
@@ -89,7 +89,7 @@ void Platform_Log(const char* msg, int len) {
 	char tmp[256 + 1];
 	len = min(len, 256);
 	Mem_Copy(tmp, msg, len); tmp[len] = '\0';
-	
+
 	OSReport("%s\n", tmp);
 }
 #define WIIU_EPOCH_ADJUST 946684800ULL // Wii U time epoch is year 2000, not 1970
@@ -134,7 +134,7 @@ cc_uint64 Stopwatch_ElapsedMicroseconds(cc_uint64 beg, cc_uint64 end) {
 	//int sd_length = String_Length(sd_root);
 	//Mem_Copy(str, sd_root, sd_length);
 	//str   += sd_length;
-	
+
 static const cc_string root_path = String_FromConst("ClassiCube/");
 
 void Platform_EncodePath(cc_filepath* dst, const cc_string* path) {
@@ -252,19 +252,19 @@ cc_result File_Length(cc_file file, cc_uint32* len) {
 /*########################################################################################################################*
 *--------------------------------------------------------Threading--------------------------------------------------------*
 *#########################################################################################################################*/
-void Thread_Sleep(cc_uint32 milliseconds) { 
+void Thread_Sleep(cc_uint32 milliseconds) {
 	OSSleepTicks(OSMillisecondsToTicks(milliseconds));
 }
 
 static int ExecThread(int argc, void* argv) {
-	((Thread_StartFunc)argv)(); 
+	((Thread_StartFunc)argv)();
 	return 0;
 }
 
 void Thread_Run(void** handle, Thread_StartFunc func, int stackSize, const char* name) {
 	OSThread* thread = (OSThread*)Mem_Alloc(1, sizeof(OSThread), "thread");
 	void* stack = memalign(16, stackSize);
-	
+
 	OSCreateThread(thread, ExecThread,
                        1, (void*)func,
                        stack + stackSize, stackSize,
@@ -291,7 +291,7 @@ void Thread_Join(void* handle) {
 *#########################################################################################################################*/
 void* Mutex_Create(const char* name) {
 	OSFastMutex* mutex = (OSFastMutex*)Mem_Alloc(1, sizeof(OSFastMutex), "mutex");
-	
+
 	OSFastMutex_Init(mutex, name);
 	return mutex;
 }
@@ -346,7 +346,7 @@ union SocketAddress {
 cc_bool SockAddr_ToString(const cc_sockaddr* addr, cc_string* dst) {
 	struct sockaddr_in* addr4 = (struct sockaddr_in*)addr->data;
 
-	if (addr4->sin_family == AF_INET) 
+	if (addr4->sin_family == AF_INET)
 		return IPv4_ToString(&addr4->sin_addr, &addr4->sin_port, dst);
 	return false;
 }
@@ -359,7 +359,7 @@ static cc_bool ParseIPv4(const cc_string* ip, int port, cc_sockaddr* dst) {
 	addr4->sin_addr.s_addr = ip_addr;
 	addr4->sin_family      = AF_INET;
 	addr4->sin_port        = SockAddr_EncodePort(port);
-		
+
 	dst->size = sizeof(*addr4);
 	return true;
 }
@@ -377,7 +377,7 @@ static cc_result ParseHost(const char* host, int port, cc_sockaddr* addrs, int* 
 
 	hints.ai_socktype = SOCK_STREAM;
 	hints.ai_protocol = IPPROTO_TCP;
-	
+
 	String_InitArray(portStr,  portRaw);
 	String_AppendInt(&portStr, port);
 	portRaw[portStr.length] = '\0';
@@ -388,13 +388,13 @@ static cc_result ParseHost(const char* host, int port, cc_sockaddr* addrs, int* 
 
 	/* Prefer IPv4 addresses first */
 	// TODO: Wii U has no ipv6 support anyways?
-	for (cur = result; cur && i < SOCKET_MAX_ADDRS; cur = cur->ai_next) 
+	for (cur = result; cur && i < SOCKET_MAX_ADDRS; cur = cur->ai_next)
 	{
 		if (cur->ai_family != AF_INET) continue;
 		SocketAddr_Set(&addrs[i], cur->ai_addr, cur->ai_addrlen); i++;
 	}
-	
-	for (cur = result; cur && i < SOCKET_MAX_ADDRS; cur = cur->ai_next) 
+
+	for (cur = result; cur && i < SOCKET_MAX_ADDRS; cur = cur->ai_next)
 	{
 		if (cur->ai_family == AF_INET) continue;
 		SocketAddr_Set(&addrs[i], cur->ai_addr, cur->ai_addrlen); i++;
@@ -437,7 +437,7 @@ cc_result Socket_Connect(cc_socket s, const void* addr, int addrSize) {
 cc_result Socket_Read(cc_socket s, cc_uint8* data, cc_uint32 count, cc_uint32* modified) {
 	int recvCount = RPLWRAP(recv)(s, data, count, 0);
 
-	*modified = recvCount >= 0 ? recvCount : 0; 
+	*modified = recvCount >= 0 ? recvCount : 0;
 	return recvCount < 0 ? Socket_LastError() : 0;
 }
 
@@ -463,8 +463,8 @@ cc_result Socket_Poll(cc_socket s, int timeoutMS, int mode, cc_bool* success) {
 	NSYSNET_FD_SET(s, set);
 	int res = RPLWRAP(select)(s + 1, &rd_set, &wr_set, &ex_set, &timeout);
 
-	if (res < 0) { 
-		*success = false; return Socket_LastError(); 
+	if (res < 0) {
+		*success = false; return Socket_LastError();
 	} else {
 		*success = NSYSNET_FD_ISSET(s, set) != 0; return 0;
 	}
@@ -514,7 +514,7 @@ void Platform_Init(void) {
 
 void Process_Exit(cc_result code) {
 	WHBProcShutdown();
-	exit(code); 
+	exit(code);
 }
 
 cc_result Process_StartGame2(const cc_string* args, int numArgs) {
