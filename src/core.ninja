@@ -86,7 +86,7 @@ build $builddir/_smooth.o: cc src/_smooth.c
 build $builddir/_truetype.o: cc src/_truetype.c
 build $builddir/_type1.o: cc src/_type1.c
 
-build $builddir/core.a: thin_ar $
+build $builddir/core.a: thin-ar $
   $builddir/Audio_$AUDUSE.o $
   $builddir/Graphics_$GFXUSE.o $
   $builddir/Window_$WINUSE.o $

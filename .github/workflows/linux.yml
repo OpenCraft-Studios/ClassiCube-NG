@@ -46,15 +46,27 @@ jobs:
         - name: Install X11 and OpenGL SDK (${{ matrix.arch }})
           uses: Eeems-Org/apt-cache-action@v1.5
           with:
-            packages: mold ${{ matrix.packages }}
+            packages: elfkickers mold ${{ matrix.packages }}
 
       - name: 🔨 Compile
         env:
           USELD:    mold
           BUILDDIR: /tmp/opencraft
           DIAG:     -Weverything -Wno-unsafe-buffer-usage
-          CFLAGS:   ${{ matrix.archflags }} ${{ env.DIAG }} -pipe -Os -g0 -fno-ident -fvisibility=hidden -ffunction-sections -fdata-sections
-          LDFLAGS:  ${{ matrix.archflags }} -s -Wl,--gc-sections
+          LDFLAGS:  ${{ matrix.archflags }} -Wl,--icf=all -Wl,-z,norelro -flto=full
+          CFLAGS: >-
+            ${{ matrix.archflags }}
+            ${{ env.DIAG }}
+            -Os
+            -g0
+            -fno-ident
+            -flto=full
+            -ffunction-sections
+            -fdata-sections
+            -fmerge-all-constants
+            -fno-unwind-tables
+            -fno-asynchronous-unwind-tables
+            -fvisibility=hidden
         run: |
           set -o pipefail
           # Necessary so ninja doesn't rebuild everything
@@ -62,8 +74,8 @@ jobs:
 
           ./configure -- -gl1 gl2
 
-          NINJA_STATUS="" ninja -d keepdepfile -d keeprsp
-          mv OpenCraft '${{ matrix.target }}'
+          NINJA_STATUS="" ninja -d keepdepfile -d keeprsp OpenCraft-stripped
+          mv OpenCraft-stripped '${{ matrix.target }}'
 
       - name: 📦 Upload binaries
         uses: actions/upload-artifact@v7

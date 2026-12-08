@@ -7,7 +7,7 @@ YELLOW   = [1;93m
 DIM      = [2m
 
 rule cc
-  command         = $cc $cppflags $cflags -MMD -MF $out.d -c $in -o $out
+  command         = $cc -pipe $cppflags $cflags -MMD -MF $out.d -c $in -o $out
   depfile         = $out.d
   deps            = gcc
   description     = ${HEADER}   Compiling${RESET} $in ${DIM}$version${RESET}
@@ -27,11 +27,23 @@ rule compdb
   command         = ninja -t compdb cc > $out
   description     = ${MAGENTA}    Indexing ${RESET}$out
 
-rule thin_ar
+rule thin-ar
   command         = rm -f $out && ar rcsT $out @$out.rsp
   rspfile         = $out.rsp
   rspfile_content = $in
   description     = ${MAGENTA}   Archiving ${RESET}$out
+
+rule aggressive-strip
+  description     = ${MAGENTA}   Stripping ${RESET}$out
+  command         = objcopy $in $
+                    --remove-section=.comment $
+                    --remove-section=.note.gnu.build-id $
+                    --remove-section=.note.ABI-tag $
+                    --remove-section=.note.gnu.property $
+                    --remove-section=.sframe $
+                    --remove-section=.eh_frame $
+                    --remove-section=.eh_frame_hdr $
+                    && cp $in $out && sstrip $out
 
 rule clangd
   command = { printf 'CompileFlags:\n'; $

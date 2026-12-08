@@ -113,7 +113,7 @@ build $builddir/ssl_rec_gcm.o: cc bearssl/ssl_rec_gcm.c
 build $builddir/x509_minimal.o: cc bearssl/x509_minimal.c
 build $builddir/x509_minimal_full.o: cc bearssl/x509_minimal_full.c
 
-build $builddir/bearssl.a: thin_ar $builddir/aes_big_cbcdec.o $
+build $builddir/bearssl.a: thin-ar $builddir/aes_big_cbcdec.o $
   $builddir/aes_big_cbcenc.o $
   $builddir/aes_big_ctr.o $
   $builddir/aes_big_ctrcbc.o $

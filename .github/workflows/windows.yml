@@ -51,7 +51,7 @@ jobs:
         run: |
           ./configure -- -* win32 ${{ matrix.gfxuse }}
 
-          NINJA_STATUS="" ninja -d keepdepfile -d keeprsp
+          NINJA_STATUS="" ninja -d keepdepfile -d keeprsp OpenCraft
           mv OpenCraft.exe 'OpenCraft-${{ matrix.gfx }}.exe'
 
       - name: 📦 Upload binaries

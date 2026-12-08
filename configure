@@ -23,7 +23,8 @@ OPTIONS = [
 DEFAULTS = {
     "CLANGD": "-Weverything",
     "CFLAGS": "-Os -g0 -fno-ident -fvisibility=hidden -ffunction-sections -fdata-sections",
-    "LDFLAGS": "-s -Wl,--gc-sections",
+    "LDFLAGS": "-Wl,--icf=all -Wl,-z,norelro",
+    "LDLIBS": "-lm",
     "BUILDDIR": "build",
 }
 
