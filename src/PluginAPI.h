@@ -29,7 +29,7 @@
 #define GAME_API_VER 1
 
 
-#include "Core.h"
+#include <Core.h>
 CC_BEGIN_HEADER
 
 struct PluginInterface {

@@ -1,9 +1,9 @@
 #ifndef CC_ENVRENDERER_H
 #define CC_ENVRENDERER_H
-#include "Core.h"
+#include <Core.h>
 CC_BEGIN_HEADER
 
-/* 
+/*
 Renders environment of the map (clouds, sky, fog, map sides/edges, skybox, rain/snow)
 Copyright 2014-2025 ClassiCube | Licensed under BSD-3
 */

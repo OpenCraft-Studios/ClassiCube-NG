@@ -1,4 +1,4 @@
-#include "../Core.h"
+#include <Core.h>
 #include "../_WindowBase.h"
 #include "../Game.h"
 #include "../String_.h"
@@ -11,7 +11,7 @@
 #include <emscripten/emscripten.h>
 #include <emscripten/html5.h>
 #include <emscripten/key_codes.h>
-extern int interop_CanvasWidth(void); 
+extern int interop_CanvasWidth(void);
 extern int interop_CanvasHeight(void);
 extern int interop_ScreenWidth(void);
 extern int interop_ScreenHeight(void);
@@ -69,7 +69,7 @@ static EM_BOOL OnMouseButton(int type, const EmscriptenMouseEvent* ev, void* dat
 	DeferredEnableRawMouse();
 	return true;
 }
- 
+
 /* input coordinates are CSS pixels, remap to internal pixels */
 static void RescaleXY(int* x, int* y) {
 	double css_width, css_height;
@@ -238,7 +238,7 @@ static int MapNativeKey(int k, int l) {
 	case DOM_VK_DIVIDE:      return CCKEY_KP_DIVIDE;
 	case DOM_VK_NUM_LOCK:    return CCKEY_NUMLOCK;
 	case DOM_VK_SCROLL_LOCK: return CCKEY_SCROLLLOCK;
-		
+
 	case DOM_VK_HYPHEN_MINUS:  return CCKEY_MINUS;
 	case DOM_VK_COMMA:         return CCKEY_COMMA;
 	case DOM_VK_PERIOD:        return CCKEY_PERIOD;
@@ -248,7 +248,7 @@ static int MapNativeKey(int k, int l) {
 	case DOM_VK_BACK_SLASH:    return CCKEY_BACKSLASH;
 	case DOM_VK_CLOSE_BRACKET: return CCKEY_RBRACKET;
 	case DOM_VK_QUOTE:         return CCKEY_QUOTE;
-	
+
 	case DOM_VK_VOLUME_MUTE: return CCKEY_VOLUME_MUTE;
 	case DOM_VK_VOLUME_DOWN: return CCKEY_VOLUME_DOWN;
 	case DOM_VK_VOLUME_UP:   return CCKEY_VOLUME_UP;
@@ -261,12 +261,12 @@ static int MapNativeKey(int k, int l) {
 	case 177: return CCKEY_MEDIA_PREV;
 	case 178: return CCKEY_MEDIA_STOP;
 	case 179: return CCKEY_MEDIA_PLAY;
-	
+
 	case 186: return CCKEY_SEMICOLON;
 	case 187: return CCKEY_EQUALS;
 	case 189: return CCKEY_MINUS;
 	}
-	
+
 	Platform_Log1("Unknown key: %i", &k);
 	return INPUT_NONE;
 }
@@ -275,7 +275,7 @@ static EM_BOOL OnKeyDown(int type, const EmscriptenKeyboardEvent* ev, void* data
 	int key = MapNativeKey(ev->keyCode, ev->location);
 	/* iOS safari still sends backspace key events, don't intercept those */
 	if (key == CCKEY_BACKSPACE && Input_TouchMode && keyboardOpen) return false;
-	
+
 	if (key) Input_SetPressed(key);
 	DeferredEnableRawMouse();
 	if (!key) return false;
@@ -429,7 +429,7 @@ static void DoCreateWindow(void) {
 	Window_Main.Focused  = true;
 	Window_Main.UIScaleX = DEFAULT_UI_SCALE_X;
 	Window_Main.UIScaleY = DEFAULT_UI_SCALE_Y;
-	
+
 	HookEvents();
 	/* Let the webpage decide on initial bounds */
 	Window_Main.Width  = interop_CanvasWidth();
@@ -472,7 +472,7 @@ void Clipboard_GetText(cc_string* value) {
 	/* If text input is active, then let it handle pasting text */
 	/*  (otherwise text gets pasted twice on mobile) */
 	if (Input_TouchMode && keyboardOpen) pasteStr.length = 0;
-	
+
 	String_Copy(value, &pasteStr);
 	pasteStr.length = 0;
 }
@@ -594,7 +594,7 @@ static void ProcessGamepadButtons(int port, EmscriptenGamepadEvent* ev) {
 	Gamepad_SetButton(port, CCPAD_START,  GetGamepadButton( 9));
 	Gamepad_SetButton(port, CCPAD_LSTICK, GetGamepadButton(10));
 	Gamepad_SetButton(port, CCPAD_RSTICK, GetGamepadButton(11));
-	
+
 	Gamepad_SetButton(port, CCPAD_UP,    GetGamepadButton(12));
 	Gamepad_SetButton(port, CCPAD_DOWN,  GetGamepadButton(13));
 	Gamepad_SetButton(port, CCPAD_LEFT,  GetGamepadButton(14));
@@ -632,7 +632,7 @@ void Gamepads_Process(float delta) {
 		EmscriptenGamepadEvent ev;
 		res = emscripten_get_gamepad_status(i, &ev);
 		if (res != 0) continue;
-		
+
 		port = Gamepad_Connect(0xEB + i, PadBind_Defaults);
 		ProcessGamepadInput(port, &ev, delta);
 	}
@@ -643,12 +643,12 @@ void Gamepads_Process(float delta) {
 *-------------------------------------------------------Misc/Other--------------------------------------------------------*
 *#########################################################################################################################*/
 extern void interop_ShowDialog(const char* title, const char* msg);
-static void ShowDialogCore(const char* title, const char* msg) { 
-	interop_ShowDialog(title, msg); 
+static void ShowDialogCore(const char* title, const char* msg) {
+	interop_ShowDialog(title, msg);
 }
 
 static FileDialogCallback dialog_callback;
-EMSCRIPTEN_KEEPALIVE void Window_OnFileUploaded(const char* src) { 
+EMSCRIPTEN_KEEPALIVE void Window_OnFileUploaded(const char* src) {
 	cc_string path; char buffer[FILENAME_SIZE];
 	String_InitArray(path, buffer);
 
@@ -701,10 +701,10 @@ extern void interop_OpenKeyboard(const char* text, int type, const char* placeho
 extern void interop_SetKeyboardText(const char* text);
 extern void interop_CloseKeyboard(void);
 
-EMSCRIPTEN_KEEPALIVE void Window_OnTextChanged(const char* src) { 
+EMSCRIPTEN_KEEPALIVE void Window_OnTextChanged(const char* src) {
 	cc_string str; char buffer[800];
 	String_InitArray(str, buffer);
-	
+
 	String_AppendUtf8(&str, src, String_CalcLen(src, 3200));
 	Event_RaiseString(&InputEvents.TextChanged, &str);
 }
@@ -806,7 +806,7 @@ void GLContext_SetVSync(cc_bool vsync) {
 }
 
 extern void CC_gpu_getRenderer(char* buffer, int len);
-void GLContext_GetApiInfo(cc_string* info) { 
+void GLContext_GetApiInfo(cc_string* info) {
 	char buffer[NATIVE_STR_LEN];
 	int len;
 	CC_gpu_getRenderer(buffer, NATIVE_STR_LEN);
@@ -817,4 +817,3 @@ void GLContext_GetApiInfo(cc_string* info) {
 	String_AppendUtf8(info, buffer, len);
 }
 #endif
-
