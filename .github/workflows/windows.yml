@@ -49,7 +49,7 @@ jobs:
           CFLAGS:   -fno-stack-protector -DCC_NOMAIN -fno-ident
           LDFLAGS:  -nostartfiles -Wl,-emain_real
         run: |
-          ./configure -- -* win32 ${{ matrix.gfxuse }}
+          ./configure -- -* wincrypto win32 winmm ${{ matrix.gfxuse }}
 
           NINJA_STATUS="" ninja -d keepdepfile -d keeprsp OpenCraft
           mv OpenCraft.exe 'OpenCraft-${{ matrix.gfx }}.exe'

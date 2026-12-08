@@ -33,13 +33,10 @@ def die(msg):
 
 def run(*args):
     try:
-        result = subprocess.run(
-            args,
+        result = subprocess.run(args,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
-            text=True,
-            check=False,
-        )
+            text=True, check=False)
     except OSError:
         return ""
     return result.stdout.strip()
@@ -61,6 +58,11 @@ def append(name, *values):
     if value:
         emit(f"{name:<9}= ${name} {value}")
 
+def pkg(*libs):
+    if not libs:
+        return
+    append("cppflags", run("pkgconf", "--cflags", *libs))
+    append("ldlibs", run("pkgconf", "--libs", *libs))
 
 def parse_args(argv):
     parser = argparse.ArgumentParser(
@@ -80,72 +82,46 @@ def parse_args(argv):
     return parser.parse_args(argv)
 
 
-def set_gfx_backend(use):
-    backends = ["gl1", "gl11", "gl2", "d3d9", "d3d11",
-                "softgpu", "softfp", "softmin"]
-    choice = next((flag for flag in reversed(use)
-                   if flag in backends), None)
+def select_backend(kind, use, *backends, emit_macro=True) -> str:
+    choice = next((flag for flag in reversed(use) if flag in backends), "")
     if not choice:
-        die("No graphics backend selected")
+        die(f"No {kind} backend selected")
 
     emit(f"\n## -> {choice}")
-    macro = f"-DCC_GFX_BACKEND=CC_GFX_BACKEND_{choice.upper()}"
-    var("GFXUSE", choice)
-    var("GFXMACRO", macro)
-    append("cppflags", macro)
+    var(f"{kind}USE", choice)
+    if emit_macro:
+        macro = f"-DCC_{kind}_BACKEND=CC_{kind}_BACKEND_{choice.upper()}"
+        var(f"{kind}MACRO", macro)
+        append("cppflags", macro)
+    return choice
+
+
+def set_gfx_backend(use):
+    choice = select_backend("GFX", use, "gl1", "gl11", "gl2", "d3d9", "d3d11",
+                "softgpu", "softfp", "softmin")
 
     if choice in ("gl1", "gl11", "gl2"):
-        append("cppflags", run("pkgconf", "--cflags", "gl"))
-        append("ldlibs", run("pkgconf", "--libs", "gl"))
+        pkg("gl")
 
 
 def set_win_backend(use):
-    backends = ["x11", "wayland", "sdl2", "sdl3"]
-    choice = next((flag for flag in reversed(use)
-                   if flag in backends), None)
-    if not choice:
-        die("No window backend selected")
-
-    emit(f"\n## -> {choice}")
-    macro = f"-DCC_WIN_BACKEND=CC_WIN_BACKEND_{choice.upper()}"
-    var("WINUSE", choice)
-    var("WINMACRO", macro)
-    append("cppflags", macro)
-
+    choice: str = select_backend("WIN", use, "x11", "wayland", "sdl2", "sdl3", "win32")
     if choice in ("sdl2", "sdl3"):
-        append("cppflags", run("pkgconf", "--cflags", choice))
-        append("ldlibs", run("pkgconf", "--libs", choice))
-    if choice == "x11":
-        append("cppflags", run("pkgconf", "--cflags", "x11", "xi"))
-        append("ldlibs", run("pkgconf", "--libs", "x11", "xi"))
-
+        pkg(choice)
+    elif choice == "x11":
+        pkg("x11", "xi")
+    elif choice == "win32":
+        append("cppflags", "-DUNICODE")
+        append("ldflags", "-mwindows")
 
 def set_crt_backend(use):
-    backends = ["openssl", "android", "applesec", "wincrypto"]
-    choice = next((flag for flag in reversed(use)
-                   if flag in backends), None)
-    if not choice:
-        die("No certificate backend selected")
-
-    emit(f"\n## -> {choice}")
-    macro = f"-DCC_CRT_BACKEND=CC_CRT_BACKEND_{choice.upper()}"
-    var("CRTUSE", choice)
-    var("CRTMACRO", macro)
-    append("cppflags", macro)
-
+	select_backend("CRT", use, "android", "applesec", "openssl", "wincrypto")
 
 def set_aud_backend(use):
-    backends = ["openal", "winmm", "sles", "null"]
-    choice = next((flag for flag in reversed(use)
-                   if flag in backends), None)
-    if not choice:
-        die("No audio backend selected")
-
-    emit(f"\n## -> {choice}")
-    macro = f"-DCC_AUD_BACKEND=CC_AUD_BACKEND_{choice.upper()}"
-    var("AUDUSE", choice)
-    var("AUDMACRO", macro)
-    append("cppflags", macro)
+    choice = select_backend("AUD", use, "openal", "sles", "null", "winmm")
+    if choice == "winmm":
+        pkg("winmm")
+        append("ldlibs", "-lwinmm")
 
 
 def main():
@@ -159,7 +135,8 @@ def main():
         return options.get(name) or os.environ.get(name) or DEFAULTS.get(name, "")
 
     cc = (
-        cfg("CC")
+    	options.get("CC")
+        or os.environ.get("CC")
         or shutil.which("clang")
         or shutil.which("gcc")
         or shutil.which("cc")
