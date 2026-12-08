@@ -8,7 +8,6 @@ import sys
 
 OPTIONS = [
     ("cc",       "CC",       "C compiler (default: clang, gcc or cc)"),
-    ("clangd",   "CLANGD",   "extra flags for .clangd (default: -Weverything)"),
     ("fuse-ld",  "USELD",    "linker to use with -fuse-ld="),
     ("cppflags", "CPPFLAGS", "preprocessor flags"),
     ("cflags",   "CFLAGS",   "compiler flags"),
@@ -19,7 +18,6 @@ OPTIONS = [
 ]
 
 DEFAULTS = {
-    "CLANGD": "-Weverything",
     "CFLAGS": "-Os -g0 -fno-ident -fvisibility=hidden -ffunction-sections -fdata-sections",
     "LDFLAGS": "",
     "LDLIBS": "-lm",
@@ -163,9 +161,6 @@ def main():
 
         original_args = shlex.join(argv).replace("$", "$$")
         emit(f"""
-build .clangd: clangd | config.ninja misc/rules.ninja
-  extra_cflags = {cfg("CLANGD")}
-
 build config.ninja: regenerate configure misc/getuse
   args = {original_args}
 
