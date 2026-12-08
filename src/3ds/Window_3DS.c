@@ -4,7 +4,7 @@
 #define KB_TILE_HEIGHT 20
 #define CC_VIRTUAL_KEYBOARD
 #include "../_WindowBase.h"
-#include "../Platform.h"
+#include <Platform.h>
 #include "../Input.h"
 #include "../Event.h"
 #include "../String_.h"
@@ -34,16 +34,16 @@ void Window_Init(void) {
 	// deliberately swapped
 	gfxGetFramebuffer(GFX_TOP,    GFX_LEFT, &top_height, &top_width);
 	gfxGetFramebuffer(GFX_BOTTOM, GFX_LEFT, &btm_height, &btm_width);
-	
-	DisplayInfo.Width  = top_width; 
+
+	DisplayInfo.Width  = top_width;
 	DisplayInfo.Height = top_height;
 	DisplayInfo.ScaleX = 0.5f;
 	DisplayInfo.ScaleY = 0.5f;
-	
+
 	Window_Main.Width    = top_width;
 	Window_Main.Height   = top_height;
 	Window_Main.Focused  = true;
-	
+
 	Window_Main.Exists   = true;
 	Window_Main.UIScaleX = DEFAULT_UI_SCALE_X;
 	Window_Main.UIScaleY = DEFAULT_UI_SCALE_Y;
@@ -51,7 +51,7 @@ void Window_Init(void) {
 	Window_Main.SoftKeyboard = SOFT_KEYBOARD_RESIZE;
 	Input_SetTouchMode(true);
 	Gui_SetTouchUI(true);
-	
+
 	Window_Alt.Width  = btm_width;
 	Window_Alt.Height = btm_height;
 }
@@ -67,7 +67,7 @@ void Window_Create2D(int width, int height) {
 	Window_Alt.Width  = top_width;
 }
 
-void Window_Create3D(int width, int height) { 
+void Window_Create3D(int width, int height) {
 	Window_Main.Is3D  = true;
 	Window_Alt.Is3D   = true;
 
@@ -107,7 +107,7 @@ void Window_ProcessEvents(float delta) {
 		Window_RequestClose();
 		return;
 	}
-	
+
 	u32 mods = hidKeysDown() | hidKeysHeld();
 	ProcessTouchInput(mods);
 }
@@ -124,12 +124,12 @@ void Window_UpdateRawMouse(void)  { }
 *-------------------------------------------------------Gamepads----------------------------------------------------------*
 *#########################################################################################################################*/
 static const BindMapping defaults_3ds[BIND_COUNT] = {
-	[BIND_FORWARD]      = { CCPAD_UP    },  
+	[BIND_FORWARD]      = { CCPAD_UP    },
 	[BIND_BACK]         = { CCPAD_DOWN  },
-	[BIND_LEFT]         = { CCPAD_LEFT  },  
+	[BIND_LEFT]         = { CCPAD_LEFT  },
 	[BIND_RIGHT]        = { CCPAD_RIGHT },
 	[BIND_JUMP]         = { CCPAD_1     },
-	[BIND_SET_SPAWN]    = { CCPAD_START }, 
+	[BIND_SET_SPAWN]    = { CCPAD_START },
 	[BIND_CHAT]         = { CCPAD_4     },
 	[BIND_INVENTORY]    = { CCPAD_3     },
 	[BIND_SEND_CHAT]    = { CCPAD_START },
@@ -140,7 +140,7 @@ static const BindMapping defaults_3ds[BIND_COUNT] = {
 	[BIND_NOCLIP]       = { CCPAD_2, CCPAD_3 },
 	[BIND_FLY_UP]       = { CCPAD_2, CCPAD_UP },
 	[BIND_FLY_DOWN]     = { CCPAD_2, CCPAD_DOWN },
-	[BIND_HOTBAR_LEFT]  = { CCPAD_ZL    }, 
+	[BIND_HOTBAR_LEFT]  = { CCPAD_ZL    },
 	[BIND_HOTBAR_RIGHT] = { CCPAD_ZR    }
 };
 
@@ -154,20 +154,20 @@ void Gamepads_Init(void) { }
 static void HandleButtons(int port, u32 mods) {
 	Gamepad_SetButton(port, CCPAD_L, mods & KEY_L);
 	Gamepad_SetButton(port, CCPAD_R, mods & KEY_R);
-	
+
 	Gamepad_SetButton(port, CCPAD_1, mods & KEY_A);
 	Gamepad_SetButton(port, CCPAD_2, mods & KEY_B);
 	Gamepad_SetButton(port, CCPAD_3, mods & KEY_X);
 	Gamepad_SetButton(port, CCPAD_4, mods & KEY_Y);
-	
+
 	Gamepad_SetButton(port, CCPAD_START,  mods & KEY_START);
 	Gamepad_SetButton(port, CCPAD_SELECT, mods & KEY_SELECT);
-	
+
 	Gamepad_SetButton(port, CCPAD_LEFT,   mods & KEY_DLEFT);
 	Gamepad_SetButton(port, CCPAD_RIGHT,  mods & KEY_DRIGHT);
 	Gamepad_SetButton(port, CCPAD_UP,     mods & KEY_DUP);
 	Gamepad_SetButton(port, CCPAD_DOWN,   mods & KEY_DDOWN);
-	
+
 	Gamepad_SetButton(port, CCPAD_ZL, mods & KEY_ZL);
 	Gamepad_SetButton(port, CCPAD_ZR, mods & KEY_ZR);
 }
@@ -177,7 +177,7 @@ static void ProcessCircleInput(int port, int axis, circlePosition* pos, float de
 	// May not be exactly 0 on actual hardware
 	if (Math_AbsI(pos->dx) <= 24) pos->dx = 0;
 	if (Math_AbsI(pos->dy) <= 24) pos->dy = 0;
-		
+
 	Gamepad_SetAxis(port, axis, pos->dx / AXIS_SCALE, -pos->dy / AXIS_SCALE, delta);
 }
 
@@ -185,7 +185,7 @@ void Gamepads_Process(float delta) {
 	u32 mods = hidKeysDown() | hidKeysHeld();
 	int port = Gamepad_Connect(0x3D5, defaults_3ds);
 	HandleButtons(port, mods);
-	
+
 	circlePosition hid_pos;
 	hidCircleRead(&hid_pos);
 
@@ -193,7 +193,7 @@ void Gamepads_Process(float delta) {
 		circlePosition stk_pos;
 		irrstScanInput();
 		irrstCstickRead(&stk_pos);
-		
+
 		ProcessCircleInput(port, PAD_AXIS_RIGHT, &stk_pos, delta);
 		ProcessCircleInput(port, PAD_AXIS_LEFT,  &hid_pos, delta);
 	} else {
@@ -214,7 +214,7 @@ void Window_AllocFramebuffer(struct Bitmap* bmp, int width, int height) {
 void Window_DrawFramebuffer(Rect2D r, struct Bitmap* bmp) {
 	u16 width, height;
 	gfxScreen_t screen = launcherTop ? GFX_TOP : GFX_BOTTOM;
-	
+
 	gfxSetDoubleBuffering(screen, false);
 	u8* fb = gfxGetFramebuffer(screen, GFX_LEFT, &width, &height);
 	// SRC y = 0 to 240
@@ -264,4 +264,3 @@ cc_result Window_OpenFileDialog(const struct OpenFileDialogArgs* args) {
 cc_result Window_SaveFileDialog(const struct SaveFileDialogArgs* args) {
 	return ERR_NOT_SUPPORTED;
 }
-

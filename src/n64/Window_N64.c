@@ -4,7 +4,7 @@
 #define KB_TILE_HEIGHT 16
 #define CC_VIRTUAL_KEYBOARD
 #include "../_WindowBase.h"
-#include "../Platform.h"
+#include <Platform.h>
 #include "../Input.h"
 #include "../Event.h"
 #include "../String_.h"
@@ -20,7 +20,7 @@
 void Window_PreInit(void) {
 	int buffers = is_memory_expanded() ? 3 : 2;
 	display_init(RESOLUTION_320x240, DEPTH_32_BPP, buffers, GAMMA_NONE, FILTERS_DISABLED);
-	//display_init(RESOLUTION_320x240, DEPTH_16_BPP, 3, GAMMA_NONE, ANTIALIAS_RESAMPLE_FETCH_ALWAYS);    
+	//display_init(RESOLUTION_320x240, DEPTH_16_BPP, 3, GAMMA_NONE, ANTIALIAS_RESAMPLE_FETCH_ALWAYS);
 }
 
 void Window_Init(void) {
@@ -28,11 +28,11 @@ void Window_Init(void) {
 	DisplayInfo.Height = display_get_height();
 	DisplayInfo.ScaleX = 0.5f;
 	DisplayInfo.ScaleY = 0.5f;
-	
+
 	Window_Main.Width    = DisplayInfo.Width;
 	Window_Main.Height   = DisplayInfo.Height;
 	Window_Main.Focused  = true;
-	
+
 	Window_Main.Exists   = true;
 	Window_Main.UIScaleX = DEFAULT_UI_SCALE_X;
 	Window_Main.UIScaleY = DEFAULT_UI_SCALE_Y;
@@ -84,18 +84,18 @@ static const BindMapping defaults_n64[BIND_COUNT] = {
 	[BIND_BACK]    = { CCPAD_CDOWN  },
 	[BIND_LEFT]    = { CCPAD_CLEFT  },
 	[BIND_RIGHT]   = { CCPAD_CRIGHT },
-	
+
 	[BIND_FLY_UP]  = { CCPAD_UP    },
 	[BIND_FLY_DOWN]= { CCPAD_DOWN  },
 	[BIND_SPEED]   = { CCPAD_LEFT  },
 	[BIND_FLY]     = { CCPAD_RIGHT },
-	
+
 	[BIND_JUMP]         = { CCPAD_1 },
 	[BIND_INVENTORY]    = { CCPAD_2 },
 	[BIND_PLACE_BLOCK]  = { CCPAD_5 },
 	[BIND_HOTBAR_RIGHT] = { CCPAD_L },
 	[BIND_DELETE_BLOCK] = { CCPAD_R },
-	
+
 	[BIND_SET_SPAWN]    = { CCPAD_START },
 };
 
@@ -108,13 +108,13 @@ void Gamepads_Init(void) { }
 static void HandleButtons(int port, joypad_buttons_t btns) {
 	Gamepad_SetButton(port, CCPAD_L, btns.l);
 	Gamepad_SetButton(port, CCPAD_R, btns.r);
-	
+
 	Gamepad_SetButton(port, CCPAD_1, btns.a);
 	Gamepad_SetButton(port, CCPAD_2, btns.b);
 	Gamepad_SetButton(port, CCPAD_5, btns.z);
-	
+
 	Gamepad_SetButton(port, CCPAD_START,  btns.start);
-	
+
 	Gamepad_SetButton(port, CCPAD_LEFT,   btns.d_left);
 	Gamepad_SetButton(port, CCPAD_RIGHT,  btns.d_right);
 	Gamepad_SetButton(port, CCPAD_UP,     btns.d_up);
@@ -133,7 +133,7 @@ static void ProcessAnalogInput(int port, joypad_inputs_t* inputs, float delta) {
 
 	if (Math_AbsI(x) <= 8) x = 0;
 	if (Math_AbsI(y) <= 8) y = 0;
-	
+
 	Gamepad_SetAxis(port, PAD_AXIS_RIGHT, x / AXIS_SCALE, -y / AXIS_SCALE, delta);
 }
 
@@ -144,7 +144,7 @@ void Gamepads_Process(float delta) {
 	{
 		if (!joypad_is_connected(i)) continue;
 		joypad_inputs_t inputs = joypad_get_inputs(i);
-		
+
 		if (joypad_get_style(i) == JOYPAD_STYLE_MOUSE) {
 			ProcessMouse(&inputs, delta); continue;
 		}
@@ -170,13 +170,13 @@ void Window_DrawFramebuffer(Rect2D r, struct Bitmap* bmp) {
 	cc_uint32* src = (cc_uint32*)bmp->scan0;
 	cc_uint8*  dst = (cc_uint8*)fb->buffer;
 
-	for (int y = 0; y < bmp->height; y++) 
+	for (int y = 0; y < bmp->height; y++)
 	{
 		Mem_Copy(dst + y * fb->stride,
-				 src + y * bmp->width, 
+				 src + y * bmp->width,
 				 bmp->width * 4);
 	}
-	
+
     display_show(fb);
 }
 
@@ -201,4 +201,3 @@ cc_result Window_OpenFileDialog(const struct OpenFileDialogArgs* args) {
 cc_result Window_SaveFileDialog(const struct SaveFileDialogArgs* args) {
 	return ERR_NOT_SUPPORTED;
 }
-

@@ -1,9 +1,9 @@
 #ifndef CC_SSL_H
 #define CC_SSL_H
-#include "Platform.h"
+#include <Platform.h>
 CC_BEGIN_HEADER
 
-/* 
+/*
 Wraps a socket connection in a TLS/SSL connection
 Copyright 2014-2025 ClassiCube | Licensed under BSD-3
 */

@@ -2,7 +2,7 @@
 #include "Input.h"
 #include "Event.h"
 #include "Logger.h"
-#include "Platform.h"
+#include <Platform.h>
 
 struct _DisplayData DisplayInfo;
 struct cc_window WindowInfo;
@@ -79,7 +79,7 @@ void Window_ShowDialog(const char* title, const char* msg) {
 #ifdef CC_VIRTUAL_KEYBOARD
 #include "VirtualKeyboard.h"
 
-void OnscreenKeyboard_Open(struct OpenKeyboardArgs* args) { 
+void OnscreenKeyboard_Open(struct OpenKeyboardArgs* args) {
 	if (Input.Sources & INPUT_SOURCE_NORMAL) return;
 	VirtualKeyboard_Open(args);
 }

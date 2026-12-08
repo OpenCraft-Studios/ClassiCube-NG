@@ -2,7 +2,7 @@
 #define CC_NO_CURSOR
 #define CC_VIRTUAL_KEYBOARD
 #include "../_WindowBase.h"
-#include "../Platform.h"
+#include <Platform.h>
 #include "../Input.h"
 #include "../Event.h"
 #include "../String_.h"
@@ -36,7 +36,7 @@ void Window_Init(void) {
 	Window_Main.Width    = SCREEN_WIDTH;
 	Window_Main.Height   = SCREEN_HEIGHT;
 	Window_Main.Focused  = true;
-	
+
 	Window_Main.Exists   = true;
 	Window_Main.UIScaleX = DEFAULT_UI_SCALE_X;
 	Window_Main.UIScaleY = DEFAULT_UI_SCALE_Y;
@@ -74,12 +74,12 @@ void Window_UpdateRawMouse(void)  { }
 *-------------------------------------------------------Gamepads----------------------------------------------------------*
 *#########################################################################################################################*/
 static const BindMapping defaults_psp[BIND_COUNT] = {
-	[BIND_FORWARD]      = { CCPAD_UP    },  
+	[BIND_FORWARD]      = { CCPAD_UP    },
 	[BIND_BACK]         = { CCPAD_DOWN  },
-	[BIND_LEFT]         = { CCPAD_LEFT  },  
+	[BIND_LEFT]         = { CCPAD_LEFT  },
 	[BIND_RIGHT]        = { CCPAD_RIGHT },
 	[BIND_JUMP]         = { CCPAD_1     },
-	[BIND_SET_SPAWN]    = { CCPAD_START }, 
+	[BIND_SET_SPAWN]    = { CCPAD_START },
 	[BIND_CHAT]         = { CCPAD_4     },
 	[BIND_INVENTORY]    = { CCPAD_3     },
 	[BIND_SEND_CHAT]    = { CCPAD_START },
@@ -90,7 +90,7 @@ static const BindMapping defaults_psp[BIND_COUNT] = {
 	[BIND_NOCLIP]       = { CCPAD_2, CCPAD_3 },
 	[BIND_FLY_UP]       = { CCPAD_2, CCPAD_UP },
 	[BIND_FLY_DOWN]     = { CCPAD_2, CCPAD_DOWN },
-	[BIND_HOTBAR_LEFT]  = { CCPAD_ZL    }, 
+	[BIND_HOTBAR_LEFT]  = { CCPAD_ZL    },
 	[BIND_HOTBAR_RIGHT] = { CCPAD_ZR    }
 };
 
@@ -115,15 +115,15 @@ void Gamepads_Init(void) {
 static void HandleButtons(int port, int mods) {
 	Gamepad_SetButton(port, CCPAD_L, mods & PSP_CTRL_LTRIGGER);
 	Gamepad_SetButton(port, CCPAD_R, mods & PSP_CTRL_RTRIGGER);
-	
+
 	Gamepad_SetButton(port, CCPAD_1, mods & (circle_main ? PSP_CTRL_CIRCLE : PSP_CTRL_CROSS));
 	Gamepad_SetButton(port, CCPAD_2, mods & (circle_main ? PSP_CTRL_CROSS  : PSP_CTRL_CIRCLE));
 	Gamepad_SetButton(port, CCPAD_3, mods & PSP_CTRL_SQUARE);
 	Gamepad_SetButton(port, CCPAD_4, mods & PSP_CTRL_TRIANGLE);
-	
+
 	Gamepad_SetButton(port, CCPAD_START,  mods & PSP_CTRL_START);
 	Gamepad_SetButton(port, CCPAD_SELECT, mods & PSP_CTRL_SELECT);
-	
+
 	Gamepad_SetButton(port, CCPAD_LEFT,   mods & PSP_CTRL_LEFT);
 	Gamepad_SetButton(port, CCPAD_RIGHT,  mods & PSP_CTRL_RIGHT);
 	Gamepad_SetButton(port, CCPAD_UP,     mods & PSP_CTRL_UP);
@@ -145,7 +145,7 @@ static void ProcessCircleInput(int port, SceCtrlData* pad, float delta) {
 void Gamepads_Process(float delta) {
 	int port = Gamepad_Connect(0x503, defaults_psp);
 	SceCtrlData pad;
-	
+
 	/* TODO implement */
 	int ret = sceCtrlPeekBufferPositive(&pad, 1);
 	if (ret <= 0) return;

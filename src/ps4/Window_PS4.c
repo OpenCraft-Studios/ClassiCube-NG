@@ -2,7 +2,7 @@
 #define CC_NO_CURSOR
 #define CC_VIRTUAL_KEYBOARD
 #include "../_WindowBase.h"
-#include "../Platform.h"
+#include <Platform.h>
 #include "../Input.h"
 #include "../Event.h"
 #include "../String_.h"
@@ -32,11 +32,11 @@ void Window_PreInit(void) {
 #define DIRECT_MEM_ALIGN (2 * 1024 * 1024)
 #define DIRECT_MEM_TOTAL (32 * 1024 * 1024)
 static void AllocVideoMemory(void) {
-	int res = sceKernelAllocateDirectMemory(0, sceKernelGetDirectMemorySize(), 
+	int res = sceKernelAllocateDirectMemory(0, sceKernelGetDirectMemorySize(),
 											DIRECT_MEM_TOTAL, DIRECT_MEM_ALIGN, ORBIS_KERNEL_WC_GARLIC, &directMemPhysAddr);
 	if (res < 0) Process_Abort2(res, "direct mem alloc");
-	
-	res = sceKernelMapDirectMemory(&vid_mem, DIRECT_MEM_TOTAL, 
+
+	res = sceKernelMapDirectMemory(&vid_mem, DIRECT_MEM_TOTAL,
 									ORBIS_KERNEL_PROT_GPU_RW | ORBIS_KERNEL_PROT_CPU_RW, 0, directMemPhysAddr, DIRECT_MEM_ALIGN);
 	if (res < 0) Process_Abort2(res, "direct mem map");
 }
@@ -46,7 +46,7 @@ static void AllocVideoLink(void) {
 
 	int res = sceKernelCreateEqueue(&vid_flipQueue, "flip queue");
 	if (res < 0) Process_Abort2(res, "flip queue");
-		
+
 	sceVideoOutAddFlipEvent(vid_flipQueue, vid_handle, 0);
 }
 
@@ -63,12 +63,12 @@ static void AllocFramebuffers(void) {
 	Platform_Log2("%i, %i", &DisplayInfo.Width, &DisplayInfo.Height);
 
 	cc_uintptr addr = (cc_uintptr)vid_mem;
-	vid_fbs[0] = (char*)addr; 
+	vid_fbs[0] = (char*)addr;
 	vid_fbs[1] = (char*)(addr + 16 * 1024 * 1024);
-	
-	sceVideoOutSetBufferAttribute(&attr, _ORBIS_VIDEO_OUT_PIXEL_FORMAT_A8B8G8R8_SRGB, 
+
+	sceVideoOutSetBufferAttribute(&attr, _ORBIS_VIDEO_OUT_PIXEL_FORMAT_A8B8G8R8_SRGB,
 								ORBIS_VIDEO_OUT_TILING_MODE_LINEAR, ORBIS_VIDEO_OUT_ASPECT_RATIO_16_9, w, h, w);
-	
+
 	res = sceVideoOutRegisterBuffers(vid_handle, 0, (void **)vid_fbs, NUM_DISPLAY_BUFFERS, &attr);
 	if (res < 0) Process_Abort2(res, "vid buffers");
 }
@@ -78,16 +78,16 @@ void Window_Init(void) {
 
 	OrbisVideoOutResolutionStatus res;
 	sceVideoOutGetResolutionStatus(vid_handle, &res);
-      
+
 	DisplayInfo.Width  = res.width;
 	DisplayInfo.Height = res.height;
 	DisplayInfo.ScaleX = 1;
 	DisplayInfo.ScaleY = 1;
-	
+
 	Window_Main.Width    = res.width;
 	Window_Main.Height   = res.height;
 	Window_Main.Focused  = true;
-	
+
 	Window_Main.Exists   = true;
 	Window_Main.UIScaleX = DEFAULT_UI_SCALE_X;
 	Window_Main.UIScaleY = DEFAULT_UI_SCALE_Y;
@@ -102,11 +102,11 @@ void Window_Init(void) {
 
 void Window_Free(void) { }
 
-void Window_Create2D(int width, int height) { 
+void Window_Create2D(int width, int height) {
 	Window_Main.Is3D = false;
 }
 
-void Window_Create3D(int width, int height) { 
+void Window_Create3D(int width, int height) {
 	Window_Main.Is3D = true;
 }
 
@@ -137,12 +137,12 @@ void Window_DisableRawMouse(void) { Input.RawMode = false; }
 *-------------------------------------------------------Gamepads----------------------------------------------------------*
 *#########################################################################################################################*/
 static const BindMapping defaults_ps4[BIND_COUNT] = {
-	[BIND_FORWARD]      = { CCPAD_UP    },  
+	[BIND_FORWARD]      = { CCPAD_UP    },
 	[BIND_BACK]         = { CCPAD_DOWN  },
-	[BIND_LEFT]         = { CCPAD_LEFT  },  
+	[BIND_LEFT]         = { CCPAD_LEFT  },
 	[BIND_RIGHT]        = { CCPAD_RIGHT },
 	[BIND_JUMP]         = { CCPAD_1     },
-	[BIND_SET_SPAWN]    = { CCPAD_START }, 
+	[BIND_SET_SPAWN]    = { CCPAD_START },
 	[BIND_CHAT]         = { CCPAD_4     },
 	[BIND_INVENTORY]    = { CCPAD_3     },
 	[BIND_SEND_CHAT]    = { CCPAD_START },
@@ -153,7 +153,7 @@ static const BindMapping defaults_ps4[BIND_COUNT] = {
 	[BIND_NOCLIP]       = { CCPAD_2, CCPAD_3 },
 	[BIND_FLY_UP]       = { CCPAD_2, CCPAD_UP },
 	[BIND_FLY_DOWN]     = { CCPAD_2, CCPAD_DOWN },
-	[BIND_HOTBAR_LEFT]  = { CCPAD_ZL    }, 
+	[BIND_HOTBAR_LEFT]  = { CCPAD_ZL    },
 	[BIND_HOTBAR_RIGHT] = { CCPAD_ZR    }
 };
 static int pad_handle;
@@ -163,7 +163,7 @@ void Gamepads_PreInit(void) {
 	if (res < 0) Process_Abort2(res, "initing pad");
 }
 
-void Gamepads_Init(void) { 
+void Gamepads_Init(void) {
 	OrbisUserServiceInitializeParams param;
 	param.priority = ORBIS_KERNEL_PRIO_FIFO_LOWEST;
 	sceUserServiceInitialize(&param);
@@ -181,7 +181,7 @@ static void HandleButtons(int port, int btns) {
 	Gamepad_SetButton(port, CCPAD_2, btns & ORBIS_PAD_BUTTON_CROSS);
 	Gamepad_SetButton(port, CCPAD_3, btns & ORBIS_PAD_BUTTON_SQUARE);
 	Gamepad_SetButton(port, CCPAD_4, btns & ORBIS_PAD_BUTTON_TRIANGLE);
-      
+
 	Gamepad_SetButton(port, CCPAD_START,  btns & ORBIS_PAD_BUTTON_OPTIONS);
 	//Gamepad_SetButton(port, CCPAD_SELECT, data->BTN_SELECT);
 	Gamepad_SetButton(port, CCPAD_LSTICK, btns & ORBIS_PAD_BUTTON_L3);
@@ -191,7 +191,7 @@ static void HandleButtons(int port, int btns) {
 	Gamepad_SetButton(port, CCPAD_RIGHT,  btns & ORBIS_PAD_BUTTON_RIGHT);
 	Gamepad_SetButton(port, CCPAD_UP,     btns & ORBIS_PAD_BUTTON_UP);
 	Gamepad_SetButton(port, CCPAD_DOWN,   btns & ORBIS_PAD_BUTTON_DOWN);
-	
+
 	Gamepad_SetButton(port, CCPAD_L,  btns & ORBIS_PAD_BUTTON_L1);
 	Gamepad_SetButton(port, CCPAD_R,  btns & ORBIS_PAD_BUTTON_R1);
 	Gamepad_SetButton(port, CCPAD_ZL, btns & ORBIS_PAD_BUTTON_L2);
@@ -201,8 +201,8 @@ static void HandleButtons(int port, int btns) {
 #define AXIS_SCALE 16.0f
 static void HandleJoystick(int port, int axis, int x, int y, float delta) {
 	if (Math_AbsI(x) <= 32) x = 0;
-	if (Math_AbsI(y) <= 32) y = 0;	
-	
+	if (Math_AbsI(y) <= 32) y = 0;
+
 	Gamepad_SetAxis(port, axis, x / AXIS_SCALE, y / AXIS_SCALE, delta);
 }
 
