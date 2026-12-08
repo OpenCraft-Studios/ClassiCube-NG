@@ -8,7 +8,7 @@
 #include "../Stream.h"
 #include "../ExtMath.h"
 #include "../Funcs.h"
-#include "../Window.h"
+#include <Window.h>
 #include "../Utils.h"
 #include "../Errors.h"
 
@@ -59,10 +59,10 @@ PSP_DISABLE_NEWLIB_SOCKET_SUPPORT()
 
 int main(int argc, char** argv) {
 	SetupProgram(argc, argv);
-	while (Window_Main.Exists) { 
+	while (Window_Main.Exists) {
 		RunProgram(argc, argv);
 	}
-	
+
 	Window_Free();
 	return 0;
 }
@@ -159,7 +159,7 @@ cc_result Directory_Enum(const cc_string* dirPath, void* obj, Directory_EnumCall
 		char* src = entry.d_name;
 		if (src[0] == '.' && src[1] == '\0')                  continue;
 		if (src[0] == '.' && src[1] == '.' && src[2] == '\0') continue;
-		
+
 		int len = String_Length(src);
 		String_AppendUtf8(&path, src, len);
 
@@ -206,7 +206,7 @@ cc_result File_Close(cc_file file) {
 
 cc_result File_Seek(cc_file file, int offset, int seekType) {
 	static cc_uint8 modes[3] = { PSP_SEEK_SET, PSP_SEEK_CUR, PSP_SEEK_END };
-	
+
 	int result = sceIoLseek32(file, offset, modes[seekType]);
 	return GetSCEResult(result);
 }
@@ -220,7 +220,7 @@ cc_result File_Position(cc_file file, cc_uint32* pos) {
 cc_result File_Length(cc_file file, cc_uint32* len) {
 	int curPos = sceIoLseek32(file, 0, PSP_SEEK_CUR);
 	if (curPos < 0) { *len = -1; return GetSCEResult(curPos); }
-	
+
 	*len = sceIoLseek32(file, 0, PSP_SEEK_END);
 	sceIoLseek32(file, curPos, PSP_SEEK_SET); // restore position
 	return 0;
@@ -231,8 +231,8 @@ cc_result File_Length(cc_file file, cc_uint32* len) {
 *--------------------------------------------------------Threading--------------------------------------------------------*
 *#########################################################################################################################*/
 // !!! NOTE: PSP uses cooperative multithreading (not preemptive multithreading) !!!
-void Thread_Sleep(cc_uint32 milliseconds) { 
-	sceKernelDelayThread(milliseconds * 1000); 
+void Thread_Sleep(cc_uint32 milliseconds) {
+	sceKernelDelayThread(milliseconds * 1000);
 }
 
 static int ExecThread(unsigned int argc, void *argv) {
@@ -245,10 +245,10 @@ void Thread_Run(void** handle, Thread_StartFunc func, int stackSize, const char*
 	#define CC_THREAD_PRIORITY 17 // TODO: 18?
 	#define CC_THREAD_ATTRS 0 // TODO PSP_THREAD_ATTR_VFPU?
 	Thread_StartFunc func_ = func;
-	
-	int threadID = sceKernelCreateThread(name, ExecThread, CC_THREAD_PRIORITY, 
+
+	int threadID = sceKernelCreateThread(name, ExecThread, CC_THREAD_PRIORITY,
 										stackSize, CC_THREAD_ATTRS, NULL);
-										
+
 	*handle = (void*)threadID;
 	sceKernelStartThread(threadID, sizeof(func_), (void*)&func_);
 }
@@ -324,7 +324,7 @@ void Waitable_WaitFor(void* handle, cc_uint32 milliseconds) {
 cc_bool SockAddr_ToString(const cc_sockaddr* addr, cc_string* dst) {
 	struct sockaddr_in* addr4 = (struct sockaddr_in*)addr->data;
 
-	if (addr4->sin_family == AF_INET) 
+	if (addr4->sin_family == AF_INET)
 		return IPv4_ToString(&addr4->sin_addr, &addr4->sin_port, dst);
 	return false;
 }
@@ -337,7 +337,7 @@ static cc_bool ParseIPv4(const cc_string* ip, int port, cc_sockaddr* dst) {
 	addr4->sin_addr.s_addr = ip_addr;
 	addr4->sin_family      = AF_INET;
 	addr4->sin_port        = SockAddr_EncodePort(port);
-		
+
 	dst->size = sizeof(*addr4);
 	return true;
 }
@@ -352,16 +352,16 @@ static cc_result ParseHost(const char* host, int port, cc_sockaddr* addrs, int* 
 	int rid;
 
 	/* Fallback to resolving as DNS name */
-	if (sceNetResolverCreate(&rid, buf, sizeof(buf)) < 0) 
+	if (sceNetResolverCreate(&rid, buf, sizeof(buf)) < 0)
 		return ERR_INVALID_ARGUMENT;
 
 	int ret = sceNetResolverStartNtoA(rid, host, &addr4->sin_addr, 1 /* timeout */, 5 /* retries */);
 	sceNetResolverDelete(rid);
 	if (ret < 0) return ret;
-	
+
 	addr4->sin_family = AF_INET;
 	addr4->sin_port   = SockAddr_EncodePort(port);
-		
+
 	addrs[0].size  = sizeof(*addr4);
 	*numValidAddrs = 1;
 	return 0;
@@ -395,16 +395,16 @@ cc_result Socket_Connect(cc_socket s, const void* addr, int addrSize) {
 cc_result Socket_Read(cc_socket s, cc_uint8* data, cc_uint32 count, cc_uint32* modified) {
 	int recvCount = sceNetInetRecv(s, data, count, 0);
 	if (recvCount >= 0) { *modified = recvCount; return 0; }
-	
-	*modified = 0; 
+
+	*modified = 0;
 	return sceNetInetGetErrno();
 }
 
 cc_result Socket_Write(cc_socket s, const cc_uint8* data, cc_uint32 count, cc_uint32* modified) {
 	int sentCount = sceNetInetSend(s, data, count, 0);
 	if (sentCount >= 0) { *modified = sentCount; return 0; }
-	
-	*modified = 0; 
+
+	*modified = 0;
 	return sceNetInetGetErrno();
 }
 
@@ -426,11 +426,11 @@ cc_result Socket_Poll(cc_socket s, int timeoutMS, int mode, cc_bool* success) {
 	}
 
 	if (selectCount == -1) {
-		*success = false; 
+		*success = false;
 		return errno;
 	}
-	
-	*success = FD_ISSET(s, &set) != 0; 
+
+	*success = FD_ISSET(s, &set) != 0;
 	return 0;
 }
 
@@ -482,16 +482,16 @@ static void DisplayNetState(int profile, int state) {
 
 	cc_string str; char buffer[256];
 	String_InitArray_NT(str, buffer);
-	String_Format3(&str, "Network profile %i\n  Name: %c\n  SSID: %c\n\n", 
+	String_Format3(&str, "Network profile %i\n  Name: %c\n  SSID: %c\n\n",
 						&profile, net_name.name, net_ssid.ssid);
 
 	switch (state)
 	{
-		case PSP_NET_APCTL_STATE_SCANNING: 
+		case PSP_NET_APCTL_STATE_SCANNING:
 			String_AppendConst(&str, "Scanning for network.."); break;
-		case PSP_NET_APCTL_STATE_JOINING: 
+		case PSP_NET_APCTL_STATE_JOINING:
 			String_AppendConst(&str, "Joining network.."); break;
-		case PSP_NET_APCTL_STATE_GETTING_IP: 
+		case PSP_NET_APCTL_STATE_GETTING_IP:
 			String_AppendConst(&str, "Getting IP address.."); break;
 	}
 
@@ -503,7 +503,7 @@ static void DisplayNetState(int profile, int state) {
 
 static cc_bool InitNetworking(void) {
     sceUtilityLoadNetModule(PSP_NET_MODULE_COMMON);
-    sceUtilityLoadNetModule(PSP_NET_MODULE_INET);    
+    sceUtilityLoadNetModule(PSP_NET_MODULE_INET);
     int res;
 
     res = sceNetInit(128 * 1024, 0x20, 4096, 0x20, 4096);
@@ -517,7 +517,7 @@ static cc_bool InitNetworking(void) {
 
     res = sceNetApctlInit(10 * 1024, 0x30);
     if (res < 0) { Logger_SimpleWarn(res, "calling sceNetApctlInit"); return false; }
-    
+
 	for (int profile = NET_PROFILE_FIRST; profile <= NET_PROFILE_LAST; profile++)
 	{
     	res = sceNetApctlConnect(profile);
@@ -527,12 +527,12 @@ static cc_bool InitNetworking(void) {
     	if (res) { Logger_SysWarn(res, "calling sceNetApctlConnect"); return false; }
 		last_net_state = -1;
 
-    	for (int try = 0; try < 200; try++) 
+    	for (int try = 0; try < 200; try++)
 		{
         	int state;
         	res = sceNetApctlGetState(&state);
         	if (res) { Logger_SimpleWarn(res, "calling sceNetApctlGetState"); return false; }
-        
+
         	if (state == PSP_NET_APCTL_STATE_GOT_IP) return true;
 			DisplayNetState(profile, state);
 
@@ -561,9 +561,9 @@ static void DisplayNetworkDetails(void) {
 
 	cc_string str; char buffer[256];
 	String_InitArray_NT(str, buffer);
-	String_Format3(&str, "IP address: %c\nGateway IP: %c\nNetmask %c\n", 
+	String_Format3(&str, "IP address: %c\nGateway IP: %c\nNetmask %c\n",
 							&localip.ip, &netmask.subNetMask, &gateway.gateway);
-	String_Format2(&str, "DNS server: %c, %c", 
+	String_Format2(&str, "DNS server: %c, %c",
 							&prim_dns.primaryDns, &sec_dns.	secondaryDns);
 
 	buffer[str.length] = '\0';
@@ -574,13 +574,13 @@ void Platform_Init(void) {
 	exit_callback_setup();
 	cc_bool net_ok = InitNetworking();
 	if (net_ok) DisplayNetworkDetails();
-	/*pspDebugSioInit();*/ 
-	
+	/*pspDebugSioInit();*/
+
 	// Disabling FPU exceptions avoids sometimes crashing with this line in Physics.c
 	//  *tx = vel->x == 0.0f ? MATH_LARGENUM : Math_AbsF(dx / vel->x);
 	// TODO: work out why this error is actually happening (inexact or underflow?) and properly fix it
 	pspSdkDisableFPUExceptions();
-	
+
 	cc_filepath* root = FILEPATH_RAW(root_path.buffer);
 	Directory_Create2(root);
 }

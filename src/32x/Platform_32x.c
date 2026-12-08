@@ -11,7 +11,7 @@
 #include "../Stream.h"
 #include "../ExtMath.h"
 #include "../Funcs.h"
-#include "../Window.h"
+#include <Window.h>
 #include "../Utils.h"
 #include "../Errors.h"
 #include "../Options.h"
@@ -40,7 +40,7 @@ int main(int argc, char** argv) {
 	while (Window_Main.Exists) {
 		RunGame();
 	}
-	
+
 	Window_Free();
 	return 0;
 }
@@ -175,4 +175,3 @@ int Platform_GetCommandLineArgs(int argc, STRING_REF char** argv, cc_string* arg
 cc_result Platform_SetDefaultCurrentDirectory(void) { return 0; }
 
 void Process_Exit(cc_result code) { _exit(code); }
-

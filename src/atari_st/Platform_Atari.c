@@ -11,7 +11,7 @@
 #include "../Stream.h"
 #include "../ExtMath.h"
 #include "../Funcs.h"
-#include "../Window.h"
+#include <Window.h>
 #include "../Utils.h"
 #include "../Errors.h"
 #include "../Options.h"
@@ -40,11 +40,11 @@ cc_uint8 Platform_Flags = PLAT_FLAG_SINGLE_PROCESS | PLAT_FLAG_APP_EXIT;
 
 int main(int argc, char** argv) {
 	SetupProgram(argc, argv);
-	while (Window_Main.Exists) { 
+	while (Window_Main.Exists) {
 		RunGame();
 		//RunProgram(argc, argv);
 	}
-	
+
 	Window_Free();
 	return 0;
 }
@@ -98,7 +98,7 @@ cc_uint64 Stopwatch_Measure(void) {
 }
 
 void Platform_Log(const char* msg, int len) {
-    for (int i = 0; i < len; i++) 
+    for (int i = 0; i < len; i++)
 	{
         Bconout(2, msg[i]);
     }
@@ -119,7 +119,7 @@ void DateTime_CurrentLocal(struct cc_datetime* t) {
 *--------------------------------------------------------Threading--------------------------------------------------------*
 *#########################################################################################################################*/
 // !!! NOTE: PSP uses cooperative multithreading (not preemptive multithreading) !!!
-void Thread_Sleep(cc_uint32 milliseconds) { 
+void Thread_Sleep(cc_uint32 milliseconds) {
 	// TODO probably wrong
 }
 
@@ -159,4 +159,3 @@ int Platform_GetCommandLineArgs(int argc, STRING_REF char** argv, cc_string* arg
 cc_result Platform_SetDefaultCurrentDirectory(void) { return 0; }
 
 void Process_Exit(cc_result code) { exit(code); }
-

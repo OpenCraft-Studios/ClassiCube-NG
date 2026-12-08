@@ -3,7 +3,7 @@
 #include "../_GraphicsBase.h"
 #include "../Errors.h"
 #include "../Logger.h"
-#include "../Window.h"
+#include <Window.h>
 #include "../_BlockAlloc.h"
 
 #include <string.h>
@@ -61,7 +61,7 @@ static CC_INLINE void* CommandsList_Reserve(struct CommandsList* list, cc_uint32
 static void CommandsList_Append(struct CommandsList* list, const void* cmd) {
 	void* dst = CommandsList_Reserve(list, list->length + 1);
 	if (!dst) Process_Abort("Out of memory");
-	
+
 	memcpy(dst, cmd, VERTEX_SIZE);
 	list->length++;
 }
@@ -113,14 +113,14 @@ static void InitGPU(void) {
 
 static void InitGLState(void) {
 	pvr_set_zclip(0.0f);
-	PVR_SET(PT_ALPHA_REF, 127); // define missing from KOS    
+	PVR_SET(PT_ALPHA_REF, 127); // define missing from KOS
 	//PVR_SET(PVR_SPANSORT_CFG, 0x0);
 
 	gfx_alphaTest  = false;
 	gfx_culling    = false;
 	gfx_alphaBlend = false;
 	gfx_fogEnabled = false;
-	
+
 	stateDirty       = true;
 	listOP.list_type = PVR_LIST_OP_POLY;
 	listPT.list_type = PVR_LIST_PT_POLY;
@@ -137,17 +137,17 @@ void Gfx_Create(void) {
 	if (!Gfx.Created) InitTexMemory();
 
 	InitGLState();
-	
+
 	Gfx.MinTexWidth  = 8;
 	Gfx.MinTexHeight = 8;
 	Gfx.MaxTexWidth  = 1024;
 	Gfx.MaxTexHeight = 1024;
 	Gfx.MaxTexSize   = 512 * 512; // reasonable cap as Dreamcast only has 8MB VRAM
 	Gfx.Created      = true;
-	
+
 	Gfx.NonPowTwoTexturesSupport = GFX_NONPOW2_UPLOAD;
 	// Dreamcast GPU can only apply scissoring on a per 32x32 tile level
-	Gfx.ScissorAlignment = 32; 
+	Gfx.ScissorAlignment = 32;
 	gfx_format = -1;
 }
 
@@ -249,7 +249,7 @@ static int AllocTexMemory(int blocks) {
 static cc_uint8 pal_table[PAL_TOTAL_BLOCKS / BLOCKS_PER_PAGE];
 
 static CC_INLINE int FindInPalette(BitmapCol* palette, int pal_count, BitmapCol color) {
-	for (int i = 0; i < pal_count; i++) 
+	for (int i = 0; i < pal_count; i++)
 	{
 		if (palette[i] == color) return i;
 	}
@@ -261,10 +261,10 @@ static int CalcPalette(BitmapCol* palette, struct Bitmap* bmp, int rowWidth) {
 
 	BitmapCol* row = bmp->scan0;
 	int pal_count  = 0;
-	
+
 	for (int y = 0; y < height; y++, row += rowWidth)
 	{
-		for (int x = 0; x < width; x++) 
+		for (int x = 0; x < width; x++)
 		{
 			BitmapCol color = row[x];
 			int idx = FindInPalette(palette, pal_count, color);
@@ -281,7 +281,7 @@ static int CalcPalette(BitmapCol* palette, struct Bitmap* bmp, int rowWidth) {
 }
 
 static void ApplyPalette(BitmapCol* palette, int pal_count, int pal_index) {
-	for (int i = 0; i < pal_count; i++) 
+	for (int i = 0; i < pal_count; i++)
 	{
 		int R = BitmapCol_R(palette[i]) >> 4;
 		int G = BitmapCol_G(palette[i]) >> 4;
@@ -307,12 +307,12 @@ void Gfx_DisableMipmaps(void) { }
 // And can therefore be broken down into two components:
 //  1) X and Y interleaved lower bits
 //  2) X or Y linear higher bits
-	
+
 // For example, in the case of W=4 and H=8
 //  the bit pattern is Y_yx_yx_yx
 //  - lower 3 Y bits are interleaved
 //  - upper 1 Y bit is linear
-	
+
 // By calculating appropriate values, can increment X/Y
 //   in "interleaved one" and then a "linear one" at the end
 // For example, consider XX XY XY
@@ -346,14 +346,14 @@ void Gfx_DisableMipmaps(void) { }
 //				& 11 10 10 > 10 00 00
 //
 // As a further optimisation, note the bit patterns
-//   oneX = 00 01 10    oneY = -- 10 11 
+//   oneX = 00 01 10    oneY = -- 10 11
 //  maskX = 11 10 10   maskY = -- 01 01
 //  oneX = ~maskX + 1   oneY = ~maskY + 1
 // And then using the following bitwise equivalence:
-//    x - y    =   x + (~y + 1) 
+//    x - y    =   x + (~y + 1)
 //  idx - mask = idx + (~mask + 1)
 //  idx - mask = idx + one
-static CC_INLINE void TwiddleCalcFactors(unsigned w, unsigned h, 
+static CC_INLINE void TwiddleCalcFactors(unsigned w, unsigned h,
 										unsigned* maskX, unsigned* maskY) {
 	w = Math_NextPowOf2(w);
 	h = Math_NextPowOf2(h);
@@ -372,19 +372,19 @@ static CC_INLINE void TwiddleCalcFactors(unsigned w, unsigned h,
 		} else if (w > 1) {
 			// Add a linear X bit
 			*maskX += 0x01 << shift;
-			shift  += 1;		
+			shift  += 1;
 		} else if (h > 1) {
 			// Add a linear Y bit
 			*maskY += 0x01 << shift;
-			shift  += 1;		
+			shift  += 1;
 		}
 	}
 }
 
-	
+
 // B8 G8 R8 A8 > B4 G4 R4 A4
 #define BGRA8_to_BGRA4(src) \
-	((src[0] & 0xF0) >> 4) | (src[1] & 0xF0) | ((src[2] & 0xF0) << 4) | ((src[3] & 0xF0) << 8);	
+	((src[0] & 0xF0) >> 4) | (src[1] & 0xF0) | ((src[2] & 0xF0) << 4) | ((src[3] & 0xF0) << 8);
 
 static CC_INLINE void ConvertTexture_4444(cc_uint16* dst, struct Bitmap* bmp, int rowWidth) {
 	int width  = bmp->width;
@@ -393,12 +393,12 @@ static CC_INLINE void ConvertTexture_4444(cc_uint16* dst, struct Bitmap* bmp, in
 	unsigned maskX, maskY;
 	unsigned X = 0, Y = 0;
 	TwiddleCalcFactors(width, height, &maskX, &maskY);
-	
+
 	for (int y = 0; y < height; y++)
 	{
 		cc_uint8* src = (cc_uint8*)(bmp->scan0 + y * rowWidth);
 		X = 0;
-		
+
 		for (int x = 0; x < width; x++, src += 4)
 		{
 			dst[X | Y] = BGRA8_to_BGRA4(src);
@@ -415,13 +415,13 @@ static CC_INLINE void ConvertTexture_Palette(cc_uint16* dst, struct Bitmap* bmp,
 	unsigned maskX, maskY;
 	unsigned X = 0, Y = 0;
 	TwiddleCalcFactors(width, height, &maskX, &maskY);
-	
+
 	for (int y = 0; y < height; y++)
 	{
 		BitmapCol* src  = bmp->scan0 + (y * 2) * rowWidth;
 		BitmapCol* next = src + rowWidth;
 		X = 0;
-		
+
 		for (int x = 0; x < width; x++, src += 2, next += 2)
 		{
 			int pal_00 = FindInPalette(palette, pal_count,  src[0]);
@@ -438,7 +438,7 @@ static CC_INLINE void ConvertTexture_Palette(cc_uint16* dst, struct Bitmap* bmp,
 }
 
 static struct GPUTexture* FindFreeTexture(void) {
-    for (int i = 0; i < MAX_TEXTURE_COUNT; i++) 
+    for (int i = 0; i < MAX_TEXTURE_COUNT; i++)
 	{
 		struct GPUTexture* tex = &tex_list[i];
 		if (!tex->size) return tex;
@@ -480,7 +480,7 @@ GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags,
 		// 16 bpp   = 1 pixel in 2 bytes
 		tex->size   = dst_w * dst_h * 2;
 	}
-	
+
 	int blocks = SIZE_TO_BLOCKS(tex->size, TEXMEM_BLOCK_SIZE);
 	int base   = AllocTexMemory(blocks);
 	if (base < 0) { Platform_LogConst("Out of PVR VRAM!"); return NULL; }
@@ -499,7 +499,7 @@ GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags,
 
 void Gfx_UpdateTexture(GfxResourceID texId, int originX, int originY, struct Bitmap* part, int rowWidth, cc_bool mipmaps) {
 	struct GPUTexture* tex = (struct GPUTexture*)texId;
-	
+
 	int width = part->width, height = part->height;
 	unsigned maskX, maskY;
 	unsigned X = 0, Y = 0;
@@ -511,12 +511,12 @@ void Gfx_UpdateTexture(GfxResourceID texId, int originX, int originY, struct Bit
 
 	unsigned startX = X;
 	cc_uint16* dst  = BLOCK_TO_TEXMEM(tex->base);
-	
+
 	for (int y = 0; y < height; y++)
 	{
 		cc_uint8* src = (cc_uint8*)(part->scan0 + rowWidth * y);
 		X = startX;
-		
+
 		for (int x = 0; x < width; x++, src += 4)
 		{
 			dst[X | Y] = BGRA8_to_BGRA4(src);
@@ -632,7 +632,7 @@ static CC_NOINLINE void BuildPolyContext(pvr_poly_hdr_t* dst, int list_type) {
 *#########################################################################################################################*/
 static PackedCol gfx_clearColor;
 
-void Gfx_SetFaceCulling(cc_bool enabled) { 
+void Gfx_SetFaceCulling(cc_bool enabled) {
 	gfx_culling = enabled;
 	stateDirty  = true;
 }
@@ -645,7 +645,7 @@ void Gfx_SetAlphaArgBlend(cc_bool enabled) { }
 void Gfx_ClearColor(PackedCol color) {
 	if (color == gfx_clearColor) return;
 	gfx_clearColor = color;
-	
+
 	float r = PackedCol_R(color) / 255.0f;
 	float g = PackedCol_G(color) / 255.0f;
 	float b = PackedCol_B(color) / 255.0f;
@@ -660,7 +660,7 @@ static void SetDepthWrite(cc_bool enabled) {
 	stateDirty = true;
 }
 
-static void SetDepthTest(cc_bool enabled) { 
+static void SetDepthTest(cc_bool enabled) {
 	stateDirty = true;
 }
 
@@ -749,15 +749,15 @@ void Gfx_UnlockVb(GfxResourceID vb) { }
 *#########################################################################################################################*/
 void Gfx_SetFog(cc_bool enabled) {
 	if (gfx_fogEnabled == enabled) return;
-	
+
 	gfx_fogEnabled = enabled;
 	stateDirty     = true;
 }
 
 static void SetFogColor(PackedCol color) {
-	float r = PackedCol_R(color) / 255.0f; 
+	float r = PackedCol_R(color) / 255.0f;
 	float g = PackedCol_G(color) / 255.0f;
-	float b = PackedCol_B(color) / 255.0f; 
+	float b = PackedCol_B(color) / 255.0f;
 	float a = PackedCol_A(color) / 255.0f;
 
 	pvr_fog_table_color(a, r, g, b);
@@ -843,7 +843,7 @@ void Gfx_DisableTextureOffset(void) {
 }
 
 static CC_NOINLINE void ShiftTextureCoords(int count) {
-	for (int i = 0; i < count; i++) 
+	for (int i = 0; i < count; i++)
 	{
 		struct VertexTextured* v = (struct VertexTextured*)gfx_vertices + i;
 		v->U += textureOffsetX;
@@ -852,7 +852,7 @@ static CC_NOINLINE void ShiftTextureCoords(int count) {
 }
 
 static CC_NOINLINE void UnshiftTextureCoords(int count) {
-	for (int i = 0; i < count; i++) 
+	for (int i = 0; i < count; i++)
 	{
 		struct VertexTextured* v = (struct VertexTextured*)gfx_vertices + i;
 		v->U -= textureOffsetX;
@@ -927,10 +927,10 @@ static void DrawQuads(int count, void* src, DrawHints hints) {
 			return;
 		}
 
-		end = noclip ? DrawTexturedQuads_Fast(src, beg, count >> 2) 
+		end = noclip ? DrawTexturedQuads_Fast(src, beg, count >> 2)
 					 : DrawTexturedQuads_Clip(src, beg, count >> 2);
 	} else {
-		end = noclip ? DrawColouredQuads_Fast(src, beg, count >> 2) 
+		end = noclip ? DrawColouredQuads_Fast(src, beg, count >> 2)
 					 : DrawColouredQuads_Clip(src, beg, count >> 2);
 	}
 
@@ -969,7 +969,7 @@ void Gfx_DrawVb_IndexedTris(int verticesCount) {
 
 void Gfx_DrawIndexedTris_T2fC4b(int verticesCount, int startVertex, DrawHints hints) {
 	if (renderingDisabled) return;
-	
+
 	void* src = gfx_vertices + startVertex * SIZEOF_VERTEX_TEXTURED;
 	DrawQuads(verticesCount, src, hints);
 }
@@ -1001,7 +1001,7 @@ cc_result Gfx_TakeScreenshot(struct Stream* output) {
 	int height = vid_mode->height;
 
 	struct Bitmap bmp;
-	bmp.width  = width; 
+	bmp.width  = width;
 	bmp.height = height;
 
 	return Png_Encode(&bmp, output, DC_GetRow, false, tmp);
@@ -1009,12 +1009,12 @@ cc_result Gfx_TakeScreenshot(struct Stream* output) {
 
 void Gfx_GetApiInfo(cc_string* info) {
 	int freeMem, usedMem;
-	blockalloc_calc_usage(tex_table, texmem_blocks, TEXMEM_BLOCK_SIZE, 
+	blockalloc_calc_usage(tex_table, texmem_blocks, TEXMEM_BLOCK_SIZE,
 							&freeMem, &usedMem);
-	
+
 	float freeMemMB = freeMem / (1024.0f * 1024.0f);
 	float usedMemMB = usedMem / (1024.0f * 1024.0f);
-	
+
 	String_AppendConst(info, "-- Using Dreamcast --\n");
 	String_AppendConst(info, "GPU: PowerVR2 CLX2 100mHz\n");
 	String_Format2(info,     "Texture memory: %f2 MB used, %f2 MB free\n", &usedMemMB, &freeMemMB);
@@ -1113,4 +1113,3 @@ void Gfx_SetScissor(int x, int y, int w, int h) {
 	CommandsList_Append(&listPT, &c);
 	CommandsList_Append(&listTR, &c);
 }
-
