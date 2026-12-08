@@ -2,7 +2,7 @@
 #define CC_NO_CURSOR
 #define CC_VIRTUAL_KEYBOARD
 #include "../_WindowBase.h"
-#include "../Platform.h"
+#include <Platform.h>
 #include "../Input.h"
 #include "../InputHandler.h"
 #include "../Event.h"
@@ -38,7 +38,7 @@ static void InitVideo(void) {
 
 	// Allocate memory for the display in the uncached region
 	xfb = MEM_K0_TO_K1(SYS_AllocateFramebuffer(cur_mode));
-	Window_XFB = xfb;	
+	Window_XFB = xfb;
 
 	VIDEO_Configure(cur_mode);
 	VIDEO_SetNextFramebuffer(xfb);
@@ -64,7 +64,7 @@ void Window_Init(void) {
 	Window_Main.Width    = DisplayInfo.Width;
 	Window_Main.Height   = DisplayInfo.Height;
 	Window_Main.Focused  = true;
-	
+
 	Window_Main.Exists   = true;
 	Window_Main.UIScaleX = DEFAULT_UI_SCALE_X;
 	Window_Main.UIScaleY = DEFAULT_UI_SCALE_Y;
@@ -82,10 +82,10 @@ void Window_Init(void) {
 void Window_Free(void) { }
 
 void Window_Create2D(int width, int height) {
-	Window_Main.Is3D = false; 
+	Window_Main.Is3D = false;
 }
 
-void Window_Create3D(int width, int height) { 
+void Window_Create3D(int width, int height) {
 	Window_Main.Is3D = true;
 }
 
@@ -102,12 +102,12 @@ void Window_RequestClose(void) {
 static PADStatus gc_pads[PAD_CHANMAX];
 
 static const BindMapping defaults_gc[BIND_COUNT] = {
-	[BIND_FLY_UP]       = { CCPAD_UP    },  
+	[BIND_FLY_UP]       = { CCPAD_UP    },
 	[BIND_FLY_DOWN]     = { CCPAD_DOWN  },
-	[BIND_HOTBAR_LEFT]  = { CCPAD_LEFT  },  
+	[BIND_HOTBAR_LEFT]  = { CCPAD_LEFT  },
 	[BIND_HOTBAR_RIGHT] = { CCPAD_RIGHT },
 	[BIND_JUMP]         = { CCPAD_1     },
-	[BIND_SET_SPAWN]    = { CCPAD_START }, 
+	[BIND_SET_SPAWN]    = { CCPAD_START },
 	[BIND_CHAT]         = { CCPAD_4     },
 	[BIND_INVENTORY]    = { CCPAD_3     },
 	[BIND_SEND_CHAT]    = { CCPAD_START },
@@ -123,22 +123,22 @@ static void ProcessPAD_Joystick(int port, int axis, int x, int y, float delta) {
 	// May not be exactly 0 on actual hardware
 	if (Math_AbsI(x) <= 8) x = 0;
 	if (Math_AbsI(y) <= 8) y = 0;
-	
+
 	Gamepad_SetAxis(port, axis, x / PAD_AXIS_SCALE, -y / PAD_AXIS_SCALE, delta);
 }
 
 static void ProcessPAD_Buttons(int port, int mods) {
 	Gamepad_SetButton(port, CCPAD_L, mods & PAD_TRIGGER_L);
 	Gamepad_SetButton(port, CCPAD_R, mods & PAD_TRIGGER_R);
-	
+
 	Gamepad_SetButton(port, CCPAD_1, mods & PAD_BUTTON_A);
 	Gamepad_SetButton(port, CCPAD_2, mods & PAD_BUTTON_B);
 	Gamepad_SetButton(port, CCPAD_3, mods & PAD_BUTTON_X);
 	Gamepad_SetButton(port, CCPAD_4, mods & PAD_BUTTON_Y);
-	
+
 	Gamepad_SetButton(port, CCPAD_START,  mods & PAD_BUTTON_START);
 	Gamepad_SetButton(port, CCPAD_SELECT, mods & PAD_TRIGGER_Z);
-	
+
 	Gamepad_SetButton(port, CCPAD_LEFT,   mods & PAD_BUTTON_LEFT);
 	Gamepad_SetButton(port, CCPAD_RIGHT,  mods & PAD_BUTTON_RIGHT);
 	Gamepad_SetButton(port, CCPAD_UP,     mods & PAD_BUTTON_UP);
@@ -156,7 +156,7 @@ static void ProcessPADInput(PADStatus* pad, int i, float delta) {
 		if (error == PAD_ERR_NO_CONTROLLER) PAD_Reset(PAD_CHAN0_BIT >> i);
 		return; // not connected, still busy, etc
 	}
-	
+
 	int port = Gamepad_Connect(0x5C + i, defaults_gc);
 	ProcessPAD_Buttons(port, gc_pads[i].button);
 	ProcessPAD_Joystick(port, PAD_AXIS_LEFT,  gc_pads[i].stickX,    gc_pads[i].stickY,    delta);
@@ -179,7 +179,7 @@ static void ProcessPADInputs(float delta) {
 *#########################################################################################################################*/
 #if defined HW_RVL
 static const cc_uint8 key_map[] = {
-/* 0x00 */ 0,0,0,0,         'A','B','C','D', 
+/* 0x00 */ 0,0,0,0,         'A','B','C','D',
 /* 0x08 */ 'E','F','G','H', 'I','J','K','L',
 /* 0x10 */ 'M','N','O','P', 'Q','R','S','T',
 /* 0x18 */ 'U','V','W','X', 'Y','Z','1','2',
@@ -218,10 +218,10 @@ static void ProcessKeyboardInput(void) {
 	keyboard_event ke;
 	int res = KEYBOARD_GetEvent(&ke);
 	int key;
-	
+
 	if (!res) return;
 	Input.Sources |= INPUT_SOURCE_NORMAL;
-	
+
 	if (res && ke.type == KEYBOARD_PRESSED)
 	{
 		key = MapNativeKey(ke.keycode);
@@ -289,7 +289,7 @@ static void GetIRPos(int res, int* x, int* y) {
 		*x = wd->ir.x;
 		*y = wd->ir.y;
 	} else {
-		*x = 0; 
+		*x = 0;
 		*y = 0;
 	}
 }
@@ -297,7 +297,7 @@ static void GetIRPos(int res, int* x, int* y) {
 static void ScanAndGetIRPos(int* x, int* y) {
 	u32 type;
 	WPAD_ScanPads();
-	
+
 	int res = WPAD_Probe(0, &type);
 	GetIRPos(res, x, y);
 }
@@ -306,7 +306,7 @@ static void ScanAndGetIRPos(int* x, int* y) {
 static void ProcessWPADDrag(int res, u32 mods) {
 	int x, y;
 	GetIRPos(res, &x, &y);
-	
+
 	if (mods & WPAD_BUTTON_B) {
 		if (!dragActive) {
 			dragStartX = dragCurX = x;
@@ -324,15 +324,15 @@ void Window_UpdateRawMouse(void)  {
 	if (!dragActive) return;
 	int x, y;
 	ScanAndGetIRPos(&x, &y);
-   
+
 	// TODO: Refactor the logic. is it 100% right too?
 	dragCurX = dragStartX + (dragCurX - dragStartX) / FACTOR;
 	dragCurY = dragStartY + (dragCurY - dragStartY) / FACTOR;
-	
+
 	int dx = x - dragCurX; Math_Clamp(dx, -40, 40);
 	int dy = y - dragCurY; Math_Clamp(dy, -40, 40);
 	Event_RaiseRawMove(&PointerEvents.RawMoved, dx, dy);
-	
+
 	dragCurX = x; dragCurY = y;
 }
 #else
@@ -366,16 +366,16 @@ static const BindMapping default_nunchuck[BIND_COUNT] = {
 	[BIND_BACK]    = { CCPAD_CDOWN,  0 },
 	[BIND_LEFT]    = { CCPAD_CLEFT,  0 },
 	[BIND_RIGHT]   = { CCPAD_CRIGHT, 0 },
-	
+
 	[BIND_THIRD_PERSON] = { CCPAD_UP,    0 },
 	[BIND_FLY_DOWN]     = { CCPAD_DOWN,  0 },
 	[BIND_FLY]          = { CCPAD_LEFT,  0 },
 	[BIND_HOTBAR_RIGHT] = { CCPAD_RIGHT, 0 },
-	
+
 	[BIND_JUMP]         = { CCPAD_1, 0 },
 	[BIND_CHAT]         = { CCPAD_L, 0 },
 	[BIND_INVENTORY]    = { CCPAD_R, 0 },
-	
+
 	[BIND_PLACE_BLOCK]  = { CCPAD_5, 0 },
 	[BIND_DELETE_BLOCK] = { CCPAD_6, 0 },
 	[BIND_SET_SPAWN]    = { CCPAD_START, 0 },
@@ -389,11 +389,11 @@ static cc_bool dragActive;
 static void ProcessWPAD_Buttons(int port, int mods) {
 	Gamepad_SetButton(port, CCPAD_L, mods & WPAD_BUTTON_1);
 	Gamepad_SetButton(port, CCPAD_R, mods & WPAD_BUTTON_2);
-      
+
 	Gamepad_SetButton(port, CCPAD_1, mods & WPAD_BUTTON_A);
 	Gamepad_SetButton(port, CCPAD_2, mods & WPAD_BUTTON_B);
 	Gamepad_SetButton(port, CCPAD_3, mods & WPAD_BUTTON_PLUS);
-      
+
 	Gamepad_SetButton(port, CCPAD_START,  mods & WPAD_BUTTON_HOME);
 	Gamepad_SetButton(port, CCPAD_SELECT, mods & WPAD_BUTTON_MINUS);
 
@@ -425,22 +425,22 @@ static void ProcessClassic_Joystick(int port, int axis, struct joystick_t* js, f
 	// TODO: need to account for min/max?? see libogc
 	int x = js->pos.x - js->center.x;
 	int y = js->pos.y - js->center.y;
-	
+
 	if (Math_AbsI(x) <= 8) x = 0;
 	if (Math_AbsI(y) <= 8) y = 0;
-	
+
 	Gamepad_SetAxis(port, axis, x / CLASSIC_AXIS_SCALE, -y / CLASSIC_AXIS_SCALE, delta);
 }
 
 static void ProcessClassicButtons(int port, int mods) {
 	Gamepad_SetButton(port, CCPAD_L, mods & CLASSIC_CTRL_BUTTON_FULL_L);
 	Gamepad_SetButton(port, CCPAD_R, mods & CLASSIC_CTRL_BUTTON_FULL_R);
-      
+
 	Gamepad_SetButton(port, CCPAD_1, mods & CLASSIC_CTRL_BUTTON_A);
 	Gamepad_SetButton(port, CCPAD_2, mods & CLASSIC_CTRL_BUTTON_B);
 	Gamepad_SetButton(port, CCPAD_3, mods & CLASSIC_CTRL_BUTTON_X);
 	Gamepad_SetButton(port, CCPAD_4, mods & CLASSIC_CTRL_BUTTON_Y);
-      
+
 	Gamepad_SetButton(port, CCPAD_START,  mods & CLASSIC_CTRL_BUTTON_PLUS);
 	Gamepad_SetButton(port, CCPAD_SELECT, mods & CLASSIC_CTRL_BUTTON_MINUS);
 
@@ -448,7 +448,7 @@ static void ProcessClassicButtons(int port, int mods) {
 	Gamepad_SetButton(port, CCPAD_RIGHT,  mods & CLASSIC_CTRL_BUTTON_RIGHT);
 	Gamepad_SetButton(port, CCPAD_UP,     mods & CLASSIC_CTRL_BUTTON_UP);
 	Gamepad_SetButton(port, CCPAD_DOWN,   mods & CLASSIC_CTRL_BUTTON_DOWN);
-	
+
 	Gamepad_SetButton(port, CCPAD_ZL, mods & CLASSIC_CTRL_BUTTON_ZL);
 	Gamepad_SetButton(port, CCPAD_ZR, mods & CLASSIC_CTRL_BUTTON_ZR);
 }
@@ -543,20 +543,20 @@ void Window_DrawFramebuffer(Rect2D r, struct Bitmap* bmp) {
 		VIDEO_Flush();
 		needsFBUpdate = false;
 	}
-	
+
 	VIDEO_WaitVSync();
 	r.x &= ~0x01; // round down to nearest even horizontal index
-	
+
 	// TODO XFB is raw yuv, but is absolutely a pain to work with..
-	for (int y = r.y; y < r.y + r.height; y++) 
+	for (int y = r.y; y < r.y + r.height; y++)
 	{
 		cc_uint32* src = Bitmap_GetRow(bmp, y)              + r.x;
 		u16* dst       = (u16*)xfb  + y * cur_mode->fbWidth + r.x;
-		
+
 		for (int x = 0; x < r.width / 2; x++) {
 			cc_uint32 rgb0 = src[(x<<1) + 0];
 			cc_uint32 rgb1 = src[(x<<1) + 1];
-			
+
 			((u32*)dst)[x] = CvtRGB(BitmapCol_R(rgb0), BitmapCol_G(rgb0), BitmapCol_B(rgb0),
 					BitmapCol_R(rgb1),  BitmapCol_G(rgb1), BitmapCol_B(rgb1));
 		}
@@ -585,4 +585,3 @@ cc_result Window_OpenFileDialog(const struct OpenFileDialogArgs* args) {
 cc_result Window_SaveFileDialog(const struct SaveFileDialogArgs* args) {
 	return ERR_NOT_SUPPORTED;
 }
-

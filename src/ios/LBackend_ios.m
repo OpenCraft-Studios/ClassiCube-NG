@@ -1,6 +1,6 @@
 #include "../Bitmap.h"
 #include "../Input.h"
-#include "../Platform.h"
+#include <Platform.h>
 #include "../String_.h"
 #include "../Errors.h"
 #include "../Drawer2D.h"
@@ -44,7 +44,7 @@ static NSMutableAttributedString* ToAttributedString(const cc_string* text) {
     cc_string left = *text, part;
     char colorCode = 'f';
     NSMutableAttributedString* str = [[NSMutableAttributedString alloc] init];
-    
+
     while (Drawer2D_UNSAFE_NextPart(&left, &part, &colorCode))
     {
         BitmapCol color = Drawer2D_GetColor(colorCode);
@@ -54,7 +54,7 @@ static NSMutableAttributedString* ToAttributedString(const cc_string* text) {
           //TEXT_ATTRIBUTE_FONT : font,
           TEXT_ATTRIBUTE_COLOR  : ToUIColor(color, 1.0f)
         };
-		
+
         NSAttributedString* attr_bit = [[NSAttributedString alloc] initWithString:bit attributes:attrs];
         [str appendAttributedString:attr_bit];
 		[attr_bit autorelease];
@@ -67,7 +67,7 @@ static UIColor* GetStringColor(const cc_string* text) {
     cc_string left = *text, part;
     char colorCode = 'f';
     Drawer2D_UNSAFE_NextPart(&left, &part, &colorCode);
-    
+
     BitmapCol color = Drawer2D_GetColor(colorCode);
     return ToUIColor(color, 1.0f);
 }
@@ -92,9 +92,9 @@ static UIImage* ToUIImage(struct Bitmap* bmp) {
                                             Bitmap_DataSize(bmp->width, bmp->height), FreeContents);
     image    = CGImageCreate(bmp->width, bmp->height, 8, 32, bmp->width * 4, colorspace,
                              kCGBitmapByteOrder32Host | kCGImageAlphaNoneSkipFirst, provider, NULL, 0, 0);
-    
+
     UIImage* img = [UIImage imageWithCGImage:image];
-    
+
     CGImageRelease(image);
     CGDataProviderRelease(provider);
     CGColorSpaceRelease(colorspace);
@@ -111,7 +111,7 @@ static struct LWidget* FindWidgetForView(id obj) {
     {
         void* meta = s->widgets[i]->meta;
         if (meta != (void*)obj) continue;
-        
+
         return s->widgets[i];
     }
     return NULL;
@@ -129,7 +129,7 @@ static NSString* cellID = @"CC_Cell";
 - (void)handleButtonPress:(id)sender {
     struct LWidget* w = FindWidgetForView(sender);
     if (!w) return;
-        
+
     struct LButton* btn = (struct LButton*)w;
     btn->OnClick(btn);
 }
@@ -137,12 +137,12 @@ static NSString* cellID = @"CC_Cell";
 - (void)handleTextChanged:(id)sender {
     struct LWidget* w = FindWidgetForView(sender);
     if (!w) return;
-    
+
     UITextField* src   = (UITextField*)sender;
     NSString* text     = [src text];
     const char* str    = [text UTF8String];
     struct LInput* ipt = (struct LInput*)w;
-    
+
     ipt->text.length = 0;
     String_AppendUtf8(&ipt->text, str, String_Length(str));
     if (ipt->TextChanged) ipt->TextChanged(ipt);
@@ -169,7 +169,7 @@ static NSString* cellID = @"CC_Cell";
         cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:cellID];
 		[cell autorelease];
     }
-    
+
     LTable_UpdateCell(tableView, cell, (int)[indexPath row]);
     return cell;
 }
@@ -185,10 +185,10 @@ static NSString* cellID = @"CC_Cell";
     // didSelectRowAtIndexPath - iOS 2
     int row = (int)[indexPath row];
     struct ServerInfo* server = LTable_Get(row);
-    
+
     UIView* cell = [tableView cellForRowAtIndexPath:indexPath];
     LTable_UpdateCellColor(cell, server, row, true);
-    
+
     struct LTable* w = (struct LTable*)FindWidgetForView(tableView);
     if (!w) return;
     LTable_RowClick(w, row);
@@ -198,7 +198,7 @@ static NSString* cellID = @"CC_Cell";
     // didDeselectRowAtIndexPath - iOS 2
     int row = (int)[indexPath row];
     struct ServerInfo* server = LTable_Get(row);
-    
+
     UIView* cell = [tableView cellForRowAtIndexPath:indexPath];
     LTable_UpdateCellColor(cell, server, row, false);
 }
@@ -209,7 +209,7 @@ static NSString* cellID = @"CC_Cell";
     struct LWidget* w   = FindWidgetForView(textField);
     if (!w) return YES;
     struct LWidget* sel = Launcher_Active->onEnterWidget;
-    
+
     if (sel && !w->skipsEnter) {
         sel->OnClick(sel);
     } else {
@@ -242,7 +242,7 @@ static void DrawText(NSAttributedString* str, struct Context2D* ctx, int x, int 
     CTLineRef line = CTLineCreateWithAttributedString((CFAttributedStringRef)str);
     CGRect bounds  = CTLineGetImageBounds(line, win_ctx);
     int centreX    = (int)(ctx->width / 2.0f - bounds.size.width / 2.0f);
-    
+
     CGContextSetTextPosition(win_ctx, centreX + x, ctx->height - y);
     CTLineDraw(line, win_ctx);
 }
@@ -255,11 +255,11 @@ void LBackend_DrawTitle(struct Context2D* ctx, const char* title) {
         // bitmapped fonts don't need to be freed
         return;
     }
-    
+
     // systemFontOfSize: - iOS 2
     UIFont* font   = [UIFont systemFontOfSize:42];
     NSString* text = [NSString stringWithCString:title encoding:NSASCIIStringEncoding];
-        
+
     NSDictionary* attrs_bg =
     @{
       TEXT_ATTRIBUTE_FONT  : font,
@@ -267,7 +267,7 @@ void LBackend_DrawTitle(struct Context2D* ctx, const char* title) {
     };
     NSAttributedString* str_bg = [[NSAttributedString alloc] initWithString:text attributes:attrs_bg];
     DrawText(str_bg, ctx, 4, 42);
-        
+
     NSDictionary* attrs_fg =
     @{
       TEXT_ATTRIBUTE_FONT  : font,
@@ -275,7 +275,7 @@ void LBackend_DrawTitle(struct Context2D* ctx, const char* title) {
     };
     NSAttributedString* str_fg = [[NSAttributedString alloc] initWithString:text attributes:attrs_fg];
     DrawText(str_fg, ctx, 0, 38);
-	
+
 	[str_bg autorelease];
 	[str_fg autorelease];
 }
@@ -288,7 +288,7 @@ void LBackend_Redraw(void) {
     struct Bitmap bmp;
     int width  = max(Window_Main.Width,  1);
     int height = max(Window_Main.Height, 1);
-    
+
     Window_AllocFramebuffer(&bmp, width, height);
         Context2D_Wrap(&ctx, &bmp);
         Launcher_Active->DrawBackground(Launcher_Active, &ctx);
@@ -301,7 +301,7 @@ static void LBackend_ButtonUpdateBackground(struct LButton* w);
 void LBackend_ThemeChanged(void) {
     struct LScreen* s = Launcher_Active;
     LBackend_Redraw();
-    
+
     for (int i = 0; i < s->numWidgets; i++)
     {
         struct LWidget* w = s->widgets[i];
@@ -321,12 +321,12 @@ static void LBackend_ButtonUpdateBackground(struct LButton* w) {
     // memory freeing deferred until UIImage is freed (see FreeContents)
     struct Bitmap bmp1, bmp2;
     struct Context2D ctx1, ctx2;
-    
+
     Bitmap_Allocate(&bmp1, width, height);
     Context2D_Wrap(&ctx1, &bmp1);
     LButton_DrawBackground(&ctx1, 0, 0, width, height, false);
     [btn setBackgroundImage:ToUIImage(&bmp1) forState:UIControlStateNormal];
-    
+
     Bitmap_Allocate(&bmp2, width, height);
     Context2D_Wrap(&ctx2, &bmp2);
     LButton_DrawBackground(&ctx2, 0, 0, width, height, true);
@@ -343,20 +343,20 @@ static UIView* LBackend_ButtonShow(struct LButton* w) {
 	w->meta       = (void*)[btn retain];
     [btn setFrame:CGRectMake(0, 0, w->_textWidth, w->_textHeight)];
     [btn addTarget:ui_controller action:@selector(handleButtonPress:) forControlEvents:UIControlEventTouchUpInside];
-	
+
     LBackend_ButtonUpdateBackground(w);
     LBackend_ButtonUpdate(w);
-	
+
 	[btn autorelease];
     return btn;
 }
 
 void LBackend_ButtonUpdate(struct LButton* w) {
     UIButton* btn = (UIButton*)w->meta;
-    
+
     UIColor* color = GetStringColor(&w->text);
     [btn setTitleColor:color forState:UIControlStateNormal];
-    
+
     NSString* str = GetColorlessString(&w->text);
     [btn setTitle:str forState:UIControlStateNormal];
 }
@@ -372,38 +372,38 @@ static UIView* LBackend_CheckboxShow(struct LCheckbox* w) {
     UIView* root = [[UIView alloc] init];
 	w->meta      = (void*)[root retain];
 	CGRect swtFrame, lblFrame, rootFrame;
-    
+
     UISwitch* swt = [[UISwitch alloc] init];
     [swt addTarget:ui_controller action:@selector(handleValueChanged:) forControlEvents:UIControlEventValueChanged];
-    
+
     UILabel* lbl  = [[UILabel alloc] init];
     NSString* text=ToNSString(&w->text);
-    
+
     [lbl setBackgroundColor:[UIColor clearColor]];
     [lbl setTextColor:[UIColor whiteColor]];
     [lbl setText:text];
     [lbl sizeToFit]; // adjust label to fit text
-    
+
     [root addSubview:swt];
     [root addSubview:lbl];
-    
+
     // label should be slightly to right of switch and vertically centred
     swtFrame = [swt frame];
     lblFrame = [lbl frame];
     lblFrame.origin.x = swtFrame.size.width + 10.0f;
     lblFrame.origin.y = swtFrame.size.height / 2 - lblFrame.size.height / 2;
     [lbl setFrame:lblFrame];
-    
+
     // adjust root view height to enclose children
     lblFrame  = [lbl  frame];
     rootFrame = [root frame];
     rootFrame.size.width  = lblFrame.origin.x + lblFrame.size.width;
     rootFrame.size.height = max(swtFrame.size.height, lblFrame.size.height);
     [root setFrame:rootFrame];
-    
+
     // [root setUserInteractionEnabled:YES];
     LBackend_CheckboxUpdate(w);
-	
+
 	[lbl  autorelease];
 	[swt  autorelease];
 	[root autorelease];
@@ -414,7 +414,7 @@ void LBackend_CheckboxUpdate(struct LCheckbox* w) {
     UIView* root  = (UIView*)w->meta;
     NSArray* subs = [root subviews];
     UISwitch* swt = (UISwitch*)[subs objectAtIndex:0];
-    
+
     [swt setOn:w->value];
 }
 void LBackend_CheckboxDraw(struct LCheckbox* w) { }
@@ -430,7 +430,7 @@ void LInput_SetKeyboardType(UITextField* fld, int flags) {
     } else if (type == KEYBOARD_TYPE_PASSWORD) {
         [fld setSecureTextEntry:YES];
     }
-    
+
     if (flags & KEYBOARD_FLAG_SEND) {
         [fld setReturnKeyType:UIReturnKeySend];
     } else {
@@ -440,7 +440,7 @@ void LInput_SetKeyboardType(UITextField* fld, int flags) {
 
 void LInput_SetPlaceholder(UITextField* fld, const char* placeholder) {
     if (!placeholder) return;
-    
+
     cc_string hint  = String_FromReadonly(placeholder);
     NSString* text  = ToNSString(&hint);
     [fld setPlaceholder:text];
@@ -454,18 +454,18 @@ static UIView* LBackend_InputShow(struct LInput* w) {
     UITextField* fld = [[UITextField alloc] init];
     CGRect frame     = CGRectMake(0, 0, w->_textHeight, LINPUT_HEIGHT);
 	w->meta          = (void*)[fld retain];
-    
+
     [fld setFrame:frame];
     [fld setBorderStyle:UITextBorderStyleBezel];
     [fld setBackgroundColor: [UIColor whiteColor]];
     [fld setTextColor: [UIColor blackColor]];
     [fld setDelegate:ui_controller];
     [fld addTarget:ui_controller action:@selector(handleTextChanged:) forControlEvents:UIControlEventEditingChanged];
-    
+
     LInput_SetKeyboardType(fld, w->inputType);
     LInput_SetPlaceholder(fld,  w->hintText);
     LBackend_InputUpdate(w);
-	
+
 	[fld autorelease];
     return fld;
 }
@@ -473,7 +473,7 @@ static UIView* LBackend_InputShow(struct LInput* w) {
 void LBackend_InputUpdate(struct LInput* w) {
     UITextField* fld = (UITextField*)w->meta;
     NSString* text   = ToNSString(&w->text);
-    
+
     [fld setText:text];
 }
 
@@ -491,11 +491,11 @@ void LBackend_LabelInit(struct LLabel* w) { }
 static UIView* LBackend_LabelShow(struct LLabel* w) {
     UILabel* lbl  = [[UILabel alloc] init];
 	w->meta       = (void*)[lbl retain];
-	
+
     [lbl setBackgroundColor:[UIColor clearColor]];
     if (w->small) [lbl setFont:[UIFont systemFontOfSize:14.0f]];
     LBackend_LabelUpdate(w);
-	
+
 	[lbl autorelease];
     return lbl;
 }
@@ -503,7 +503,7 @@ static UIView* LBackend_LabelShow(struct LLabel* w) {
 void LBackend_LabelUpdate(struct LLabel* w) {
     UILabel* lbl = (UILabel*)w->meta;
     if (!lbl) return;
-    
+
     if ([lbl respondsToSelector:@selector(attributedText)]) {
         // attributedText - iOS 6
         [lbl setAttributedText:ToAttributedString(&w->text)];
@@ -511,7 +511,7 @@ void LBackend_LabelUpdate(struct LLabel* w) {
         [lbl setTextColor:GetStringColor(&w->text)];
         [lbl setText:GetColorlessString(&w->text)];
     }
-    
+
     [lbl sizeToFit]; // adjust label to fit text
 }
 void LBackend_LabelDraw(struct LLabel* w) { }
@@ -528,11 +528,11 @@ static UIView* LBackend_LineShow(struct LLine* w) {
     UIView* view = [[UIView alloc] init];
     CGRect frame = CGRectMake(0, 0, w->_width, LLINE_HEIGHT);
 	w->meta      = (void*)[view retain];
-	
+
     [view setFrame:frame];
     UIColor* color = ToUIColor(LLine_GetColor(), 0.5f);
     [view setBackgroundColor:color];
-	
+
 	[view autorelease];
     return view;
 }
@@ -552,17 +552,17 @@ static UIView* LBackend_SliderShow(struct LSlider* w) {
     CGRect frame        = CGRectMake(0, 0, w->_width, w->_height);
     UIColor* color      = ToUIColor(w->color, 1.0f);
 	w->meta             = (void*)[prg retain];
-    
+
     [prg setFrame:frame];
     [prg setProgressTintColor:color];
-    
+
 	[prg autorelease];
     return prg;
 }
 
 void LBackend_SliderUpdate(struct LSlider* w) {
     UIProgressView* prg = (UIProgressView*)w->meta;
-    
+
     float progress = w->value / 100.0f;
     [prg setProgress:progress];
 }
@@ -577,14 +577,14 @@ void LBackend_TableInit(struct LTable* w) { }
 static UIView* LBackend_TableShow(struct LTable* w) {
     UITableView* tbl = [[UITableView alloc] init];
 	w->meta          = (void*)[tbl retain];
-	
+
     [tbl setDelegate:ui_controller];
     [tbl setDataSource:ui_controller];
     [tbl setEditing:NO];
     [tbl setAllowsSelection:YES];
-    
+
     LTable_UpdateCellColor(tbl, NULL, 1, false);
-    
+
     //[tbl registerClass:UITableViewCell.class forCellReuseIdentifier:cellID];
 	[tbl autorelease];
     return tbl;
@@ -603,7 +603,7 @@ void LBackend_TableMouseMove(struct LTable* w, int idx) { }
 
 static void LTable_UpdateCellColor(UIView* view, struct ServerInfo* server, int row, cc_bool selected) {
     BitmapCol color = LTable_RowColor(row, selected, server && server->featured);
-    
+
     if (color) {
         [view setBackgroundColor:ToUIColor(color, 1.0f)];
         [view setOpaque:YES];
@@ -616,28 +616,28 @@ static void LTable_UpdateCellColor(UIView* view, struct ServerInfo* server, int 
 static void LTable_UpdateCell(UITableView* table, UITableViewCell* cell, int row) {
     struct ServerInfo* server = LTable_Get(row);
     struct Flag* flag = Flags_Get(server);
-    
+
     char descBuffer[128];
     cc_string desc = String_FromArray(descBuffer);
     String_Format2(&desc, "%i/%i players, up for ", &server->players, &server->maxPlayers);
     LTable_FormatUptime(&desc, server->uptime);
     if (server->software.length) String_Format1(&desc, " | %s", &server->software);
-    
+
     if (flag && flag->meta) {
         UIImageView* imageView = [cell imageView];
         [imageView setImage:(UIImage*)flag->meta];
     }
-    
+
     UILabel* lbl = [cell textLabel];
     [lbl setText:ToNSString(&server->name)];
     [lbl setTextColor: [UIColor whiteColor]];
-    
+
     UILabel* details = [cell detailTextLabel];
     [details setText:ToNSString(&desc)];
     [details setTextColor: [UIColor whiteColor]];
-    
+
     [cell setSelectionStyle:UITableViewCellSelectionStyleNone];
-    
+
     NSIndexPath* sel = [table indexPathForSelectedRow];
     cc_bool selected = sel && ([sel row] == row);
     LTable_UpdateCellColor(cell, server, row, selected);
@@ -646,7 +646,7 @@ static void LTable_UpdateCell(UITableView* table, UITableViewCell* cell, int row
 // TODO only redraw flags
 void LBackend_TableFlagAdded(struct LTable* w) {
     UITableView* tbl = (UITableView*)w->meta;
-    
+
     // trying to use [cell imageView] setImage doesn't seem to work,
     // so pointlessly reload entire table data instead
     NSIndexPath* selected = [tbl indexPathForSelectedRow];
@@ -661,7 +661,7 @@ void LBackend_DecodeFlag(struct Flag* flag, cc_uint8* data, cc_uint32 len) {
     NSData* ns_data = [NSData dataWithBytes:data length:len];
     UIImage* img = [UIImage imageWithData:ns_data];
     if (!img) return;
-    
+
 	flag->meta = (void*)[img retain]; // TODO this leaks memory as it is never freed by LWeb.c
 }
 
@@ -688,10 +688,10 @@ void LBackend_LayoutWidget(struct LWidget* w) {
     CGRect r     = [view frame];
     int width    = (int)r.size.width;
     int height   = (int)r.size.height;
-    
+
     r.origin.x = Gui_CalcPos(l[0].type & 0xFF, Display_ScaleX(l[0].offset), width,  Window_Main.Width);
     r.origin.y = Gui_CalcPos(l[1].type & 0xFF, Display_ScaleY(l[1].offset), height, Window_Main.Height);
-    
+
     // e.g. Table widget needs adjusts width/height based on window
     if (l[1].type & LLAYOUT_EXTRA)
         LBackend_LayoutDimensions(w, &r);
@@ -724,7 +724,7 @@ void LBackend_SetScreen(struct LScreen* s) {
     {
         struct LWidget* w = s->widgets[i];
         UIView* view      = ShowWidget(w);
-        
+
         [view_handle addSubview:view];
     }
     // TODO replace with native constraints some day, maybe
@@ -733,14 +733,14 @@ void LBackend_SetScreen(struct LScreen* s) {
 
 void LBackend_CloseScreen(struct LScreen* s) {
     if (!s) return;
-    
+
     // remove all widgets from previous screen
     NSArray* elems = [view_handle subviews];
     for (UIView* view in elems)
     {
         [view removeFromSuperview];
     }
-	
+
 	// remove reference to views that can now be cleaned up
 	for (int i = 0; i < s->numWidgets; i++)
 	{

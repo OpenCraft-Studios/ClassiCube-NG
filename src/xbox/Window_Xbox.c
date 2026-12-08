@@ -2,7 +2,7 @@
 #define CC_NO_CURSOR
 #define CC_VIRTUAL_KEYBOARD
 #include "../_WindowBase.h"
-#include "../Platform.h"
+#include <Platform.h>
 #include "../Input.h"
 #include "../Event.h"
 #include "../String_.h"
@@ -34,7 +34,7 @@ void Window_Init(void) {
 	Window_Main.Width    = DisplayInfo.Width;
 	Window_Main.Height   = DisplayInfo.Height;
 	Window_Main.Focused  = true;
-	
+
 	Window_Main.Exists   = true;
 	Window_Main.UIScaleX = DEFAULT_UI_SCALE_X;
 	Window_Main.UIScaleY = DEFAULT_UI_SCALE_Y;
@@ -76,12 +76,12 @@ void Window_UpdateRawMouse(void)  { }
 *-------------------------------------------------------Gamepads----------------------------------------------------------*
 *#########################################################################################################################*/
 static const BindMapping defaults_xbox[BIND_COUNT] = {
-	[BIND_FORWARD]      = { CCPAD_UP    },  
+	[BIND_FORWARD]      = { CCPAD_UP    },
 	[BIND_BACK]         = { CCPAD_DOWN  },
-	[BIND_LEFT]         = { CCPAD_LEFT  },  
+	[BIND_LEFT]         = { CCPAD_LEFT  },
 	[BIND_RIGHT]        = { CCPAD_RIGHT },
 	[BIND_JUMP]         = { CCPAD_1     },
-	[BIND_SET_SPAWN]    = { CCPAD_START }, 
+	[BIND_SET_SPAWN]    = { CCPAD_START },
 	[BIND_CHAT]         = { CCPAD_4     },
 	[BIND_INVENTORY]    = { CCPAD_3     },
 	[BIND_SEND_CHAT]    = { CCPAD_START },
@@ -92,7 +92,7 @@ static const BindMapping defaults_xbox[BIND_COUNT] = {
 	[BIND_NOCLIP]       = { CCPAD_2, CCPAD_3 },
 	[BIND_FLY_UP]       = { CCPAD_2, CCPAD_UP },
 	[BIND_FLY_DOWN]     = { CCPAD_2, CCPAD_DOWN },
-	[BIND_HOTBAR_LEFT]  = { CCPAD_ZL    }, 
+	[BIND_HOTBAR_LEFT]  = { CCPAD_ZL    },
 	[BIND_HOTBAR_RIGHT] = { CCPAD_ZR    }
 };
 
@@ -155,7 +155,7 @@ static void on_device_disconnected(xid_dev_t* dev, int status) {
 void Gamepads_PreInit(void) {
 #ifndef CC_BUILD_CXBX
 	usbh_core_init();
-	
+
 	usbh_install_xid_conn_callback(on_device_connected, on_device_disconnected);
 	usbh_xid_init();
 #endif
@@ -180,17 +180,17 @@ static void HandleButtons(int port, xid_gamepad_in* gp) {
 	Gamepad_SetButton(port, CCPAD_R,  gp->r     > 0x7F);
 	Gamepad_SetButton(port, CCPAD_ZL, gp->white > 0x7F);
 	Gamepad_SetButton(port, CCPAD_ZR, gp->black > 0x7F);
-	
+
 	Gamepad_SetButton(port, CCPAD_1, gp->a > 0x7F);
 	Gamepad_SetButton(port, CCPAD_2, gp->b > 0x7F);
 	Gamepad_SetButton(port, CCPAD_3, gp->x > 0x7F);
 	Gamepad_SetButton(port, CCPAD_4, gp->y > 0x7F);
-	
+
 	Gamepad_SetButton(port, CCPAD_START,  mods & XINPUT_GAMEPAD_START);
 	Gamepad_SetButton(port, CCPAD_SELECT, mods & XINPUT_GAMEPAD_BACK);
 	Gamepad_SetButton(port, CCPAD_LSTICK, mods & XINPUT_GAMEPAD_LEFT_THUMB);
 	Gamepad_SetButton(port, CCPAD_RSTICK, mods & XINPUT_GAMEPAD_RIGHT_THUMB);
-	
+
 	Gamepad_SetButton(port, CCPAD_LEFT,   mods & XINPUT_GAMEPAD_DPAD_LEFT);
 	Gamepad_SetButton(port, CCPAD_RIGHT,  mods & XINPUT_GAMEPAD_DPAD_RIGHT);
 	Gamepad_SetButton(port, CCPAD_UP,     mods & XINPUT_GAMEPAD_DPAD_UP);
@@ -201,7 +201,7 @@ static void HandleButtons(int port, xid_gamepad_in* gp) {
 static void HandleJoystick(int port, int axis, int x, int y, float delta) {
 	if (Math_AbsI(x) <= 6144) x = 0;
 	if (Math_AbsI(y) <= 6144) y = 0;
-	
+
 	Gamepad_SetAxis(port, axis, x / AXIS_SCALE, -y / AXIS_SCALE, delta);
 }
 
@@ -214,7 +214,7 @@ void Gamepads_Process(float delta) {
 		struct XboxController* ctrl = &controllers[i];
 		if (!ctrl->device) continue;
 		int port = Gamepad_Connect(0xB0 + i, defaults_xbox);
-	
+
 		HandleButtons(port, &ctrl->gp_state);
 		HandleJoystick(port, PAD_AXIS_LEFT,  ctrl->gp_state.leftStickX,  ctrl->gp_state.leftStickY,  delta);
 		HandleJoystick(port, PAD_AXIS_RIGHT, ctrl->gp_state.rightStickX, ctrl->gp_state.rightStickY, delta);
@@ -235,7 +235,7 @@ void Window_AllocFramebuffer(struct Bitmap* bmp, int width, int height) {
 
 void Window_DrawFramebuffer(Rect2D r, struct Bitmap* bmp) {
 	//XVideoWaitForVBlank();
-	// XVideoWaitForVBlank installs an interrupt handler for VBlank - 
+	// XVideoWaitForVBlank installs an interrupt handler for VBlank -
 	//  however this will cause pbkit's attempt to install an interrupt
 	//  handler fail - so instead just accept tearing in the launcher
 }
@@ -260,4 +260,3 @@ cc_result Window_OpenFileDialog(const struct OpenFileDialogArgs* args) {
 cc_result Window_SaveFileDialog(const struct SaveFileDialogArgs* args) {
 	return ERR_NOT_SUPPORTED;
 }
-
