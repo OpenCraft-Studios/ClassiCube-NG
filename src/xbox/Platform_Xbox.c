@@ -8,7 +8,7 @@
 #include "../Stream.h"
 #include "../Funcs.h"
 #include "../Utils.h"
-#include "../Errors.h"
+#include <Errors.h>
 
 #include <windows.h>
 #include <hal/debug.h>
@@ -44,10 +44,10 @@ cc_uint8 Platform_Flags = PLAT_FLAG_SINGLE_PROCESS | PLAT_FLAG_APP_EXIT;
 
 int main(int argc, char** argv) {
 	SetupProgram(argc, argv);
-	while (Window_Main.Exists) { 
+	while (Window_Main.Exists) {
 		RunProgram(argc, argv);
 	}
-	
+
 	Window_Free();
 	return 0;
 }
@@ -60,7 +60,7 @@ void Platform_Log(const char* msg, int len) {
 	char tmp[2048 + 2];
 	len = min(len, 2048);
 	Mem_Copy(tmp, msg, len); tmp[len] = '\n'; tmp[len + 1] = '\0';
-	
+
 	// log to cxbx-reloaded console or Xemu serial output
 	OutputDebugStringA(tmp);
 }
@@ -70,7 +70,7 @@ void Platform_Log(const char* msg, int len) {
 
 TimeMS DateTime_CurrentUTC(void) {
 	LARGE_INTEGER ft;
-	
+
 	KeQuerySystemTime(&ft);
 	/* in 100 nanosecond units, since Jan 1 1601 */
 	return FileTime_TotalSecs(ft.QuadPart);
@@ -114,9 +114,9 @@ void Platform_EncodePath(cc_filepath* dst, const cc_string* path) {
 	char* str = dst->buffer;
 	Mem_Copy(str, root_path.buffer, root_path.length);
 	str += root_path.length;
-	
+
 	// XBox kernel doesn't automatically convert /
-	for (int i = 0; i < path->length; i++) 
+	for (int i = 0; i < path->length; i++)
 	{
 		char c = (char)path->buffer[i];
 		if (c == '/') c = '\\';
@@ -146,9 +146,9 @@ cc_result Directory_Create2(const cc_filepath* path) {
 
 	IO_STATUS_BLOCK block;
 	HANDLE handle   = NULL;
-	NTSTATUS status = NtCreateFile(&handle, FILE_LIST_DIRECTORY | SYNCHRONIZE, 
-						&attribs, &block, NULL, FILE_ATTRIBUTE_NORMAL, 
-						FILE_SHARE_READ | FILE_SHARE_WRITE, FILE_CREATE, 
+	NTSTATUS status = NtCreateFile(&handle, FILE_LIST_DIRECTORY | SYNCHRONIZE,
+						&attribs, &block, NULL, FILE_ATTRIBUTE_NORMAL,
+						FILE_SHARE_READ | FILE_SHARE_WRITE, FILE_CREATE,
 						FILE_DIRECTORY_FILE | FILE_SYNCHRONOUS_IO_NONALERT);
 	if (!NT_SUCCESS(status)) return status;
 
@@ -190,7 +190,7 @@ cc_result Directory_Enum(const cc_string* dirPath, void* obj, Directory_EnumCall
 
 	HANDLE handle = NULL;
 	IO_STATUS_BLOCK block;
-	NTSTATUS status = NtOpenFile(&handle, FILE_LIST_DIRECTORY | SYNCHRONIZE, 
+	NTSTATUS status = NtOpenFile(&handle, FILE_LIST_DIRECTORY | SYNCHRONIZE,
 						&attribs, &block,
 						FILE_SHARE_READ, FILE_DIRECTORY_FILE | FILE_SYNCHRONOUS_IO_NONALERT);
 	if (!NT_SUCCESS(status)) return status;
@@ -202,7 +202,7 @@ cc_result Directory_Enum(const cc_string* dirPath, void* obj, Directory_EnumCall
     		FILE_DIRECTORY_INFORMATION dirInfo; // dirInfo.filename array only has first character
     		char filename_rest[MAX_PATH];
 		} info = { 0 };
-		status = NtQueryDirectoryFile(handle, NULL, NULL, NULL, &block, &info, sizeof(info), 
+		status = NtQueryDirectoryFile(handle, NULL, NULL, NULL, &block, &info, sizeof(info),
 										FileDirectoryInformation, NULL, first_scan);
 		first_scan = false;
 		if (status) break;
@@ -211,7 +211,7 @@ cc_result Directory_Enum(const cc_string* dirPath, void* obj, Directory_EnumCall
 		String_InitArray(path, pathBuffer);
 		const char* filename = info.dirInfo.FileName;
 
-		for (int i = 0; i < info.dirInfo.FileNameLength; i++) 
+		for (int i = 0; i < info.dirInfo.FileNameLength; i++)
 		{
 			String_Append(&path, Convert_CodepointToCP437(filename[i]));
 		}
@@ -228,8 +228,8 @@ static cc_result DoFile(cc_file* file, const char* path, DWORD access, DWORD cre
 
 	HANDLE handle = NULL;
 	IO_STATUS_BLOCK block;
-	NTSTATUS status = NtCreateFile(&handle, access | SYNCHRONIZE, 
-						&attribs, &block, NULL, FILE_ATTRIBUTE_NORMAL, 
+	NTSTATUS status = NtCreateFile(&handle, access | SYNCHRONIZE,
+						&attribs, &block, NULL, FILE_ATTRIBUTE_NORMAL,
 						FILE_SHARE_READ, createMode, FILE_SYNCHRONOUS_IO_NONALERT);
 
 	*file = NT_SUCCESS(status) ? handle : NULL;
@@ -323,7 +323,7 @@ cc_result File_Length(cc_file file, cc_uint32* len) {
 	FILE_NETWORK_OPEN_INFORMATION info;
 
 	NTSTATUS status = NtQueryInformationFile(file, &block, &info, sizeof(info), FileNetworkOpenInformation);
-	
+
 	*len = NT_SUCCESS(status) ? info.EndOfFile.LowPart : 0;
 	return _NT_RETURN_CODE(status);
 }
@@ -333,7 +333,7 @@ cc_result File_Length(cc_file file, cc_uint32* len) {
 *--------------------------------------------------------Threading--------------------------------------------------------*
 *##########################################################################################################################*/
 static void WaitForSignal(HANDLE handle, LARGE_INTEGER* duration) {
-	for (;;) 
+	for (;;)
 	{
 		NTSTATUS status = NtWaitForSingleObjectEx((HANDLE)handle, UserMode, FALSE, duration);
 		if (status != STATUS_ALERTED) break;
@@ -376,17 +376,17 @@ void* Mutex_Create(const char* name) {
 	return ptr;
 }
 
-void Mutex_Free(void* handle)   { 
-	RtlDeleteCriticalSection((CRITICAL_SECTION*)handle); 
+void Mutex_Free(void* handle)   {
+	RtlDeleteCriticalSection((CRITICAL_SECTION*)handle);
 	Mem_Free(handle);
 }
 
-void Mutex_Lock(void* handle)   { 
-	RtlEnterCriticalSection((CRITICAL_SECTION*)handle); 
+void Mutex_Lock(void* handle)   {
+	RtlEnterCriticalSection((CRITICAL_SECTION*)handle);
 }
 
-void Mutex_Unlock(void* handle) { 
-	RtlLeaveCriticalSection((CRITICAL_SECTION*)handle); 
+void Mutex_Unlock(void* handle) {
+	RtlLeaveCriticalSection((CRITICAL_SECTION*)handle);
 }
 
 void* Waitable_Create(const char* name) {
@@ -402,8 +402,8 @@ void Waitable_Free(void* handle) {
 	if (!NT_SUCCESS(status)) Process_Abort2(status, "Freeing waitable");
 }
 
-void Waitable_Signal(void* handle) { 
-	NtSetEvent((HANDLE)handle, NULL); 
+void Waitable_Signal(void* handle) {
+	NtSetEvent((HANDLE)handle, NULL);
 }
 
 void Waitable_Wait(void* handle) {
@@ -424,7 +424,7 @@ void Waitable_WaitFor(void* handle, cc_uint32 milliseconds) {
 cc_bool SockAddr_ToString(const cc_sockaddr* addr, cc_string* dst) {
 	struct sockaddr_in* addr4 = (struct sockaddr_in*)addr->data;
 
-	if (addr4->sin_family == AF_INET) 
+	if (addr4->sin_family == AF_INET)
 		return IPv4_ToString(&addr4->sin_addr, &addr4->sin_port, dst);
 	return false;
 }
@@ -437,7 +437,7 @@ static cc_bool ParseIPv4(const cc_string* ip, int port, cc_sockaddr* dst) {
 	addr4->sin_addr.s_addr = ip_addr;
 	addr4->sin_family      = AF_INET;
 	addr4->sin_port        = SockAddr_EncodePort(port);
-		
+
 	dst->size = sizeof(*addr4);
 	return true;
 }
@@ -455,7 +455,7 @@ static cc_result ParseHost(const char* host, int port, cc_sockaddr* addrs, int* 
 
 	hints.ai_socktype = SOCK_STREAM;
 	hints.ai_protocol = IPPROTO_TCP;
-	
+
 	String_InitArray(portStr,  portRaw);
 	String_AppendInt(&portStr, port);
 	portRaw[portStr.length] = '\0';
@@ -464,7 +464,7 @@ static cc_result ParseHost(const char* host, int port, cc_sockaddr* addrs, int* 
 	if (res == EAI_FAIL) return SOCK_ERR_UNKNOWN_HOST;
 	if (res) return res;
 
-	for (cur = result; cur && i < SOCKET_MAX_ADDRS; cur = cur->ai_next, i++) 
+	for (cur = result; cur && i < SOCKET_MAX_ADDRS; cur = cur->ai_next, i++)
 	{
 		SocketAddr_Set(&addrs[i], cur->ai_addr, cur->ai_addrlen);
 	}
@@ -518,7 +518,7 @@ cc_result Socket_Poll(cc_socket s, int timeoutMS, int mode, cc_bool* success) {
 	pfd.fd     = s;
 	pfd.events = mode == SOCKET_POLL_READ ? POLLIN : POLLOUT;
 	if (lwip_poll(&pfd, 1, timeoutMS) == -1) { *success = false; return errno; }
-	
+
 	/* to match select, closed socket still counts as readable */
 	flags    = mode == SOCKET_POLL_READ ? (POLLIN | POLLHUP) : POLLOUT;
 	*success = (pfd.revents & flags) != 0;
@@ -530,7 +530,7 @@ cc_result Socket_Poll(cc_socket s, int timeoutMS, int mode, cc_bool* success) {
 *--------------------------------------------------------Platform---------------------------------------------------------*
 *#########################################################################################################################*/
 static void InitHDD(void) {
-	// E: drive is usually used for storing game data 
+	// E: drive is usually used for storing game data
 	//   see https://xboxdevwiki.net/Hard_Drive#Partitions
 	ANSI_STRING drivePath = INIT_ANSI_STRING("\\??\\E:");
 
@@ -553,7 +553,7 @@ static void InitHDD(void) {
 		Window_ShowDialog("Failed to mount HDD", "Failed to mount E:/ from Data partition");
 		return;
 	}
-	
+
 	cc_filepath* root = FILEPATH_RAW(root_path.buffer);
 	Directory_Create2(root);
 }
@@ -567,12 +567,12 @@ static void InitNetworking(void) {
 
 #ifndef CC_BUILD_CXBX
 	int ret = nxNetInit(NULL);
-	if (ret) { 
+	if (ret) {
 		Logger_SimpleWarn(ret, "setting up network");
 	} else {
 		cc_string str; char buffer[256];
 		String_InitArray_NT(str, buffer);
-		String_Format3(&str, "IP address: %c\nGateway IP: %c\nNetmask %c", 
+		String_Format3(&str, "IP address: %c\nGateway IP: %c\nNetmask %c",
 						ip4addr_ntoa_r(netif_ip4_addr(g_pnetif),    localip, 31),
 						ip4addr_ntoa_r(netif_ip4_gw(g_pnetif),      gateway, 31),
 						ip4addr_ntoa_r(netif_ip4_netmask(g_pnetif), netmask, 31));
@@ -619,4 +619,3 @@ static cc_result GetMachineID(cc_uint32* key) {
 cc_result Platform_GetEntropy(void* data, int len) {
 	return ERR_NOT_SUPPORTED;
 }
-

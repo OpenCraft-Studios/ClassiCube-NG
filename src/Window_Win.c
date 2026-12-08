@@ -30,7 +30,7 @@
 #include "Funcs.h"
 #include "Bitmap.h"
 #include "Options.h"
-#include "Errors.h"
+#include <Errors.h>
 
 #define WIN32_LEAN_AND_MEAN
 #define NOSERVICE

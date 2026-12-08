@@ -15,7 +15,7 @@
 #include "Logger.h"
 #include "Utils.h"
 #include "Chat.h" /* TODO avoid this include */
-#include "Errors.h"
+#include <Errors.h>
 #include "Protocol.h"
 
 /* Simple fallback terrain for when no texture packs are available at all */

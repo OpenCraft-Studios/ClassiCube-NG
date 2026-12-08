@@ -8,7 +8,7 @@
 #include "../Stream.h"
 #include "../Funcs.h"
 #include "../Utils.h"
-#include "../Errors.h"
+#include <Errors.h>
 
 #include <xsdk/kernel.h>
 #include <xsdk/log.h>
@@ -66,10 +66,10 @@ cc_uint8 Platform_Flags = PLAT_FLAG_SINGLE_PROCESS | PLAT_FLAG_APP_EXIT;
 
 int main(int argc, char** argv) {
 	SetupProgram(argc, argv);
-	while (Window_Main.Exists) { 
+	while (Window_Main.Exists) {
 		RunProgram(argc, argv);
 	}
-	
+
 	Window_Free();
 	return 0;
 }
@@ -82,7 +82,7 @@ void Platform_Log(const char* msg, int len) {
 	char tmp[2048 + 1];
 	len = min(len, 2048);
 	Mem_Copy(tmp, msg, len); tmp[len] = '\0';
-	
+
 	// TODO apparently very slow on real hardware
 	DbgPrint("%s", tmp);
 }
@@ -92,14 +92,14 @@ void Platform_Log(const char* msg, int len) {
 
 TimeMS DateTime_CurrentUTC(void) {
 	uint64_t ft;
-	
+
 	KeQuerySystemTime(&ft);
 	/* in 100 nanosecond units, since Jan 1 1601 */
 	return FileTime_TotalSecs(ft);
 }
 
 void DateTime_CurrentLocal(struct cc_datetime* t) {
-	struct timeval cur; 
+	struct timeval cur;
 	struct tm loc_time;
 	gettimeofday(&cur, NULL);
 	localtime_r(&cur.tv_sec, &loc_time);
@@ -150,9 +150,9 @@ void Platform_EncodePath(cc_filepath* dst, const cc_string* path) {
 	char* str = dst->buffer;
 	Mem_Copy(str, root_path.buffer, root_path.length);
 	str += root_path.length;
-	
+
 	// XBox 360 kernel doesn't automatically convert /
-	for (int i = 0; i < path->length; i++) 
+	for (int i = 0; i < path->length; i++)
 	{
 		char c = (char)path->buffer[i];
 		if (c == '/') c = '\\';
@@ -183,9 +183,9 @@ cc_result Directory_Create2(const cc_filepath* path) {
 
 	HANDLE handle = 0;
 	IO_STATUS_BLOCK block;
-	NTSTATUS status = NtCreateFile(&handle, GENERIC_READ | SYNCHRONIZE, 
-						&attribs, &block, NULL, FILE_ATTRIBUTE_NORMAL, 
-						0, FILE_CREATE, 
+	NTSTATUS status = NtCreateFile(&handle, GENERIC_READ | SYNCHRONIZE,
+						&attribs, &block, NULL, FILE_ATTRIBUTE_NORMAL,
+						0, FILE_CREATE,
 						FILE_DIRECTORY_FILE | FILE_SYNCHRONOUS_IO_NONALERT);
 	if (!NT_SUCCESS(status)) return status;
 
@@ -227,8 +227,8 @@ cc_result Directory_Enum(const cc_string* dirPath, void* obj, Directory_EnumCall
 	HANDLE handle = 0;
 	IO_STATUS_BLOCK block;
 
-	NTSTATUS status = NtCreateFile(&handle, GENERIC_READ /*FILE_LIST_DIRECTORY*/ | SYNCHRONIZE, 
-						&attribs, &block, NULL, FILE_ATTRIBUTE_NORMAL, 
+	NTSTATUS status = NtCreateFile(&handle, GENERIC_READ /*FILE_LIST_DIRECTORY*/ | SYNCHRONIZE,
+						&attribs, &block, NULL, FILE_ATTRIBUTE_NORMAL,
 						FILE_SHARE_READ, FILE_OPEN, FILE_SYNCHRONOUS_IO_NONALERT | FILE_DIRECTORY_FILE);
 	if (!NT_SUCCESS(status)) return status;
 
@@ -239,7 +239,7 @@ cc_result Directory_Enum(const cc_string* dirPath, void* obj, Directory_EnumCall
     		FILE_DIRECTORY_INFORMATION dirInfo; // dirInfo.filename array has no actual characters
     		char filename_rest[NATIVE_STR_LEN];
 		} info = { 0 };
-		status = NtQueryDirectoryFile(handle, 0, NULL, NULL, &block, &info.dirInfo, sizeof(info), 
+		status = NtQueryDirectoryFile(handle, 0, NULL, NULL, &block, &info.dirInfo, sizeof(info),
 										NULL, first_scan);
 		first_scan = false;
 		if (status) break;
@@ -248,7 +248,7 @@ cc_result Directory_Enum(const cc_string* dirPath, void* obj, Directory_EnumCall
 		String_InitArray(path, pathBuffer);
 		const char* filename = info.dirInfo.file_name;
 
-		for (int i = 0; i < info.dirInfo.file_name_length; i++) 
+		for (int i = 0; i < info.dirInfo.file_name_length; i++)
 		{
 			String_Append(&path, Convert_CodepointToCP437(filename[i]));
 		}
@@ -265,8 +265,8 @@ static cc_result DoFile(cc_file* file, const char* path, uint32_t access, uint32
 
 	HANDLE handle = 0;
 	IO_STATUS_BLOCK block;
-	NTSTATUS status = NtCreateFile(&handle, access | SYNCHRONIZE, 
-						&attribs, &block, NULL, FILE_ATTRIBUTE_NORMAL, 
+	NTSTATUS status = NtCreateFile(&handle, access | SYNCHRONIZE,
+						&attribs, &block, NULL, FILE_ATTRIBUTE_NORMAL,
 						FILE_SHARE_READ, createMode, FILE_SYNCHRONOUS_IO_NONALERT | FILE_NON_DIRECTORY_FILE);
 
 	*file = NT_SUCCESS(status) ? handle : 0;
@@ -288,7 +288,7 @@ cc_result File_OpenOrCreate(cc_file* file, const cc_filepath* path) {
 cc_result File_Read(cc_file file, void* data, cc_uint32 count, cc_uint32* bytesRead) {
 	IO_STATUS_BLOCK block;
 	NTSTATUS status = NtReadFile(file, 0, NULL, NULL, &block, data, count, NULL);
-   
+
 	*bytesRead = NT_SUCCESS(status) ? block.information : 0;
 	if (status == STATUS_END_OF_FILE) return 0;
 	return _NT_RETURN_CODE(status);
@@ -360,7 +360,7 @@ cc_result File_Length(cc_file file, cc_uint32* len) {
 *--------------------------------------------------------Threading--------------------------------------------------------*
 *#############################################################################################################p############*/
 static void WaitForSignal(HANDLE handle, int64_t* duration) {
-	for (;;) 
+	for (;;)
 	{
 		NTSTATUS status = NtWaitForSingleObjectEx(handle, USER_MODE, false, duration);
 		if (status != STATUS_ALERTED) break;
@@ -413,18 +413,18 @@ void* Mutex_Create(const char* name) {
 	return ptr;
 }
 
-void Mutex_Free(void* handle)   { 
+void Mutex_Free(void* handle)   {
 	// per Xenia, "... Also, the 360 never calls RtlDeleteCriticalSection"
-	//RtlDeleteCriticalSection((RTL_CRITICAL_SECTION*)handle); 
+	//RtlDeleteCriticalSection((RTL_CRITICAL_SECTION*)handle);
 	Mem_Free(handle);
 }
 
-void Mutex_Lock(void* handle)   { 
-	RtlEnterCriticalSection((RTL_CRITICAL_SECTION*)handle); 
+void Mutex_Lock(void* handle)   {
+	RtlEnterCriticalSection((RTL_CRITICAL_SECTION*)handle);
 }
 
-void Mutex_Unlock(void* handle) { 
-	RtlLeaveCriticalSection((RTL_CRITICAL_SECTION*)handle); 
+void Mutex_Unlock(void* handle) {
+	RtlLeaveCriticalSection((RTL_CRITICAL_SECTION*)handle);
 }
 
 void* Waitable_Create(const char* name) {
@@ -440,8 +440,8 @@ void Waitable_Free(void* handle) {
 	if (!NT_SUCCESS(status)) Process_Abort2(status, "Freeing waitable");
 }
 
-void Waitable_Signal(void* handle) { 
-	NtSetEvent((HANDLE)handle, NULL); 
+void Waitable_Signal(void* handle) {
+	NtSetEvent((HANDLE)handle, NULL);
 }
 
 void Waitable_Wait(void* handle) {
@@ -462,7 +462,7 @@ void Waitable_WaitFor(void* handle, cc_uint32 milliseconds) {
 cc_bool SockAddr_ToString(const cc_sockaddr* addr, cc_string* dst) {
 	struct sockaddr_in* addr4 = (struct sockaddr_in*)addr->data;
 
-	if (addr4->sin_family == AF_INET) 
+	if (addr4->sin_family == AF_INET)
 		return IPv4_ToString(&addr4->sin_addr, &addr4->sin_port, dst);
 	return false;
 }
@@ -475,7 +475,7 @@ static cc_bool ParseIPv4(const cc_string* ip, int port, cc_sockaddr* dst) {
 	addr4->sin_addr.s_addr = ip_addr;
 	addr4->sin_family      = AF_INET;
 	addr4->sin_port        = SockAddr_EncodePort(port);
-		
+
 	dst->size = sizeof(*addr4);
 	return true;
 }
@@ -566,7 +566,7 @@ cc_result Socket_Poll(cc_socket s, int timeoutMS, int mode, cc_bool* success) {
 	WSA_FD_SET set1, set2;
 	int selectCount;
 	WSA_TIMEVAL time;
-	
+
 	time.seconds      = timeoutMS / 1000;          // seconds
 	time.microseconds = (timeoutMS % 1000) * 1000; // microseconds
 
@@ -582,7 +582,7 @@ cc_result Socket_Poll(cc_socket s, int timeoutMS, int mode, cc_bool* success) {
 	if (mode == SOCKET_POLL_READ) {
 		selectCount = NetDll_select(XNCALLER_TITLE, 1, &set1, NULL, NULL, &time);
 
-		*success = set1.count != 0; 
+		*success = set1.count != 0;
 	} else {
 		selectCount = NetDll_select(XNCALLER_TITLE, 1, NULL, &set1, &set2, &time);
 
@@ -590,7 +590,7 @@ cc_result Socket_Poll(cc_socket s, int timeoutMS, int mode, cc_bool* success) {
 	}
 
 	if (selectCount >= 0) return 0;
-	*success = false; 
+	*success = false;
 	return NetDll_WSAGetLastError();
 }
 

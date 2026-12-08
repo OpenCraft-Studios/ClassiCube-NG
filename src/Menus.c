@@ -32,7 +32,7 @@
 #include "Options.h"
 #include "Input.h"
 #include "Utils.h"
-#include "Errors.h"
+#include <Errors.h>
 #include "SystemFonts.h"
 #include "Lighting.h"
 #include "InputHandler.h"

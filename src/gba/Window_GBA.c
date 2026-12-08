@@ -7,7 +7,7 @@
 #include "../String_.h"
 #include "../Funcs.h"
 #include "../Bitmap.h"
-#include "../Errors.h"
+#include <Errors.h>
 #include "../ExtMath.h"
 #include "../Camera.h"
 

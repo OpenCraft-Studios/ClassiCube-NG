@@ -4,7 +4,7 @@
 #include "Deflate.h"
 #include "Logger.h"
 #include "Stream.h"
-#include "Errors.h"
+#include <Errors.h>
 #include "Utils.h"
 #include "Funcs.h"
 

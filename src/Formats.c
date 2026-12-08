@@ -11,7 +11,7 @@
 #include "Server.h"
 #include "Event.h"
 #include "Funcs.h"
-#include "Errors.h"
+#include <Errors.h>
 #include "Stream.h"
 #include "Chat.h"
 #include "TexturePack.h"

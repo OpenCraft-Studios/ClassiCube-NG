@@ -1,5 +1,5 @@
 #include "SSL.h"
-#include "Errors.h"
+#include <Errors.h>
 
 #if CC_SSL_BACKEND == CC_SSL_BACKEND_BEARSSL
 #include "String_.h"
@@ -67,7 +67,7 @@ static unsigned x509_maybe_system_verify(struct SSLContext* ssl, unsigned r) {
 
 static unsigned x509_end_chain(const br_x509_class** ctx) {
 	struct SSLContext* ssl = (struct SSLContext*)ctx;
-	
+
 	unsigned r = br_x509_minimal_vtable.end_chain(ctx);
 	r = x509_maybe_skip_verify(r);
 	r = x509_maybe_system_verify(ssl, r);
@@ -104,7 +104,7 @@ cc_bool SSLBackend_DescribeError(cc_result res, cc_string* dst) {
 		String_AppendConst(dst, "The website's SSL certificate was issued by an authority that is not trusted");
 		return true;
 	}
-	return false; // TODO: error codes 
+	return false; // TODO: error codes
 }
 
 static void InjectEntropy(SSLContext* ctx) {
@@ -117,7 +117,7 @@ static void InjectEntropy(SSLContext* ctx) {
 
 static int ssl_time_check_callback(void* ctx,
 	uint32_t not_before_days, uint32_t not_before_secs,
-	uint32_t not_after_days,  uint32_t not_after_secs) 
+	uint32_t not_after_days,  uint32_t not_after_secs)
 {
 #ifdef CC_BUILD_CONSOLE
 	/* It's fairly common for RTC on older console systems to not be set correctly */
@@ -144,23 +144,23 @@ cc_result SSL_Init(const cc_string* host_, void** out_ctx) {
 	SSLContext* ctx;
 	char host[NATIVE_STR_LEN];
 	String_EncodeUtf8(host, host_);
-	
+
 	ctx = (SSLContext*)Mem_TryAlloc(1, sizeof(SSLContext));
 	if (!ctx) return ERR_OUT_OF_MEMORY;
 	*out_ctx = (void*)ctx;
-	
+
 #if defined CC_BUILD_SYMBIAN
 	{
 		TAs[3].pkey.key.ec.curve = BR_EC_secp384r1;
 		TAs[3].pkey.key.ec.q = (unsigned char *)TA3_EC_Q;
 		TAs[3].pkey.key.ec.qlen = sizeof TA3_EC_Q;
-		
+
 		TAs[6].pkey.key.ec.curve = BR_EC_secp384r1;
 		TAs[6].pkey.key.ec.q = (unsigned char *)TA6_EC_Q;
 		TAs[6].pkey.key.ec.qlen = sizeof TA6_EC_Q;
 	}
 #endif
-	
+
 	br_ssl_client_init_full(&ctx->sc, &ctx->xc, TAs, TAs_NUM);
 	InjectEntropy(ctx);
 	br_x509_minimal_set_time_callback(&ctx->xc, NULL, ssl_time_check_callback);
@@ -168,7 +168,7 @@ cc_result SSL_Init(const cc_string* host_, void** out_ctx) {
 	br_ssl_engine_set_buffer(&ctx->sc.eng, ctx->iobuf, sizeof(ctx->iobuf), 1);
 	br_ssl_client_reset(&ctx->sc, host, 0);
 	ctx->xc.vtable = &cert_verifier_vtable;
-	
+
 	/* Account login must be done over TLS 1.2 */
 	if (String_CaselessEqualsConst(host_, "www.classicube.net")) {
 		br_ssl_engine_set_versions(&ctx->sc.eng, BR_TLS12, BR_TLS12);
@@ -188,7 +188,7 @@ static cc_result SSL_Run(br_ssl_engine_context* engine, struct CallbackIOState* 
 		int err = br_ssl_engine_last_error(engine);
 		if (err == 0 && br_ssl_engine_current_state(engine) == BR_SSL_CLOSED)
 			return SSL_ERR_CONTEXT_DEAD;
-		
+
 		return SSL_ERROR_SHIFT | (err & 0xFFFF);
 	}
 
@@ -217,7 +217,7 @@ static cc_result SSL_Run(br_ssl_engine_context* engine, struct CallbackIOState* 
 		io->send_head += len;
 		io->send_left -= len;
 		br_ssl_engine_flush(engine, 0);
-		return 0;		
+		return 0;
 	}
 
 	/* able to read app data ? */

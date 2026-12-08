@@ -6,7 +6,7 @@
 #include "SystemFonts.h"
 #include "Funcs.h"
 #include "Utils.h"
-#include "Errors.h"
+#include <Errors.h>
 #define OVERRIDE_MEM_FUNCTIONS
 
 #define WIN32_LEAN_AND_MEAN

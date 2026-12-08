@@ -10,7 +10,7 @@
 #include "Chat.h"
 #include "Stream.h"
 #include "Utils.h"
-#include "Errors.h"
+#include <Errors.h>
 #include <Window.h>
 #include "Options.h"
 #include "TexturePack.h"
