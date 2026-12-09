@@ -4,7 +4,7 @@ jobs:
   build:
     timeout-minutes: 4
     name: ${{ matrix.arch }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     environment: Canary
 
     strategy:
@@ -12,22 +12,35 @@ jobs:
       matrix:
         include:
           - arch: x86_64
-            archflags: -mtune=bonnell
+            dpkg_arch: amd64
+            triple: x86_64-linux-gnu
+            archflags: --target=x86_64-linux-gnu -mtune=bonnell
             target: OpenCraft-Linux-glibc-x86_64v1
-            packages: libxi-dev libglvnd-dev
+            packages: gcc-x86-64-linux-gnu libxi-dev:amd64 libglvnd-dev:amd64
 
           - arch: i386
-            archflags: -m32 -march=i386 -mtune=bonnell
+            dpkg_arch: i386
+            triple: i386-linux-gnu
+            archflags: --target=i386-linux-gnu -march=i386 -mtune=bonnell
             target: OpenCraft-Linux-glibc-i386
-            packages: gcc-multilib libxi-dev:i386 libglvnd-dev:i386
+            packages: gcc-i686-linux-gnu libxi-dev:i386 libglvnd-dev:i386
 
     steps:
-      - name: Enable i386 repository
-        if: matrix.arch == 'i386'
+      - name: Enable ${{ matrix.dpkg_arch }} cross-architecture
         shell: sh
         run: |
-          sudo dpkg --add-architecture i386
-          echo 'PKG_CONFIG_LIBDIR=/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig' >> "$GITHUB_ENV"
+          sudo dpkg --add-architecture ${{ matrix.dpkg_arch }}
+          sudo sed -i 's/^Types: deb/Types: deb\nArchitectures: arm64/' /etc/apt/sources.list.d/ubuntu.sources
+          HOST="archive"".ubuntu.com"
+          cat <<EOF | sudo tee /etc/apt/sources.list.d/x86-cross.sources
+          Types: deb
+          URIs: http://${HOST}/ubuntu/
+          Suites: noble noble-updates noble-security
+          Components: main universe
+          Architectures: amd64 i386
+          Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+          EOF
+          echo 'PKG_CONFIG_LIBDIR=/usr/lib/${{ matrix.triple }}/pkgconfig:/usr/share/pkgconfig' >> "$GITHUB_ENV"
 
       - parallel:
         - name: 📥 Fetch OpenCraft source code
@@ -43,13 +56,14 @@ jobs:
             restore-keys: |
               build-linux-${{ matrix.arch }}-
 
-        - name: Install X11 and OpenGL SDK (${{ matrix.arch }})
-          uses: Eeems-Org/apt-cache-action@v1.5
+        - name: Install Clang, Linker, and X11/OpenGL SDK (${{ matrix.arch }})
+          uses: CiroZDP/apt-cache-action@v4
           with:
-            packages: elfkickers mold ${{ matrix.packages }}
+            packages: clang elfkickers mold ${{ matrix.packages }}
 
       - name: 🔨 Compile
         env:
+          CC:       clang
           USELD:    mold
           BUILDDIR: /tmp/opencraft
           DIAG:     -Weverything -Wno-unsafe-buffer-usage
