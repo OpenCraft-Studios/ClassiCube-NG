@@ -37,4 +37,5 @@ rule stamp
   command         = cp -lf $out.rsp $out
   rspfile         = $out.rsp
   rspfile_content = $content
+  restat          = 1
   description     = ${YELLOW}  Generating ${RESET}$out
