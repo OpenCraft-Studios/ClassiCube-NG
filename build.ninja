@@ -22,6 +22,5 @@ build $builddir/compile_commands.json: compdb | build.ninja config.ninja src/cor
 build dev: phony $builddir/compile_commands.json
 build regen: phony config.ninja
 
-# Build root
-build all: phony OpenCraft-release OpenCraft-stripped OpenCraft-debug $
-                  dev config.ninja
+# Do everything
+build all: phony OpenCraft OpenCraft-debug dev regen $builddir/.gitignore
