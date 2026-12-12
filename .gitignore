@@ -17,22 +17,7 @@ Desktop.ini
 !.vscode/tasks.json
 !.vscode/settings.json
 
-# ==========================================
-# Build directories and artifacts
-# ==========================================
-
-[Bb]uild/
-[Bb]in/
-[Oo]bj/
-[Oo]utput/
-[Dd]ebug/
-[Rr]elease/
-x64/
-x86/
-
 # Ninja
-.ninja_deps
-.ninja_log
 config.ninja
 
 # C/C++ compiler artifacts
