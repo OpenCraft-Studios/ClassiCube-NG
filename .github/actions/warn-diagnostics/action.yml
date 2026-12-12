@@ -1,0 +1,49 @@
+name: 📊 Compiler Diagnostics
+description: Compiler diagnostics report and charts
+
+runs:
+  using: composite
+  steps:
+    - name: 🔍 Analyze Compiler Diagnostics
+      id: analyze
+      shell: bash
+      run: |
+        if [[ -f build.log ]]; then
+          bash "${{ github.action_path }}/scripts/analyze.sh"
+        else
+          touch diagnostics.tsv
+        fi
+
+    - name: 📈 Compiler Diagnostics Charts
+      if: hashFiles('diagnostics.tsv') != ''
+      shell: bash
+      run: |
+        exec >> "$GITHUB_STEP_SUMMARY"
+        cat << 'MARKDOWN_END'
+        ### 📈 Warning Distribution
+
+        ```mermaid
+        pie showData
+            title Compiler Warnings
+        MARKDOWN_END
+
+        while IFS=$'\t' read -r count percentage warning; do
+          printf '    "%s" : %s\n' "$warning" "$count"
+        done < diagnostics.tsv
+
+        printf '```\n'
+
+    - name: 📊 Compiler Diagnostics Report
+      shell: bash
+      run: |
+        exec >> "$GITHUB_STEP_SUMMARY"
+        cat << 'MARKDOWN_END'
+        ### 📊 Compiler Diagnostics Report
+
+        | Count | Percentage | Warning |
+        |------:|-----------:|:--------|
+        MARKDOWN_END
+
+        while IFS=$'\t' read -r count percentage warning; do
+          echo "| $count | ${percentage}% | \`$warning\` |"
+        done < diagnostics.tsv

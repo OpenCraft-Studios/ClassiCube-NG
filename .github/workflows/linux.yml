@@ -38,22 +38,24 @@ jobs:
         - name: ♻️ Restore build cache
           uses: actions/cache@v6.1.0
           with:
-            path: /tmp/opencraft
-            key: build-linux-${{ matrix.arch }}-${{ github.sha }}
+            path: /tmp/ccache
+            key: ccache-linux-${{ matrix.arch }}-${{ github.sha }}
             restore-keys: |
-              build-linux-${{ matrix.arch }}-
+              ccache-linux-${{ matrix.arch }}-
 
         - name: Install X11 and OpenGL SDK (${{ matrix.arch }})
           uses: Eeems-Org/apt-cache-action@v1.5
           with:
-            packages: mold ${{ matrix.packages }}
+            packages: ccache mold ${{ matrix.packages }}
 
       - name: 🔨 Compile
         env:
-          USELD:    mold
-          BUILDDIR: /tmp/opencraft
-          DIAG:     -Weverything -Wno-unsafe-buffer-usage
-          LDFLAGS:  ${{ matrix.archflags }} -Wl,--icf=all -Wl,-z,norelro -flto=full
+          CC:         ccache clang
+          CCACHE_DIR: /tmp/ccache
+          USELD:      mold
+          BUILDDIR:   /tmp/opencraft
+          DIAG:       -Weverything -Wno-unsafe-buffer-usage
+          LDFLAGS:    ${{ matrix.archflags }} -Wl,--icf=all -Wl,-z,norelro -flto=full
           CFLAGS: >-
             ${{ matrix.archflags }}
             ${{ env.DIAG }}
@@ -70,12 +72,12 @@ jobs:
         run: |
           ./configure -- -gl1 gl2
 
-          set -o pipefail
-          # Necessary so ninja doesn't rebuild everything
-          sudo find . -exec touch -d "2020-01-01" {} +
-
-          NINJA_STATUS="" ninja -d keepdepfile -d keeprsp OpenCraft
+          NINJA_STATUS="" ninja -d keepdepfile -d keeprsp OpenCraft 2>&1 | tee build.log
           mv OpenCraft '${{ matrix.target }}'
+
+      - name: 📊 Compiler Diagnostics Report
+        if: hashFiles('build.log') != ''
+        uses: ./.github/actions/warn-diagnostics
 
       - name: 📦 Upload binaries
         uses: actions/upload-artifact@v7
