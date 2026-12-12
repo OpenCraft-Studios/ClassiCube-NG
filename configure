@@ -159,12 +159,9 @@ def main():
         var("ldpath", cfg("LDPATH"))
         var("ldlibs", cfg("LDLIBS"))
 
-        original_args = shlex.join(argv).replace("$", "$$")
         emit(f"""
-build config.ninja: regenerate configure misc/getuse
-  args = {original_args}
-
-default config.ninja""")
+build config.ninja: regenerate force
+  args = {shlex.join(argv).replace("$", "$$")}""")
 
         use = run("misc/getuse", "openssl", "x11", "gl1", "openal", *args.uses).split()
 

@@ -2,6 +2,8 @@ ninja_required_version = 1.10
 includes = -Iinclude
 
 include misc/rules.ninja
+build force: phony
+
 include config.ninja
 
 ## MODULES ---------------->
