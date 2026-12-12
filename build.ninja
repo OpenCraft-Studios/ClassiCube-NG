@@ -8,14 +8,23 @@ include config.ninja
 
 ## MODULES ---------------->
 include src/core.ninja
+include src/audio.ninja
+include src/graphics.ninja
+include src/window.ninja
 include bearssl/module.ninja
 
-build $builddir/.gitignore: stamp
-  content = *
+build $builddir/.gitignore: gitignore
+  files = '*'
 
-build build.ninja: phony || $builddir/.gitignore
-build OpenCraft-debug: link $builddir/core.a $builddir/bearssl.a
-build OpenCraft:       link $builddir/core.a $builddir/bearssl.a
+build include/.gitignore: gitignore
+  files = '.gitignore' 'gfxconfig.h' 'winconfig.h'
+
+build build.ninja: phony || $builddir/.gitignore include/.gitignore
+build OpenCraft: link $builddir/core.a $
+  $builddir/bearssl.a $
+  $builddir/Audio_$AUDUSE.o $
+  $builddir/Graphics_$GFXUSE.o $
+  $builddir/Window_$WINUSE.o
   ldflags = $ldflags -s -Wl,-O2 -Wl,--gc-sections -Wl,--as-needed -Wl,--build-id=none
 
 default OpenCraft

@@ -1,7 +1,3 @@
-include src/audio.ninja
-include src/graphics.ninja
-include src/window.ninja
-
 build $builddir/Animations.o: cc src/Animations.c
 build $builddir/AxisLinesRenderer.o: cc src/AxisLinesRenderer.c
 build $builddir/Bitmap.o: cc src/Bitmap.c
@@ -87,9 +83,6 @@ build $builddir/_truetype.o: cc src/_truetype.c
 build $builddir/_type1.o: cc src/_type1.c
 
 build $builddir/core.a: thin-ar $
-  $builddir/Audio_$AUDUSE.o $
-  $builddir/Graphics_$GFXUSE.o $
-  $builddir/Window_$WINUSE.o $
   $builddir/Animations.o $
   $builddir/Audio.o $
   $builddir/AxisLinesRenderer.o $

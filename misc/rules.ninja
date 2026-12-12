@@ -39,3 +39,7 @@ rule stamp
   rspfile_content = $content
   restat          = 1
   description     = ${YELLOW}  Generating ${RESET}$out
+
+rule gitignore
+  command         = { printf '# Machine generated file\n'; printf '%s\n' $files; } > $out
+  description     = ${MAGENTA}   Gitignore ${RESET}$out
