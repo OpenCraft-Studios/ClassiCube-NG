@@ -51,6 +51,10 @@ jobs:
         run: |
           ./configure -- -* wincrypto win32 winmm ${{ matrix.gfxuse }}
 
+          set -o pipefail
+          # Necessary so ninja doesn't rebuild everything
+          sudo find . -exec touch -d "2020-01-01" {} +
+
           NINJA_STATUS="" ninja -d keepdepfile -d keeprsp OpenCraft
           mv OpenCraft.exe 'OpenCraft-${{ matrix.gfx }}.exe'
 
