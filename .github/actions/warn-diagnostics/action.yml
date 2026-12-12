@@ -27,11 +27,13 @@ runs:
             title Compiler Warnings
         MARKDOWN_END
 
-        while IFS=$'\t' read -r count percentage warning; do
-          printf '    "%s" : %s\n' "$warning" "$count"
-        done < diagnostics.tsv
+        awk -F '\t' '
+          NR <= 10 { printf "    \"%s\" : %d\n", $3, $1; next }
+          { others += $1 }
+          END { if (others) printf "    \"Others\" : %d\n", others }
+        ' diagnostics.tsv
 
-        printf '```\n'
+        echo '```'
 
     - name: 📊 Compiler Diagnostics Report
       shell: bash
