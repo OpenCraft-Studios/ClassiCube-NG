@@ -217,9 +217,6 @@ void MapRenderer_RenderNormal(float delta) {
 
 	CheckWeather(delta);
 	Gfx_SetAlphaTest(false);
-#if DEBUG_OCCLUSION
-	DebugPickedPos();
-#endif
 }
 
 #define DrawTranslucentFaces(minFace, maxFace) \
@@ -362,11 +359,6 @@ static void DeleteChunk(struct ChunkInfo* chunk) {
 	chunk->flags &= ~CHUNK_FLAG_ALL_AIR;
 	chunk->flags &= ~CHUNK_FLAGS_ANY_PARTS;
 	chunk->flags |=  CHUNK_FLAG_DIRTY;
-
-#ifdef OCCLUSION
-	chunk.OcclusionFlags = 0;
-	chunk.OccludedFlags = 0;
-#endif
 }
 
 /* Builds the mesh (hence vertex buffer) for the given chunk, and updates internal state */
