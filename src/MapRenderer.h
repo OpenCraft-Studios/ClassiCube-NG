@@ -51,10 +51,6 @@ struct ChunkInfo {
 	int index; /* Index of the chunk in the world */
 	cc_uint32 distSqr; /* Squared distance of chunk from the camera */
 
-#ifdef OCCLUSION
-	public cc_bool Visited = false, Occluded = false;
-	public byte OcclusionFlags, OccludedFlags, DistanceFlags;
-#endif
 #if CC_GFX_BACKEND != CC_GFX_BACKEND_GL11
 	GfxResourceID vb;
 #endif
