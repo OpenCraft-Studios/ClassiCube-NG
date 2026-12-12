@@ -226,12 +226,16 @@ void Gfx_PresentFrame(void);
 void Gfx_SetVSync(cc_bool vsync);
 
 enum Screen3DS { TOP_SCREEN, BOTTOM_SCREEN };
-#ifdef CC_BUILD_DUALSCREEN
-/* Selects which screen/display to render to */
+
+/**
+ * Selects which screen/display to render to
+ */
 void Gfx_3DS_SetRenderScreen(enum Screen3DS screen);
-#else
-/* Selects which screen/display to render to */
-static CC_INLINE void Gfx_3DS_SetRenderScreen(enum Screen3DS screen) { }
+
+#ifndef GRAPHICS_C_INCLUDED
+CC_WEAKFUNC void Gfx_3DS_SetRenderScreen(enum Screen3DS screen) {
+	(void) screen;
+}
 #endif
 
 

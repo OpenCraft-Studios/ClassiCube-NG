@@ -1,3 +1,4 @@
+#define GRAPHICS_C_INCLUDED
 /* Silence deprecation warnings on modern macOS/iOS */
 #define GL_SILENCE_DEPRECATION
 #define GLES_SILENCE_DEPRECATION

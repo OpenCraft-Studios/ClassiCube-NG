@@ -14,8 +14,8 @@ build $builddir/Graphics_softmin.o: cc src/Graphics_SoftMin.c
 build $builddir/Graphics_3ds.o:       cc src/3ds/Graphics_3DS.c
 build $builddir/Graphics_dreamcast.o: cc src/dreamcast/Graphics_Dreamcast.c
 build $builddir/Graphics_gcwii.o:     cc src/gcwii/Graphics_GCWii.c
-build $builddir/Graphics_n64.o:       cc src/N64/Graphics_N64.c
-build $builddir/Graphics_nds.o:       cc src/NDS/Graphics_NDS.c
+build $builddir/Graphics_n64.o:       cc src/n64/Graphics_N64.c
+build $builddir/Graphics_nds.o:       cc src/nds/Graphics_NDS.c
 build $builddir/Graphics_ps1.o:       cc src/ps1/Graphics_PS1.c
 build $builddir/Graphics_ps2.o:       cc src/ps2/Graphics_PS2.c
 build $builddir/Graphics_ps3.o:       cc src/ps3/Graphics_PS3.c
