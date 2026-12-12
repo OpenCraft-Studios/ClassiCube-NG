@@ -54,11 +54,10 @@ jobs:
           CCACHE_DIR: /tmp/ccache
           USELD:      mold
           BUILDDIR:   /tmp/opencraft
-          DIAG:       -Weverything -Wno-unsafe-buffer-usage
           LDFLAGS:    ${{ matrix.archflags }} -Wl,--icf=all -Wl,-z,norelro -flto=full
           CFLAGS: >-
             ${{ matrix.archflags }}
-            ${{ env.DIAG }}
+            -Weverything -Wno-unsafe-buffer-usage
             -Os
             -g0
             -fno-ident
