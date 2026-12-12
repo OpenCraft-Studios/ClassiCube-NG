@@ -68,11 +68,11 @@ jobs:
             -fno-asynchronous-unwind-tables
             -fvisibility=hidden
         run: |
+          ./configure -- -gl1 gl2
+
           set -o pipefail
           # Necessary so ninja doesn't rebuild everything
           sudo find . -exec touch -d "2020-01-01" {} +
-
-          ./configure -- -gl1 gl2
 
           NINJA_STATUS="" ninja -d keepdepfile -d keeprsp OpenCraft
           mv OpenCraft '${{ matrix.target }}'
