@@ -182,7 +182,6 @@ void Gfx_Create(void) {
 
 	customMipmapsLevels = true;
 	Gfx.Created         = true;
-	Gfx.BackendType     = CC_GFX_BACKEND_D3D9;
 	/* Normal Direct3D9 supports POOL_MANAGED textures */
 	/*  (Direct3D9Ex does not support them however) */
 	Gfx.ManagedTextures = true;

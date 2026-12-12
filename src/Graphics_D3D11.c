@@ -180,7 +180,6 @@ void Gfx_Create(void) {
 	CreateSwapChain();
 
 	Gfx.Created         = true;
-	Gfx.BackendType     = CC_GFX_BACKEND_D3D11;
 	customMipmapsLevels = true;
 }
 

@@ -54,7 +54,6 @@ void Gfx_Create(void) {
 #ifdef CC_BUILD_WIN
 	GLContext_GetAll(core_funcs, Array_Elems(core_funcs));
 #endif
-	Gfx.BackendType = CC_GFX_BACKEND_GL2;
 
 	GL_InitCommon();
 	GLBackend_Init();

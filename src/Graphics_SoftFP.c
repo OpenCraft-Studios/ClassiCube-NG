@@ -77,7 +77,6 @@ void Gfx_Create(void) {
     Gfx.MaxTexWidth  = 4096;
     Gfx.MaxTexHeight = 4096;
     Gfx.Created      = true;
-    Gfx.BackendType  = CC_GFX_BACKEND_SOFTGPU;
     Gfx.Limitations  = GFX_LIMIT_MINIMAL;
 }
 

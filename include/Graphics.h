@@ -70,8 +70,6 @@ CC_VAR extern struct _GfxData {
 	cc_uint8 NonPowTwoTexturesSupport;
 	/* Limitations of the graphics backend, see GFX_LIMIT values */
 	cc_uint8 Limitations;
-	/* Type of the backend (e.g. OpenGL, Direct3D 9, etc)*/
-	cc_uint8 BackendType;
 	cc_bool __pad;
 	/* Maximum total size in pixels a low resolution texture can consist of */
 	/* NOTE: Not all graphics backends specify a value for this */

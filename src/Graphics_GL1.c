@@ -90,7 +90,6 @@ void Gfx_Create(void) {
 #ifndef CC_BUILD_GLES
 	customMipmapsLevels = true;
 #endif
-	Gfx.BackendType     = CC_GFX_BACKEND_GL1;
 
 	GL_InitCommon();
 	GLBackend_Init();
