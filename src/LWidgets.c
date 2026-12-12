@@ -737,7 +737,7 @@ static void LTable_QuickSort(int left, int right) {
 			QuickSort_Swap_Maybe();
 		}
 		/* recurse into the smaller subset */
-		QuickSort_Recurse(LTable_QuickSort)
+		QuickSort_Recurse(LTable_QuickSort);
 	}
 }
 

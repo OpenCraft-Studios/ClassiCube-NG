@@ -937,7 +937,7 @@ static void StringsBuffer_QuickSort(int left, int right) {
 			QuickSort_Swap_Maybe();
 		}
 		/* recurse into the smaller subset */
-		QuickSort_Recurse(StringsBuffer_QuickSort)
+		QuickSort_Recurse(StringsBuffer_QuickSort);
 	}
 }
 

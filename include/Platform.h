@@ -6,10 +6,10 @@ CC_BEGIN_HEADER
 
 #if defined CC_BUILD_WIN || defined CC_BUILD_WINCE || defined CC_BUILD_XBOX || defined CC_BUILD_XBOX360
 	#define _NL "\r\n"
-	#define NATIVE_STR_LEN 300
+	enum { NATIVE_STR_LEN = 300 };
 #else
 	#define _NL "\n"
-	#define NATIVE_STR_LEN 600
+	enum { NATIVE_STR_LEN = 600 };
 #endif
 
 /* Suffix added to app name sent to the server */
@@ -28,7 +28,7 @@ void Platform_EncodeString(cc_winstring* dst, const cc_string* src);
 typedef struct cc_filepath_ cc_filepath;
 #else
 typedef struct cc_filepath_ { char buffer[NATIVE_STR_LEN]; } cc_filepath;
-#define FILEPATH_RAW(raw) ((cc_filepath*)raw)
+#define FILEPATH_RAW(raw) (cc_filepath*)(raw)
 #endif
 
 /* Converts the provided path into a platform native file path */
@@ -62,12 +62,19 @@ cc_result Platform_GetEntropy(void* data, int len);
 /*########################################################################################################################*
 *--------------------------------------------------Process/Shell functions------------------------------------------------*
 *#########################################################################################################################*/
-/* Whether the launcher and game must both be run in the same process */
-/*  (e.g. can't start a separate process on Mobile or Consoles) */
-#define PLAT_FLAG_SINGLE_PROCESS 0x01
-/* Whether button in the launcher should be available to exit the app */
-/*  (e.g. necessary in MS DOS, game consoles ) */
-#define PLAT_FLAG_APP_EXIT       0x02
+enum {
+	/**
+	 * Whether the launcher and game must both be run in the same process
+	 *  (e.g. can't start a separate process on Mobile or Consoles)
+	 */
+	PLAT_FLAG_SINGLE_PROCESS = 0x01,
+
+	/**
+	 * Whether button in the launcher should be available to exit the app
+	 *  (e.g. necessary in MS DOS, game consoles)
+	 */
+	PLAT_FLAG_APP_EXIT = 0x02,
+};
 
 /* Platform specific runtime behaviour flags (See PLAT_FLAG members) */
 extern cc_uint8 Platform_Flags;
@@ -141,7 +148,7 @@ CC_API cc_result DynamicLib_Get(void* lib, const char* name, void** symbol); /* 
 #define DynamicLib_ReqSym2(name, sym) { name,           (void**)&_ ## sym, true  }
 #define DynamicLib_OptSym2(name, sym) { name,           (void**)&_ ## sym, false }
 
-#if defined CC_BUILD_OS2
+#ifdef CC_BUILD_OS2
 #define DynamicLib_ReqSymC(sym) { DYNAMICLIB_QUOTE(_ ## sym), (void**)&_ ## sym, true  }
 #define DynamicLib_OptSymC(sym) { DYNAMICLIB_QUOTE(_ ## sym), (void**)&_ ## sym, false }
 #endif
@@ -355,8 +362,10 @@ typedef cc_uintptr cc_socket;
 #else
 typedef int cc_socket;
 #endif
-#define CC_SOCKETADDR_MAXSIZE 512
-#define SOCKET_MAX_ADDRS 5
+enum {
+	CC_SOCKETADDR_MAXSIZE = 512,
+	SOCKET_MAX_ADDRS = 5,
+};
 
 typedef struct cc_sockaddr_ {
 	int size; /* Actual size of the raw socket address */

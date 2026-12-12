@@ -5,15 +5,15 @@
 
 // TODO: Move elsewhere
 #ifdef CC_BUILD_WEBAUDIO
-#define DEFAULT_SOUNDS_VOLUME   0
+enum { DEFAULT_SOUNDS_VOLUME =   0 };
 #else
-#define DEFAULT_SOUNDS_VOLUME 100
+enum { DEFAULT_SOUNDS_VOLUME = 100 };
 #endif
 
 #if defined CC_BUILD_NOMUSIC || defined CC_BUILD_SYMBIAN
-#define DEFAULT_MUSIC_VOLUME   0
+enum { DEFAULT_MUSIC_VOLUME =   0 };
 #else
-#define DEFAULT_MUSIC_VOLUME 100
+enum { DEFAULT_MUSIC_VOLUME = 100 };
 #endif
 
 CC_BEGIN_HEADER
@@ -49,15 +49,11 @@ void Audio_SetMusic(int volume);
 void Audio_SetSounds(int volume);
 void Audio_PlayDigSound(cc_uint8 type);
 void Audio_PlayStepSound(cc_uint8 type);
-#define AUDIO_MAX_BUFFERS 4
 
 cc_bool AudioBackend_Init(void);
 void    AudioBackend_Tick(void);
 void    AudioBackend_Free(void);
 void    AudioBackend_LoadSounds(void);
-
-#define AUDIO_USAGE_BUFFER 0x01
-#define AUDIO_USAGE_STREAM 0x02
 
 /* Initialises an audio context. */
 cc_result Audio_Init(struct AudioContext* ctx, int buffers);
@@ -122,7 +118,14 @@ enum SoundType {
 };
 extern const char* const Sound_Names[SOUND_COUNT];
 
-#define AUDIO_MAX_SOUNDS 10
+enum {
+	AUDIO_USAGE_BUFFER = 0x01,
+	AUDIO_USAGE_STREAM = 0x02,
+
+	AUDIO_MAX_BUFFERS  = 4,
+	AUDIO_MAX_SOUNDS   = 10,
+};
+
 struct Sound {
 	int channels, sampleRate;
 	struct AudioChunk chunk;

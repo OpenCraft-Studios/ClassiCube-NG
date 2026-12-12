@@ -6,7 +6,6 @@
 #include "Inventory.h"
 #include "Drawer2D.h"
 #include <Graphics.h>
-#include "Funcs.h"
 #include "TexturePack.h"
 #include "Model.h"
 #include "Generator.h"
@@ -25,9 +24,17 @@
 #include "InputHandler.h"
 #include "Protocol.h"
 
-#define CHAT_MAX_STATUS Array_Elems(Chat_Status)
-#define CHAT_MAX_BOTTOMRIGHT Array_Elems(Chat_BottomRight)
-#define CHAT_MAX_CLIENTSTATUS Array_Elems(Chat_ClientStatus)
+#include "Entity.h"
+#include <Core.h>
+#include "Constants.h"
+#include "String_.h"
+
+#include "Funcs.h"
+enum {
+	CHAT_MAX_STATUS       = Array_Elems(Chat_Status),
+	CHAT_MAX_BOTTOMRIGHT  = Array_Elems(Chat_BottomRight),
+	CHAT_MAX_CLIENTSTATUS = Array_Elems(Chat_ClientStatus),
+};
 
 int Screen_FInput(void* s, int key, struct InputDevice* device) { return false; }
 int Screen_FKeyPress(void* s, char keyChar)     { return false; }
@@ -660,7 +667,7 @@ static void TabListOverlay_QuickSort(int left, int right) {
 			QuickSort_Swap_KV_Maybe();
 		}
 		/* recurse into the smaller subset */
-		QuickSort_Recurse(TabListOverlay_QuickSort)
+		QuickSort_Recurse(TabListOverlay_QuickSort);
 	}
 }
 

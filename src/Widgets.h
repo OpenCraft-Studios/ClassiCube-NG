@@ -1,16 +1,30 @@
-#ifndef CC_WIDGETS_H
-#define CC_WIDGETS_H
+// Copyright (c) 2027, OpenCraft Studios
+// SPDX-License-Identifier: BSD-3-Clause
+#pragma once
 #include "Gui.h"
 #include "BlockID.h"
 #include "Constants.h"
-#include "Entity.h"
 #include "Inventory.h"
 #include "IsometricDrawer.h"
+#include <Core.h>
+
+enum {
+	HOTBAR_CORE_VERTICES  = INVENTORY_BLOCKS_PER_HOTBAR * ISOMETRICDRAWER_MAXVERTICES,
+	HOTBAR_MAX_VERTICES   = 4 + 4 + HOTBAR_CORE_VERTICES,
+	TABLE_MAX_VERTICES    = 8 * 10 * ISOMETRICDRAWER_MAXVERTICES,
+
+	INPUTWIDGET_MAX_LINES = 3,
+
+	INPUTWIDGET_LEN       = STRING_SIZE,
+	TEXTGROUPWIDGET_LEN   = (STRING_SIZE + (STRING_SIZE / 2)),
+
+	TEXTWIDGET_MAX        = 4,
+	BUTTONWIDGET_MAX      = 12,
+	MENUINPUTWIDGET_MAX   = 8,
+};
+
 CC_BEGIN_HEADER
 
-/* Contains all 2D widget implementations.
-   Copyright 2014-2025 ClassiCube | Licensed under BSD-3
-*/
 struct FontDesc;
 struct InputDevice;
 
@@ -20,7 +34,7 @@ struct TextWidget {
 	struct Texture tex;
 	PackedCol color;
 };
-#define TEXTWIDGET_MAX 4
+
 
 /* Initialises a text widget. */
 CC_NOINLINE void TextWidget_Init(struct TextWidget* w);
@@ -39,7 +53,6 @@ struct ButtonWidget {
 	int minWidth, minHeight;
 	const char* optName;
 };
-#define BUTTONWIDGET_MAX 12
 
 /* Initialises a button widget. */
 CC_NOINLINE void ButtonWidget_Init(struct ButtonWidget* w, int minWidth, Widget_LeftClick onClick);
@@ -63,7 +76,6 @@ struct ScrollbarWidget {
 /* Resets state of the given scrollbar widget to default. */
 CC_NOINLINE void ScrollbarWidget_Create(struct ScrollbarWidget* w, int width);
 
-#define HOTBAR_CORE_VERTICES (INVENTORY_BLOCKS_PER_HOTBAR * ISOMETRICDRAWER_MAXVERTICES)
 /* A row of blocks with a background. */
 struct HotbarWidget {
 	Widget_Body
@@ -78,14 +90,12 @@ struct HotbarWidget {
 	int touchId[HOTBAR_MAX_INDEX];
 	float touchTime[HOTBAR_MAX_INDEX];
 };
-#define HOTBAR_MAX_VERTICES (4 + 4 + HOTBAR_CORE_VERTICES)
 
 /* Resets state of the given hotbar widget to default. */
 CC_NOINLINE void HotbarWidget_Create(struct HotbarWidget* w);
 CC_NOINLINE void HotbarWidget_SetFont(struct HotbarWidget* w, struct FontDesc* font);
 CC_NOINLINE void HotbarWidget_Update(struct HotbarWidget* w, float delta);
 
-#define TABLE_MAX_VERTICES (8 * 10 * ISOMETRICDRAWER_MAXVERTICES)
 /* A table of blocks. */
 struct TableWidget {
 	Widget_Body
@@ -120,9 +130,6 @@ CC_NOINLINE void TableWidget_RecreateTitle(struct TableWidget* w, cc_bool force)
 /* Like RecreateTitle, but the block's title to be shown can be changed from the currently selected index. Pass -1 to use the currently selected index. */
 CC_NOINLINE void TableWidget_RecreateTitleForBlock(struct TableWidget* w, cc_bool force, int blockForTitle);
 
-
-#define INPUTWIDGET_MAX_LINES 3
-#define INPUTWIDGET_LEN STRING_SIZE
 struct InputWidget {
 	Widget_Body
 	struct FontDesc* font;
@@ -221,7 +228,6 @@ struct TextInputWidget {
 	const char* onscreenPlaceholder;
 	int onscreenType;
 };
-#define MENUINPUTWIDGET_MAX 8
 
 CC_NOINLINE void TextInputWidget_Create(struct TextInputWidget* w, int width, const cc_string* text, struct MenuInputDesc* d);
 CC_NOINLINE void TextInputWidget_Add(void* screen, struct TextInputWidget* w, int width, const cc_string* text, struct MenuInputDesc* d);
@@ -229,22 +235,19 @@ CC_NOINLINE void TextInputWidget_Add(void* screen, struct TextInputWidget* w, in
 CC_NOINLINE void TextInputWidget_SetFont(struct TextInputWidget* w, struct FontDesc* font);
 CC_NOINLINE void TextInputWidget_OpenKeyboard(struct TextInputWidget* w, struct InputDevice* device);
 
-
 struct ChatInputWidget {
 	struct InputWidget base;
 	int typingLogPos;
 	cc_string origStr;
 	char _textBuffer[INPUTWIDGET_MAX_LINES * INPUTWIDGET_LEN];
-	char _origBuffer[INPUTWIDGET_MAX_LINES * INPUTWIDGET_LEN];	
+	char _origBuffer[INPUTWIDGET_MAX_LINES * INPUTWIDGET_LEN];
 };
 
 CC_NOINLINE void ChatInputWidget_Create(struct ChatInputWidget* w);
 CC_NOINLINE void ChatInputWidget_SetFont(struct ChatInputWidget* w, struct FontDesc* font);
 
-
 /* Retrieves the text for the i'th line in the group */
 typedef cc_string (*TextGroupWidget_Get)(int i);
-#define TEXTGROUPWIDGET_LEN (STRING_SIZE + (STRING_SIZE / 2))
 
 /* A group of text labels. */
 struct TextGroupWidget {
@@ -310,15 +313,17 @@ CC_NOINLINE void SpecialInputWidget_SetActive(struct SpecialInputWidget* w, cc_b
 
 #ifdef CC_BUILD_TOUCH
 struct ThumbstickWidget {
-	Widget_Body 
-	float scale; 
+	Widget_Body
+	float scale;
 };
-#define THUMBSTICKWIDGET_PER (4 * 4)
-#define THUMBSTICKWIDGET_MAX (THUMBSTICKWIDGET_PER * 2)
+
+enum {
+	THUMBSTICKWIDGET_PER = 4 * 4,
+	THUMBSTICKWIDGET_MAX = THUMBSTICKWIDGET_PER * 2,
+};
 
 void ThumbstickWidget_Init(struct ThumbstickWidget* w);
 void ThumbstickWidget_GetMovement(struct ThumbstickWidget* w, float* xMoving, float* zMoving);
 #endif
 
 CC_END_HEADER
-#endif

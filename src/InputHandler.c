@@ -105,7 +105,7 @@ static void Hotkeys_QuickSort(int left, int right) {
 			QuickSort_Swap_Maybe();
 		}
 		/* recurse into the smaller subset */
-		QuickSort_Recurse(Hotkeys_QuickSort)
+		QuickSort_Recurse(Hotkeys_QuickSort);
 	}
 }
 

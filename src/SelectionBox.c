@@ -162,7 +162,7 @@ static void Selections_QuickSort(int left, int right) {
 			QuickSort_Swap_KV_Maybe();
 		}
 		/* recurse into the smaller subset */
-		QuickSort_Recurse(Selections_QuickSort)
+		QuickSort_Recurse(Selections_QuickSort);
 	}
 }
 

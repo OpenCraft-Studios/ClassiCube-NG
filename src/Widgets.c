@@ -12,13 +12,15 @@
 #include "Event.h"
 #include "Chat.h"
 #include "Game.h"
-#include "Logger.h"
 #include "Bitmap.h"
 #include "Block.h"
 #include "Input.h"
 #include "InputHandler.h"
 #include "Launcher.h"
 #include "Protocol.h"
+#include "String_.h"
+#include <Core.h>
+#include "Entity.h"
 
 static void Widget_NullFunc(void* widget) { }
 static int  Widget_Pointer(void* elem, int id, int x, int y) { return false; }

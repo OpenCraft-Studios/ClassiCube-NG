@@ -3,6 +3,16 @@
 
 #pragma once
 
+#ifdef __cplusplus
+#define CC_BEGIN_HEADER extern "C" {
+#define CC_END_HEADER   }
+#else
+#define CC_BEGIN_HEADER
+#define CC_END_HEADER
+#endif
+
+CC_BEGIN_HEADER
+
 #include <stdint.h>
 typedef int8_t  cc_int8;
 typedef int16_t cc_int16;
@@ -15,7 +25,7 @@ typedef uint32_t cc_uint32;
 typedef uint64_t cc_uint64;
 
 typedef uintptr_t cc_uintptr;
-#if _MSC_VER
+#ifdef _MSC_VER
 	#if _MSC_VER <= 1500
 		#define CC_INLINE
 		#define CC_NOINLINE
@@ -674,10 +684,4 @@ struct Texture {
 	TextureRec uv;
 };
 
-#ifdef __cplusplus
-	#define CC_BEGIN_HEADER extern "C" {
-	#define CC_END_HEADER }
-#else
-	#define CC_BEGIN_HEADER
-	#define CC_END_HEADER
-#endif
+CC_END_HEADER

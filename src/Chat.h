@@ -1,11 +1,9 @@
-#ifndef CC_CHAT_H
-#define CC_CHAT_H
+// Copyright (c) 2027, OpenCraft Studios
+// SPDX-License-Identifier: BSD-3-Clause
+#pragma once
 #include <Core.h>
-CC_BEGIN_HEADER
 
-/* Manages sending, adding, logging and handling chat.
-   Copyright 2014-2025 ClassiCube | Licensed under BSD-3
-*/
+CC_BEGIN_HEADER
 struct IGameComponent;
 struct StringsBuffer;
 extern struct IGameComponent Chat_Component;
@@ -27,8 +25,8 @@ enum MsgType {
 	MSG_TYPE_EXTRASTATUS_2  = 361
 };
 
-/* NOTE: this must be: (next power of next larger than GUI_MAX_CHATLINES) - 1 */
-#define CHATLOG_TIME_MASK 31
+/** this must be: (next power of next larger than GUI_MAX_CHATLINES) - 1 */
+enum { CHATLOG_TIME_MASK = 31 };
 /* Time most recent chat message were received at */
 extern double Chat_RecentLogTimes[CHATLOG_TIME_MASK + 1];
 #define Chat_GetLogTime(i) Chat_RecentLogTimes[(i) & CHATLOG_TIME_MASK]
@@ -75,4 +73,3 @@ CC_API void Chat_Add3(const char* format, const void* a1, const void* a2, const 
 CC_API void Chat_Add4(const char* format, const void* a1, const void* a2, const void* a3, const void* a4);
 
 CC_END_HEADER
-#endif

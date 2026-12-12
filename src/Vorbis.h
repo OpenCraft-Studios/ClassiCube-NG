@@ -1,16 +1,16 @@
-#ifndef CC_VORBIS_H
-#define CC_VORBIS_H
+// Copyright (c) 2027, OpenCraft Studios
+// SPDX-License-Identifier: BSD-3-Clause
+#pragma once
 #include <Core.h>
 CC_BEGIN_HEADER
 
-/*
-Decodes ogg vorbis audio into 16 bit PCM samples
-Copyright 2014-2025 ClassiCube | Licensed under BSD-3
-*/
 struct Stream;
-#define VORBIS_MAX_CHANS 8
-#define VORBIS_MAX_BLOCK_SIZE 8192
-#define OGG_BUFFER_SIZE (255 * 256)
+
+enum {
+	VORBIS_MAX_CHANS      = 8,
+	VORBIS_MAX_BLOCK_SIZE = 8192,
+	OGG_BUFFER_SIZE       = 255 * 256,
+};
 
 struct OggState {
 	cc_uint8* cur;
@@ -70,4 +70,3 @@ cc_result Vorbis_DecodeFrame(struct VorbisState* ctx);
 int Vorbis_OutputFrame(struct VorbisState* ctx, cc_int16* data);
 
 CC_END_HEADER
-#endif

@@ -1,26 +1,20 @@
-#ifndef CC_GFXAPI_H
-#define CC_GFXAPI_H
+// Copyright (c) 2027, OpenCraft Studios
+// SPDX-License-Identifier: BSD-3-Clause
+#pragma once
 #include "../src/Vectors.h"
 #include "../src/PackedCol.h"
+
+/**
+ * Provides a low level abstraction over a 3D graphics rendering API.
+ * Because of the numerous possible graphics backends, only a small number of
+ * functions are provided so that the available functionality behaves the same
+ * regardless of the graphics backend being used. (as much as reasonably possible)
+ * Most code using Graphics.h therefore doesn't need to care about the graphics backend being used
+ */
+
+#include <Core.h>
 CC_BEGIN_HEADER
 
-/*
-SUMMARY:
-- Provides a low level abstraction over a 3D graphics rendering API.
-- Because of the numerous possible graphics backends, only a small number of
-   functions are provided so that the available functionality behaves the same
-   regardless of the graphics backend being used. (as much as reasonably possible)
-- Most code using Graphics.h therefore doesn't need to care about the graphics backend being used
-
-IMPLEMENTATION NOTES:
-- By default, a reasonable graphics backend is automatically selected in Core.h
-- The selected graphics backend can be altered in two ways:
-  * explicitly defining CC_GFX_BACKEND in the compilation flags (recommended)
-  * altering DEFAULT_GFX_BACKEND for the platform in Core.h
-- graphics backends are implemented in Graphics_GL1.c, Graphics_D3D9.c etc
-
-Copyright 2014-2025 ClassiCube | Licensed under BSD-3
-*/
 struct Bitmap;
 struct Stream;
 struct IGameComponent;
@@ -31,20 +25,34 @@ typedef enum VertexFormat_ {
 	VERTEX_FORMAT_COLOURED, VERTEX_FORMAT_TEXTURED
 } VertexFormat;
 
-#define SIZEOF_VERTEX_COLOURED 16
-#define SIZEOF_VERTEX_TEXTURED 24
+enum {
+	SIZEOF_VERTEX_COLOURED = 16,
+	SIZEOF_VERTEX_TEXTURED = 24,
+};
 
-#if defined CC_BUILD_PSP
-/* 3 floats for position (XYZ), 4 bytes for colour */
-struct VertexColoured { PackedCol Col; float x, y, z; };
-/* 3 floats for position (XYZ), 2 floats for texture coordinates (UV), 4 bytes for colour */
-struct VertexTextured { float U, V; PackedCol Col; float x, y, z; };
+/** 3 floats for position (XYZ), 4 bytes for colour */
+struct VertexColoured {
+#ifndef CC_BUILD_PSP
+	float x, y, z;
+	PackedCol Col;
 #else
-/* 3 floats for position (XYZ), 4 bytes for colour */
-struct VertexColoured { float x, y, z; PackedCol Col; };
-/* 3 floats for position (XYZ), 2 floats for texture coordinates (UV), 4 bytes for colour */
-struct VertexTextured { float x, y, z; PackedCol Col; float U, V; };
+	PackedCol Col;
+	float x, y, z;
 #endif
+};
+
+/** 3 floats for position (XYZ), 2 floats for texture coordinates (UV), 4 bytes for colour */
+struct VertexTextured {
+#ifndef CC_BUILD_PSP
+	float x, y, z;
+	PackedCol Col;
+	float U, V;
+#else
+	float U, V;
+	PackedCol Col;
+	float x, y, z;
+#endif
+};
 
 void Gfx_Create(void);
 void Gfx_Free(void);
@@ -551,20 +559,29 @@ void Gfx_Begin2D(int width, int height);
 /* NOTE: This means restoring fog/depth test, restoring matrices, etc */
 void Gfx_End2D(void);
 
-/* Statically initialises the position and dimensions of this texture */
+/** Statically initialises the position and dimensions of this texture */
 #define Tex_Rect(x,y, width,height) x,y,width,height
-/* Statically initialises the texture coordinate corners of this texture */
+
+/** Statically initialises the texture coordinate corners of this texture */
 #define Tex_UV(u1,v1, u2,v2)        { u1,v1,u2,v2 }
-/* Sets the position and dimensions of this texture */
-#define Tex_SetRect(tex, xVal,yVal, wVal, hVal) tex.x = xVal; tex.y = yVal; tex.width = wVal; tex.height = hVal;
-/* Sets texture coordinate corners of this texture */
-/* Useful to only draw a sub-region of the texture's pixels */
+
+/** Sets the position and dimensions of this texture */
+#define Tex_SetRect(tex, xVal,yVal, wVal, hVal) do { \
+		tex.x = xVal;      \
+		tex.y = yVal;      \
+		tex.width = wVal;  \
+		tex.height = hVal; \
+	} while (0)
+
+/**
+ * Sets texture coordinate corners of this texture
+ * Useful to only draw a sub-region of the texture's pixels
+ */
 #define Tex_SetUV(tex, U1,V1, U2,V2) tex.uv.u1 = U1; tex.uv.v1 = V1; tex.uv.u2 = U2; tex.uv.v2 = V2;
 
-/* Binds then renders the given texture */
+/** Binds then renders the given texture */
 void Texture_Render(const struct Texture* tex);
-/* Binds then renders the given texture */
+/** Binds then renders the given texture */
 void Texture_RenderShaded(const struct Texture* tex, PackedCol shadeColor);
 
 CC_END_HEADER
-#endif

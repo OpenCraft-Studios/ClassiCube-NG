@@ -49,7 +49,9 @@ struct IGameComponent Http_Component = {
 };
 #else
 #include "_HttpBase.h"
-
+#include "String_.h"
+#include "Constants.h"
+#include "Platform.h"
 #include <Errors.h>
 #include "PackedCol.h"
 #include "SSL.h"
@@ -170,9 +172,10 @@ static void HttpUrl_ExtractHostPort(const struct HttpUrl* url, cc_string* host, 
 	}
 }
 
-#define DEF_HTTP_PORT   80
-#define DEF_HTTPS_PORT 443
-
+enum {
+	DEF_HTTP_PORT  =  80,
+	DEF_HTTPS_PORT = 443,
+};
 
 /*########################################################################################################################*
 *------------------------------------------------------HttpConnection-----------------------------------------------------*
@@ -327,19 +330,22 @@ enum HTTP_RESPONSE_STATE {
 	HTTP_RESPONSE_STATE_CHUNK_END_R,
 	HTTP_RESPONSE_STATE_CHUNK_END_N,
 	HTTP_RESPONSE_STATE_CHUNK_TRAILERS,
-	HTTP_RESPONSE_STATE_DONE
+	HTTP_RESPONSE_STATE_DONE,
 };
-#define HTTP_LOCATION_MAX_LENGTH 256
 
-#if CC_BUILD_MAXSTACK <= (48 * 1024)
-	#define HTTP_HEADER_MAX_LENGTH 2048
-	#define INPUT_BUFFER_LEN 4096
-	#define SEND_BUFFER_LEN  4096
+enum {
+#if CC_BUILD_MAXSTACK > (48 * 1024)
+    HTTP_HEADER_MAX_LENGTH = 4096,
+    INPUT_BUFFER_LEN       = 8192,
+    SEND_BUFFER_LEN        = 16384,
 #else
-	#define HTTP_HEADER_MAX_LENGTH 4096
-	#define INPUT_BUFFER_LEN  8192
-	#define SEND_BUFFER_LEN  16384
+    HTTP_HEADER_MAX_LENGTH = 2048,
+    INPUT_BUFFER_LEN       = 4096,
+    SEND_BUFFER_LEN        = 4096,
 #endif
+
+	HTTP_LOCATION_MAX_LENGTH = 256,
+};
 
 struct HttpClientState {
 	enum HTTP_RESPONSE_STATE state;
@@ -401,9 +407,8 @@ static void HttpClient_Serialise(struct HttpClientState* state, cc_string* dst) 
 	} /* TODO post redirect handling */
 }
 
-
 static void HttpClient_ParseHeader(struct HttpClientState* state, const cc_string* line) {
-	static const cc_string HTTP_10_VERSION = String_FromConst("HTTP/1.0");
+	const cc_string HTTP_10_VERSION = String_FromConst("HTTP/1.0");
 	cc_string name, value;
 	/* HTTP 1.0 defaults to auto closing connection */
 	if (String_CaselessStarts(line, &HTTP_10_VERSION)) state->autoClose = true;
@@ -417,7 +422,7 @@ static void HttpClient_ParseHeader(struct HttpClientState* state, const cc_strin
 		String_Copy(&state->location, &value);
 	} else if (String_CaselessEqualsConst(&name, "Connection")) {
 		if (String_CaselessEqualsConst(&value, "keep-alive")) state->autoClose = false;
-		if (String_CaselessEqualsConst(&value, "close"))      state->autoClose = true;
+		else if (String_CaselessEqualsConst(&value, "close")) state->autoClose = true;
 	}
 }
 

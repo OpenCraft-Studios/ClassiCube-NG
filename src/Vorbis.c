@@ -563,7 +563,7 @@ static void Floor_SortXList(int left, int right) {
 			QuickSort_Swap_KV_Maybe();
 		}
 		/* recurse into the smaller subset */
-		QuickSort_Recurse(Floor_SortXList)
+		QuickSort_Recurse(Floor_SortXList);
 	}
 }
 

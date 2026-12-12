@@ -11,17 +11,6 @@ Diagnostics:
     - "-Wunused-macros"
     - "-Wunsafe-buffer-usage"
 
-  ClangTidy:
-    Add:
-      - bugprone-*
-      - performance-*
-      - modernize-*
-      - readability-*
-      - cppcoreguidelines-*
-    Remove:
-      - modernize-use-trailing-return-type
-    FastCheckFilter: Strict
-
   UnusedIncludes: Strict
   MissingIncludes: Strict
 

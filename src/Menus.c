@@ -3,7 +3,6 @@
 #include "Game.h"
 #include "Event.h"
 #include <Platform.h>
-#include "Inventory.h"
 #include "Drawer2D.h"
 #include <Graphics.h>
 #include "Funcs.h"
@@ -13,30 +12,25 @@
 #include "Chat.h"
 #include "ExtMath.h"
 #include <Window.h>
-#include "Camera.h"
 #include "Http.h"
-#include "Block.h"
 #include "World.h"
 #include "Formats.h"
-#include "BlockPhysics.h"
-#include "MapRenderer.h"
 #include "TexturePack.h"
-#include <Audio.h>
 #include "Screens.h"
 #include "Gui.h"
 #include "Deflate.h"
 #include "Stream.h"
-#include "Builder.h"
-#include "Lighting.h"
 #include "Logger.h"
 #include "Options.h"
 #include "Input.h"
 #include "Utils.h"
 #include <Errors.h>
 #include "SystemFonts.h"
-#include "Lighting.h"
 #include "InputHandler.h"
 #include "Protocol.h"
+#include <Core.h>
+#include "String_.h"
+#include "Entity.h"
 
 /*########################################################################################################################*
 *--------------------------------------------------------Menu base--------------------------------------------------------*
