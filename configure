@@ -88,9 +88,9 @@ def select_backend(kind, use, *backends, emit_macro=True) -> str:
     emit(f"\n## -> {choice}")
     var(f"{kind}USE", choice)
     if emit_macro:
-        macro = f"-DCC_{kind}_BACKEND=CC_{kind}_BACKEND_{choice.upper()}"
+        macro = f"CC_{kind}_BACKEND_{choice.upper()}"
         var(f"{kind}MACRO", macro)
-        append("cppflags", macro)
+        append("cppflags", f"-DCC_{kind}_BACKEND=${kind}MACRO")
     return choice
 
 
