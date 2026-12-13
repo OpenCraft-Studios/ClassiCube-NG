@@ -7,6 +7,9 @@ jobs:
     runs-on: ubuntu-latest
     environment: nightly
 
+    env:
+      CCACHE_DIR: /tmp/ccache
+
     strategy:
       fail-fast: false
       matrix:
@@ -51,7 +54,6 @@ jobs:
       - name: 🔨 Compile
         env:
           CC:         ccache clang
-          CCACHE_DIR: /tmp/ccache
           USELD:      mold
           BUILDDIR:   /tmp/opencraft
           LDFLAGS:    ${{ matrix.archflags }} -Wl,--icf=all -Wl,-z,norelro -flto=full
