@@ -78,6 +78,13 @@ jobs:
         if: hashFiles('build.log') != ''
         uses: ./.github/actions/warn-diagnostics
 
+      - name: Generate ccache report
+        uses: ./.github/actions/ccache-report
+        with:
+          title: "Build CCache Statistics"
+          show-pie: true
+          show-table: true
+
       - name: 📦 Upload binaries
         uses: actions/upload-artifact@v7
         with:

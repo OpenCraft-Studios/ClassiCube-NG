@@ -1,0 +1,89 @@
+name: 📦 CCache Statistics Report
+description: Generates a ccache statistics report
+
+inputs:
+  title:
+    description: Report title
+    required: false
+    default: CCache Statistics
+  show-pie:
+    description: Show pie chart
+    required: false
+    default: true
+  show-table:
+    description: Show statistics table
+    required: false
+    default: false
+
+runs:
+  using: composite
+  steps:
+    - name: Get statistics
+      id: stats
+      shell: bash
+      run: |
+        {
+          echo 'stats<<EOF'
+          ccache --show-stats
+          echo 'EOF'
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Create markdown table
+      if: inputs.show-table == 'true'
+      shell: bash
+      env:
+        REPORT_TITLE: ${{ inputs.title }}
+        STATS: ${{ steps.stats.outputs.stats }}
+      run: |
+        exec >> "$GITHUB_STEP_SUMMARY"
+        printf '## %s\n\n' "$REPORT_TITLE"
+
+        cat <<'EOF'
+        | Metric | Value |
+        |:-------|------:|
+        EOF
+
+        awk -F ':' '
+          {
+            key = $1
+            value = substr($0, index($0, ":") + 1)
+            gsub(/^[[:space:]]+|[[:space:]]+$/, "", key)
+            gsub(/^[[:space:]]+|[[:space:]]+$/, "", value)
+
+            if (key != "" && value != "")
+              printf "| %s | %s |\n", key, value
+          }
+        ' <<< "$STATS"
+
+        echo
+
+    - name: Create pie diagram
+      if: inputs.show-pie == 'true'
+      shell: bash
+      env:
+        REPORT_TITLE: ${{ inputs.title }}
+        STATS: ${{ steps.stats.outputs.stats }}
+      run: |
+        exec >> "$GITHUB_STEP_SUMMARY"
+        printf '## %s\n\n' "$REPORT_TITLE"
+
+        cat <<'EOF'
+        ```mermaid
+        pie showData
+        EOF
+
+        printf '    title %s\n' "$REPORT_TITLE"
+
+        awk -F ':' '
+          {
+            key = $1
+            value = substr($0, index($0, ":") + 1)
+            gsub(/^[[:space:]]+|[[:space:]]+$/, "", key)
+            gsub(/^[[:space:]]+|[[:space:]]+$/, "", value)
+
+            if (value ~ /^[0-9]+$/ && value > 0)
+              printf "    \"%s\" : %d\n", key, value
+          }
+        ' <<< "$STATS"
+
+        echo '```'
