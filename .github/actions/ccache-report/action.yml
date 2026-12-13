@@ -6,8 +6,8 @@ inputs:
     description: Report title
     required: false
     default: CCache Statistics
-  show-pie:
-    description: Show pie chart
+  show-chart:
+    description: Show bar chart
     required: false
     default: true
   show-table:
@@ -32,6 +32,66 @@ runs:
           ccache --show-stats
           echo 'EOF'
         } >> "$GITHUB_OUTPUT"
+
+    - name: Create bar chart
+      id: chart
+      if: inputs.show-chart == 'true'
+      shell: bash
+      env:
+        REPORT_TITLE: ${{ inputs.title }}
+        STATS: ${{ steps.stats.outputs.stats }}
+      run: |
+        exec >> "$GITHUB_OUTPUT"
+
+        cat <<'EOF'
+        chart<<EOF_CHART
+        xychart-beta
+        EOF
+
+        printf '    title "%s"\n' "$REPORT_TITLE"
+
+        awk -F ':' '
+          {
+            key = $1
+            value = substr($0, index($0, ":") + 1)
+
+            gsub(/^[[:space:]]+|[[:space:]]+$/, "", key)
+            gsub(/^[[:space:]]+|[[:space:]]+$/, "", value)
+
+            if (match(value, /^[0-9]+([.][0-9]+)?/)) {
+              number = substr(value, RSTART, RLENGTH)
+
+              if (number > 0 && !seen[key]++) {
+                labels[++n] = key
+                values[n] = number
+                if (number > max) max = number
+              }
+            }
+          }
+
+          END {
+            if (!n) {
+              print "    x-axis [\"No data\"]"
+              print "    y-axis \"Calls\" 0 --> 1"
+              print "    bar [0]"
+              exit
+            }
+
+            printf "    x-axis ["
+            for (i = 1; i <= n; i++)
+              printf "%s\"%s\"", i > 1 ? ", " : "", labels[i]
+            print "]"
+
+            printf "    y-axis \"Calls\" 0 --> %d\n", max
+
+            printf "    bar ["
+            for (i = 1; i <= n; i++)
+              printf "%s%s", i > 1 ? ", " : "", values[i]
+            print "]"
+          }
+        ' <<< "$STATS"
+
+        echo 'EOF_CHART'
 
     - name: Create markdown table
       if: inputs.show-table == 'true'
@@ -63,39 +123,3 @@ runs:
         ' <<< "$STATS"
 
         echo
-
-    - name: Create pie diagram
-      id: chart
-      if: inputs.show-pie == 'true'
-      shell: bash
-      env:
-        REPORT_TITLE: ${{ inputs.title }}
-        STATS: ${{ steps.stats.outputs.stats }}
-      run: |
-        exec >> "$GITHUB_OUTPUT"
-
-        cat <<'EOF'
-        chart<<EOF_CHART
-        pie showData
-        EOF
-
-        printf '    title %s\n' "$REPORT_TITLE"
-
-        awk -F ':' '
-          {
-            key = $1
-            value = substr($0, index($0, ":") + 1)
-
-            gsub(/^[[:space:]]+|[[:space:]]+$/, "", key)
-            gsub(/^[[:space:]]+|[[:space:]]+$/, "", value)
-
-            if (match(value, /^[0-9]+([.][0-9]+)?/)) {
-              number = substr(value, RSTART, RLENGTH)
-
-              if (number > 0 && !seen[key]++)
-                printf "    \"%s\" : %s\n", key, number
-            }
-          }
-        ' <<< "$STATS"
-
-        echo 'EOF_CHART'

@@ -72,6 +72,7 @@ jobs:
             -fvisibility=hidden
         run: |
           ./configure -- -gl1 gl2
+          ccache -z
 
           NINJA_STATUS="" ninja -d keepdepfile -d keeprsp OpenCraft 2>&1 | tee build.log
           mv OpenCraft '${{ matrix.target }}'
@@ -84,10 +85,6 @@ jobs:
       - name: Generate ccache report
         id: ccache
         uses: ./.github/actions/ccache-report
-        with:
-          title: "Build CCache Statistics"
-          show-pie: true
-          show-table: true
 
       - name: 📊 Combined Statistics Report
         shell: bash
