@@ -17,7 +17,7 @@ build $builddir/.gitignore: gitignore
   files = '*'
 
 build include/.gitignore: gitignore
-  files = '.gitignore' 'gfxconfig.h' 'winconfig.h'
+  files = '.gitignore' 'gfxconfig.h' 'winconfig.h' '*.gch'
 
 build build.ninja: phony || $builddir/.gitignore include/.gitignore
 build OpenCraft: link $builddir/core.a $

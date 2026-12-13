@@ -12,6 +12,10 @@ rule cc
   deps            = gcc
   description     = ${HEADER}   Compiling${RESET} $in ${DIM}$version${RESET}
 
+rule gch
+  command         = $cc -xc-header $in -o $out $cppflags
+  description     = ${MAGENTA}Precompiling${RESET} $in ${DIM}$version${RESET}
+
 rule link
   command         = $cc $fuseld $ldflags @$out.rsp $ldpath $ldlibs -o $out
   rspfile         = $out.rsp
