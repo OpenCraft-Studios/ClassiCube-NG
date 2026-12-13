@@ -114,7 +114,7 @@ BACKENDS = (
     Backend("WIN", {
         "x11":       Extras(pkgs=("x11", "xi")),
         "wayland":   Extras(),
-        "sdl2":      Extras(pkgs=("sdl2",)),
+        "sdl2":      Extras(ldlibs="-lSDL2"),
         "sdl3":      Extras(pkgs=("sdl3",)),
         "win32":     Extras(cppflags="-DUNICODE", ldflags="-mwindows"),
     }),

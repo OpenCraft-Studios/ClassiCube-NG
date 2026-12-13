@@ -172,7 +172,7 @@ void CrashHandler_DumpRegisters(void* ctx, cc_string* str);
 
 /* Displays a message box with raw_msg body, logs state to disc, then immediately terminates/quits. */
 /* Typically called when an unrecoverable error occurs. (e.g. out of memory) */
-#define Process_Abort(msg) Process_Abort2(0, msg);
+#define Process_Abort(msg) Process_Abort2(0, msg)
 /* Displays a message box with raw_msg body, logs state to disc, then immediately terminates/quits. */
 /* Typically called when an unrecoverable error occurs. (e.g. out of memory) */
 CC_NOINLINE void Process_Abort2(cc_result result, const char* raw_msg);
