@@ -1,6 +1,7 @@
 # Colors!
 RESET    = [0m
 HEADER   = [1;92m
+RED      = [1;91m
 CYAN     = [1;96m
 MAGENTA  = [1;95m
 YELLOW   = [1;93m
@@ -43,3 +44,7 @@ rule stamp
 rule gitignore
   command         = { printf '# Machine generated file\n'; printf '%s\n' $files; } > $out
   description     = ${MAGENTA}   Gitignore ${RESET}$out
+
+rule nuke
+  command         = rm -rf $files
+  description     = ${RED}        Nuke ${RESET}$files

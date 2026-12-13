@@ -34,5 +34,13 @@ build $builddir/compile_commands.json: compdb | build.ninja config.ninja src/cor
 build dev: phony $builddir/compile_commands.json
 build regen: phony config.ninja
 
+build clean: nuke
+  files = audio fontscache.txt maps plugins texpacks texturecache config-old.ninja options.txt
+
+rule git-clean
+  command = git clean -ffdx
+
+build distclean: git-clean nuke
+
 # Do everything
-build all: phony OpenCraft OpenCraft-debug dev regen $builddir/.gitignore
+build all: phony OpenCraft OpenCraft-debug dev regen $builddir/.gitignore distclean nuke
