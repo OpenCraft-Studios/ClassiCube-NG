@@ -41,6 +41,7 @@ runs:
         STATS: ${{ steps.stats.outputs.stats }}
       run: |
         exec >> "$GITHUB_STEP_SUMMARY"
+
         printf '## %s\n\n' "$REPORT_TITLE"
 
         cat <<'EOF'
@@ -52,6 +53,7 @@ runs:
           {
             key = $1
             value = substr($0, index($0, ":") + 1)
+
             gsub(/^[[:space:]]+|[[:space:]]+$/, "", key)
             gsub(/^[[:space:]]+|[[:space:]]+$/, "", value)
 
@@ -71,30 +73,29 @@ runs:
         STATS: ${{ steps.stats.outputs.stats }}
       run: |
         exec >> "$GITHUB_OUTPUT"
-        printf '## %s\n\n' "$REPORT_TITLE"
 
         cat <<'EOF'
-        ```mermaid
+        chart<<EOF_CHART
         pie showData
         EOF
 
         printf '    title %s\n' "$REPORT_TITLE"
+
         awk -F ':' '
           {
             key = $1
-            value = $2
+            value = substr($0, index($0, ":") + 1)
 
             gsub(/^[[:space:]]+|[[:space:]]+$/, "", key)
             gsub(/^[[:space:]]+|[[:space:]]+$/, "", value)
 
-            # Extract the first numeric value.
             if (match(value, /^[0-9]+([.][0-9]+)?/)) {
               number = substr(value, RSTART, RLENGTH)
 
-              if (number > 0 && !seen[key]++) {
+              if (number > 0 && !seen[key]++)
                 printf "    \"%s\" : %s\n", key, number
-              }
             }
           }
         ' <<< "$STATS"
-        echo '```'
+
+        echo 'EOF_CHART'

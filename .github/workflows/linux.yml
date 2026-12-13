@@ -100,26 +100,35 @@ jobs:
           cat <<'EOF'
           <table>
           <tr>
+          EOF
+
+          if [[ -n "$WARNINGS_CHART" ]]; then
+            cat <<'EOF'
           <td>
 
           ```mermaid
           EOF
-
-          printf '%s\n' "$WARNINGS_CHART"
-
-          cat <<'EOF'
+            printf '%s\n' "$WARNINGS_CHART"
+            cat <<'EOF'
           ```
           </td>
+          EOF
+          fi
+
+          if [[ -n "$CCACHE_CHART" ]]; then
+            cat <<'EOF'
           <td>
 
           ```mermaid
           EOF
-
-          printf '%s\n' "$CCACHE_CHART"
-
-          cat <<'EOF'
+            printf '%s\n' "$CCACHE_CHART"
+            cat <<'EOF'
           ```
           </td>
+          EOF
+          fi
+
+          cat <<'EOF'
           </tr>
           </table>
           EOF
