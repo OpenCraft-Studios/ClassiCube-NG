@@ -19,6 +19,7 @@ Desktop.ini
 
 # Ninja
 config.ninja
+config-old.ninja
 
 # C/C++ compiler artifacts
 *.o

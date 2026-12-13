@@ -126,6 +126,19 @@ def main():
     global config
 
     argv = sys.argv[1:]
+
+    # Restore previous configuration.
+    if argv == ["-"]:
+        if not os.path.exists("config-old.ninja"):
+            die("config-old.ninja does not exist")
+
+        shutil.move("config-old.ninja", "config.ninja")
+        return
+
+    # Backup current configuration before regenerating it.
+    if os.path.exists("config.ninja"):
+        shutil.move("config.ninja", "config-old.ninja")
+
     args = parse_args(argv)
     options = vars(args)
 
