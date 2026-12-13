@@ -1,5 +1,21 @@
+
 name: 📊 Compiler Diagnostics
 description: Compiler diagnostics report and charts
+
+inputs:
+  show-pie:
+    description: Show warning distribution chart
+    required: false
+    default: true
+  show-table:
+    description: Show diagnostics statistics table
+    required: false
+    default: false
+
+outputs:
+  chart:
+    description: Mermaid pie chart definition
+    value: ${{ steps.chart.outputs.chart }}
 
 runs:
   using: composite
@@ -15,14 +31,14 @@ runs:
         fi
 
     - name: 📈 Compiler Diagnostics Charts
-      if: hashFiles('diagnostics.tsv') != ''
+      id: chart
+      if: inputs.show-pie == 'true' && hashFiles('diagnostics.tsv') != ''
       shell: bash
       run: |
-        exec >> "$GITHUB_STEP_SUMMARY"
-        cat << 'MARKDOWN_END'
-        ### 📈 Warning Distribution
+        exec >> "$GITHUB_OUTPUT"
+        echo 'chart<<MARKDOWN_END'
 
-        ```mermaid
+        cat << 'MARKDOWN_END'
         pie showData
             title Compiler Warnings
         MARKDOWN_END
@@ -33,9 +49,10 @@ runs:
           END { if (others) printf "    \"Others\" : %d\n", others }
         ' diagnostics.tsv
 
-        echo '```'
+        echo 'MARKDOWN_END'
 
     - name: 📊 Compiler Diagnostics Report
+      if: inputs.show-table == 'true'
       shell: bash
       run: |
         exec >> "$GITHUB_STEP_SUMMARY"

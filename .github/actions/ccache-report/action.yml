@@ -15,6 +15,11 @@ inputs:
     required: false
     default: false
 
+outputs:
+  chart:
+    description: Mermaid pie chart definition
+    value: ${{ steps.chart.outputs.chart }}
+
 runs:
   using: composite
   steps:
@@ -58,13 +63,14 @@ runs:
         echo
 
     - name: Create pie diagram
+      id: chart
       if: inputs.show-pie == 'true'
       shell: bash
       env:
         REPORT_TITLE: ${{ inputs.title }}
         STATS: ${{ steps.stats.outputs.stats }}
       run: |
-        exec >> "$GITHUB_STEP_SUMMARY"
+        exec >> "$GITHUB_OUTPUT"
         printf '## %s\n\n' "$REPORT_TITLE"
 
         cat <<'EOF'

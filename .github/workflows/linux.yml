@@ -76,16 +76,53 @@ jobs:
           NINJA_STATUS="" ninja -d keepdepfile -d keeprsp OpenCraft 2>&1 | tee build.log
           mv OpenCraft '${{ matrix.target }}'
 
-      - name: 📊 Compiler Diagnostics Report
+      - name: Compiler Diagnostics Report
+        id: warnings
         if: hashFiles('build.log') != ''
         uses: ./.github/actions/warn-diagnostics
 
       - name: Generate ccache report
+        id: ccache
         uses: ./.github/actions/ccache-report
         with:
           title: "Build CCache Statistics"
           show-pie: true
           show-table: true
+
+      - name: 📊 Combined Statistics Report
+        shell: bash
+        env:
+          WARNINGS_CHART: ${{ steps.warnings.outputs.chart }}
+          CCACHE_CHART: ${{ steps.ccache.outputs.chart }}
+        run: |
+          exec >> "$GITHUB_STEP_SUMMARY"
+
+          cat <<'EOF'
+          <table>
+          <tr>
+          <td>
+
+          ```mermaid
+          EOF
+
+          printf '%s\n' "$WARNINGS_CHART"
+
+          cat <<'EOF'
+          ```
+          </td>
+          <td>
+
+          ```mermaid
+          EOF
+
+          printf '%s\n' "$CCACHE_CHART"
+
+          cat <<'EOF'
+          ```
+          </td>
+          </tr>
+          </table>
+          EOF
 
       - name: 📦 Upload binaries
         uses: actions/upload-artifact@v7
