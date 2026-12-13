@@ -47,7 +47,7 @@ jobs:
           CC:       ${{ matrix.arch }}-w64-mingw32-gcc
           CPPFLAGS: -DCC_NOMAIN
           CFLAGS:   -fno-stack-protector
-          LDFLAGS:  -nostartfiles -Wl,-emain_real --Wl,--gc-sections
+          LDFLAGS:  -nostartfiles -Wl,-emain_real
         run: |
           ./configure -B/tmp/opencraft --ccache -O3 -D0 \
               -- -* wincrypto win32 winmm ${{ matrix.gfxuse }}
