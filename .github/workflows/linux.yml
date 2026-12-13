@@ -53,25 +53,10 @@ jobs:
 
       - name: 🔨 Compile
         env:
-          CC:         ccache clang
-          USELD:      mold
-          BUILDDIR:   /tmp/opencraft
-          LDFLAGS:    ${{ matrix.archflags }} -Wl,--icf=all -Wl,-z,norelro -flto=full
-          CFLAGS: >-
-            ${{ matrix.archflags }}
-            -Weverything -Wno-unsafe-buffer-usage
-            -Os
-            -g0
-            -fno-ident
-            -flto=full
-            -ffunction-sections
-            -fdata-sections
-            -fmerge-all-constants
-            -fno-unwind-tables
-            -fno-asynchronous-unwind-tables
-            -fvisibility=hidden
+          LDFLAGS: ${{ matrix.archflags }} -Wl,--icf=all -Wl,-z,norelro -flto=full
+          CFLAGS:  ${{ matrix.archflags }}
         run: |
-          ./configure -- -gl1 gl2
+          ./configure -B/tmp/opencraft --ccache --fuse-ld=mold -D3 -O7 -- -gl1 gl2
           ccache -z
 
           NINJA_STATUS="" ninja -d keepdepfile -d keeprsp OpenCraft 2>&1 | tee build.log

@@ -45,13 +45,13 @@ jobs:
         shell: bash
         env:
           CC:       ${{ matrix.arch }}-w64-mingw32-gcc
-          BUILDDIR: /tmp/opencraft
-          CFLAGS:   -fno-stack-protector -DCC_NOMAIN -fno-ident
-          LDFLAGS:  -nostartfiles -Wl,-emain_real
+          CPPFLAGS: -DCC_NOMAIN
+          CFLAGS:   -fno-stack-protector
+          LDFLAGS:  -nostartfiles -Wl,-emain_real --Wl,--gc-sections
         run: |
-          ./configure -- -* wincrypto win32 winmm ${{ matrix.gfxuse }}
+          ./configure -B/tmp/opencraft --ccache -O3 -D0 \
+              -- -* wincrypto win32 winmm ${{ matrix.gfxuse }}
 
-          set -o pipefail
           # Necessary so ninja doesn't rebuild everything
           sudo find . -exec touch -d "2020-01-01" {} +
 

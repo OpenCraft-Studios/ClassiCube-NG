@@ -150,9 +150,9 @@
 extern "C" {
 #endif
 
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wc23-extensions"
-#pragma GCC diagnostic ignored "-Wcovered-switch-default"
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wc23-extensions"
+#pragma clang diagnostic ignored "-Wcovered-switch-default"
 
 // Extended enum size is considered a C23 extension
 enum CC_ERRORS: unsigned long {
@@ -172,7 +172,7 @@ static inline const char* Error_GetDescription(enum CC_ERRORS res) {
 }
 #undef SWITCH_CASE
 #undef ListErrors
-#pragma GCC diagnostic pop
+#pragma clang diagnostic pop
 
 #ifdef __cplusplus
 }
