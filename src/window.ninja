@@ -1,16 +1,21 @@
-build $builddir/SDL3/SDL.h.gch: gch /usr/include/SDL3/SDL.h
-build $builddir/SDL2/SDL.h.gch: gch /usr/include/SDL2/SDL.h
+build include/SDL3/SDL.h.gch: gch /usr/include/SDL3/SDL.h
+build include/SDL2/SDL.h.gch: gch /usr/include/SDL2/SDL.h
+build include/X11.h.gch:      gch misc/x11/X11.h
 
 ## Generic graphic implementations
 build $builddir/Window_terminal.o: cc src/Window_Terminal.c
 build $builddir/Window_wayland.o:  cc src/Window_Wayland.c
 build $builddir/Window_win32.o:    cc src/Window_Win.c
 
-build $builddir/Window_sdl3.o:     cc src/Window_SDL3.c | $builddir/SDL3/SDL.h.gch
-  cppflags = -H -I$builddir -include SDL3/SDL.h $cppflags
+build $builddir/Window_x11.o:      cc src/Window_X11.c | include/X11.h.gch
+  cppflags = -include X11.h $cppflags
+  includes = -Imisc/x11 $includes
 
-build $builddir/Window_sdl2.o:     cc src/Window_SDL2.c
-  cppflags = -H -I$builddir -include SDL2/SDL.h $cppflags
+build $builddir/Window_sdl3.o:     cc src/Window_SDL3.c | include/SDL3/SDL.h.gch
+  cppflags = -include SDL3/SDL.h $cppflags
+
+build $builddir/Window_sdl2.o:     cc src/Window_SDL2.c | include/SDL2/SDL.h.gch
+  cppflags = -include SDL2/SDL.h $cppflags
 
 ## Platform specific APIs
 build $builddir/Window_3ds.o:         cc src/3ds/Window_3DS.c

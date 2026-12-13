@@ -25,30 +25,19 @@
    OTHER DEALINGS IN THE SOFTWARE.
 */
 
+#include <stdio.h>
 #include "_WindowBase.h"
 #include "String_.h"
 #include "Funcs.h"
 #include "Bitmap.h"
 #include "Options.h"
-#include <Errors.h>
 #include "Utils.h"
 
-/*
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <X11/XKBlib.h>
 #include <X11/XF86keysym.h>
-#ifdef CC_BUILD_XINPUT2
 #include <X11/extensions/XInput2.h>
-#endif
-*/
-#include "../misc/x11/min-xlib.h"
-#include "../misc/x11/min-keysymdef.h"
-#include "../misc/x11/min-xutil.h"
-#include "../misc/x11/min-xkblib.h"
-#include "../misc/x11/min-xinput2.h"
-#include "../misc/x11/min-XF86keysym.h"
-#include <stdio.h>
 
 #ifdef X_HAVE_UTF8_STRING
 #define CC_BUILD_XIM
@@ -332,8 +321,7 @@ void Window_Init(void) {
 
 void Window_Free(void) { }
 
-/* See misc/x11/x11_icon_gen.cs for how to generate this file */
-#include "../misc/x11/CCIcon_X11.h"
+#include <CCIcon_X11.h>
 
 static void ApplyIcon(Window win) {
 	Atom net_wm_icon = XInternAtom(win_display, "_NET_WM_ICON", false);
@@ -1453,8 +1441,8 @@ static XVisualInfo GLContext_SelectVisual(void) {
 #endif
 
 #if CC_GFX_BACKEND_IS_GL() && !defined CC_BUILD_EGL
-/* #include <GL/glx.h> */
-#include "../misc/x11/min-glx.h"
+#include <GL/gl.h>
+#include <GL/glx.h>
 
 static GLXContext ctx_handle;
 typedef int  (*FP_SWAPINTERVAL)(int interval);
@@ -1511,7 +1499,7 @@ void GLContext_Free(void) {
 }
 
 void* GLContext_GetAddress(const char* function) {
-	return (void*)glXGetProcAddress(function);
+	return (void*)glXGetProcAddress((const GLubyte*) function);
 }
 
 cc_bool GLContext_SwapBuffers(void) {
