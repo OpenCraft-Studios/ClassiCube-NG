@@ -42,4 +42,5 @@ rule stamp
 
 rule gitignore
   command         = { printf '# Machine generated file\n'; printf '%s\n' $files; } > $out
+  generator       = 1
   description     = ${MAGENTA}   Gitignore ${RESET}$out

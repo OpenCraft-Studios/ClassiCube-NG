@@ -1,10 +1,13 @@
-#include <Core.h>
-#if CC_WIN_BACKEND == CC_WIN_BACKEND_SDL2
+#include <Window.h>
+#if CC_WIN_BACKEND != CC_WIN_BACKEND_SDL2 && !defined(_CLANGD)
+#error IWYU: Do not compile me unless you forgot to add the flag
+#endif
+
 #undef CC_BUILD_EGL /* eglCreateWindowSurface can't use an SDL window */
+#include <Core.h>
 #include "_WindowBase.h"
 #include <Graphics.h>
 #include "String_.h"
-#include "Funcs.h"
 #include "Bitmap.h"
 #include <Errors.h>
 #include <SDL2/SDL.h>
@@ -16,42 +19,39 @@ static SDL_Window* win_handle;
 #include <os2.h>
 // Internal OS/2 driver data
 typedef struct _WINDATA {
-    SDL_Window     *window;
-    void					 *pOutput; /* Video output routines */
-    HWND            hwndFrame;
-    HWND            hwnd;
-    PFNWP           fnUserWndProc;
-    PFNWP           fnWndFrameProc;
+    SDL_Window* window;
+    void* pOutput; /* Video output routines */
+    HWND hwndFrame;
+    HWND hwnd;
+    PFNWP fnUserWndProc;
+    PFNWP fnWndFrameProc;
 
-    void         		*pVOData; /* Video output data */
+    void* pVOData; /* Video output data */
 
-    HRGN            hrgnShape;
-    HPOINTER        hptrIcon;
-    RECTL           rectlBeforeFS;
+    HRGN hrgnShape;
+    HPOINTER hptrIcon;
+    RECTL rectlBeforeFS;
 
-    LONG            lSkipWMSize;
-    LONG            lSkipWMMove;
-    LONG            lSkipWMMouseMove;
-    LONG            lSkipWMVRNEnabled;
-    LONG            lSkipWMAdjustFramePos;
+    LONG lSkipWMSize;
+    LONG lSkipWMMove;
+    LONG lSkipWMMouseMove;
+    LONG lSkipWMVRNEnabled;
+    LONG lSkipWMAdjustFramePos;
 } WINDATA;
 #endif
 
-
-static void SetGLAttributes();
+static void SetGLAttributes(void);
 
 static void RefreshWindowBounds(void) {
 	SDL_GetWindowSize(win_handle, &Window_Main.Width, &Window_Main.Height);
 }
 
+#include <SDL2/SDL_error.h>
+#include <stdio.h>
 static void Window_SDLFail(const char* place) {
-	char strBuffer[256];
-	cc_string str;
-	String_InitArray_NT(str, strBuffer);
-
-	String_Format2(&str, "Error when %c: %c", place, SDL_GetError());
-	str.buffer[str.length] = '\0';
-	Process_Abort(str.buffer);
+	char msg[256];
+	snprintf(msg, sizeof msg, "Error when %s: %s", place, SDL_GetError());
+	Process_Abort(msg);
 }
 
 void Window_PreInit(void) {
@@ -78,14 +78,15 @@ void Window_Free(void) { }
 #include "../misc/sdl/CCIcon_SDL.h"
 
 static void ApplyIcon(void) {
-	SDL_Surface* surface = SDL_CreateRGBSurfaceFrom((void*)CCIcon_Data, CCIcon_Width, CCIcon_Height, 32, CCIcon_Pitch,
+	SDL_Surface* surface = SDL_CreateRGBSurfaceFrom((void*) CCIcon_Data, CCIcon_Width, CCIcon_Height, 32, CCIcon_Pitch,
 													0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000);
 	SDL_SetWindowIcon(win_handle, surface);
 }
 
+#include <SDL2/SDL_stdinc.h>
 static void DoCreateWindow(int width, int height, int flags) {
 	win_handle = SDL_CreateWindow(NULL, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, width, height,
-					flags | SDL_WINDOW_RESIZABLE);
+					(Uint32)(flags | SDL_WINDOW_RESIZABLE));
 	if (!win_handle) Window_SDLFail("creating window");
 
 	RefreshWindowBounds();
@@ -100,14 +101,15 @@ static void DoCreateWindow(int width, int height, int flags) {
 }
 
 void Window_Create2D(int width, int height) { DoCreateWindow(width, height, 0); }
-#if CC_GFX_BACKEND_IS_GL()
+
 void Window_Create3D(int width, int height) {
+	int flags = 0;
+#if CC_GFX_BACKEND_IS_GL()
 	SetGLAttributes();
-	DoCreateWindow(width, height, SDL_WINDOW_OPENGL);
-}
-#else
-void Window_Create3D(int width, int height) { DoCreateWindow(width, height, 0); }
+	flags = SDL_WINDOW_OPENGL;
 #endif
+	DoCreateWindow(width, height, flags);
+}
 
 void Window_Destroy(void) {
 	SDL_DestroyWindow(win_handle);
@@ -119,6 +121,7 @@ void Window_SetTitle(const cc_string* title) {
 	SDL_SetWindowTitle(win_handle, str);
 }
 
+#include <SDL2/SDL_clipboard.h>
 void Clipboard_GetText(cc_string* value) {
 	char* ptr = SDL_GetClipboardText();
 	if (!ptr) return;
@@ -135,7 +138,7 @@ void Clipboard_SetText(const cc_string* value) {
 }
 
 int Window_GetWindowState(void) {
-	Uint32 flags = SDL_GetWindowFlags(win_handle);
+	cc_uint32 flags = SDL_GetWindowFlags(win_handle);
 
 	if (flags & SDL_WINDOW_MINIMIZED)          return WINDOW_STATE_MINIMISED;
 	if (flags & SDL_WINDOW_FULLSCREEN_DESKTOP) return WINDOW_STATE_FULLSCREEN;
@@ -143,11 +146,11 @@ int Window_GetWindowState(void) {
 }
 
 cc_result Window_EnterFullscreen(void) {
-	return SDL_SetWindowFullscreen(win_handle, SDL_WINDOW_FULLSCREEN_DESKTOP);
+	return (cc_result) SDL_SetWindowFullscreen(win_handle, SDL_WINDOW_FULLSCREEN_DESKTOP);
 }
 
 cc_result Window_ExitFullscreen(void) {
-	return SDL_SetWindowFullscreen(win_handle, 0);
+	return (cc_result) SDL_SetWindowFullscreen(win_handle, 0);
 }
 
 int Window_IsObscured(void) { return 0; }
@@ -164,6 +167,7 @@ void Window_RequestClose(void) {
 	SDL_PushEvent(&e);
 }
 
+#include <SDL2/SDL_keycode.h>
 static int MapNativeKey(SDL_Keycode k) {
 	if (k >= SDLK_0   && k <= SDLK_9)   { return '0'     + (k - SDLK_0); }
 	if (k >= SDLK_a   && k <= SDLK_z)   { return 'A'     + (k - SDLK_a); }
@@ -230,8 +234,8 @@ static int MapNativeKey(SDL_Keycode k) {
 		case SDLK_AUDIOMUTE:  return CCKEY_VOLUME_MUTE;
 		case SDLK_VOLUMEDOWN: return CCKEY_VOLUME_DOWN;
 		case SDLK_VOLUMEUP:   return CCKEY_VOLUME_UP;
+		default: return INPUT_NONE;
 	}
-	return INPUT_NONE;
 }
 
 static void OnKeyEvent(const SDL_Event* e) {
@@ -241,17 +245,16 @@ static void OnKeyEvent(const SDL_Event* e) {
 }
 
 static void OnMouseEvent(const SDL_Event* e) {
-	cc_bool pressed = e->button.state == SDL_PRESSED;
 	int btn;
 	switch (e->button.button) {
-		case SDL_BUTTON_LEFT:   btn = CCMOUSE_L; break;
-		case SDL_BUTTON_MIDDLE: btn = CCMOUSE_M; break;
-		case SDL_BUTTON_RIGHT:  btn = CCMOUSE_R; break;
+		case SDL_BUTTON_LEFT:   btn = CCMOUSE_L;  break;
+		case SDL_BUTTON_MIDDLE: btn = CCMOUSE_M;  break;
+		case SDL_BUTTON_RIGHT:  btn = CCMOUSE_R;  break;
 		case SDL_BUTTON_X1:     btn = CCMOUSE_X1; break;
 		case SDL_BUTTON_X2:     btn = CCMOUSE_X2; break;
 		default: return;
 	}
-	Input_Set(btn, pressed);
+	Input_Set(btn, e->button.state == SDL_PRESSED);
 }
 
 static void OnTextEvent(const SDL_Event* e) {
@@ -263,10 +266,10 @@ static void OnTextEvent(const SDL_Event* e) {
 	len = String_CalcLen(src, SDL_TEXTINPUTEVENT_TEXT_SIZE);
 
 	while (len > 0) {
-		i = Convert_Utf8ToCodepoint(&cp, src, len);
+		i = Convert_Utf8ToCodepoint(&cp, (const cc_uint8*) src, (cc_uint32) len);
 		if (!i) break;
 
-		Event_RaiseInt(&InputEvents.Press, cp);
+		Event_RaiseInt(&InputEvents.Press, (int) cp);
 		src += i; len -= i;
 	}
 }
@@ -274,54 +277,64 @@ static void OnTextEvent(const SDL_Event* e) {
 static void OnWindowEvent(const SDL_Event* e) {
 	switch (e->window.event) {
 		case SDL_WINDOWEVENT_EXPOSED:
-			Event_RaiseVoid(&WindowEvents.RedrawNeeded);
-			break;
-		case SDL_WINDOWEVENT_SIZE_CHANGED:
-			RefreshWindowBounds();
-			Event_RaiseVoid(&WindowEvents.Resized);
-			break;
-		case SDL_WINDOWEVENT_MINIMIZED:
-		case SDL_WINDOWEVENT_MAXIMIZED:
-		case SDL_WINDOWEVENT_RESTORED:
-			Event_RaiseVoid(&WindowEvents.StateChanged);
-			break;
-		case SDL_WINDOWEVENT_FOCUS_GAINED:
-			Window_Main.Focused = true;
-			Event_RaiseVoid(&WindowEvents.FocusChanged);
-			break;
-		case SDL_WINDOWEVENT_FOCUS_LOST:
-			Window_Main.Focused = false;
-			Event_RaiseVoid(&WindowEvents.FocusChanged);
-			break;
-		case SDL_WINDOWEVENT_CLOSE:
-			Window_RequestClose();
-			break;
-		}
+		Event_RaiseVoid(&WindowEvents.RedrawNeeded);
+		break;
+	case SDL_WINDOWEVENT_SIZE_CHANGED:
+		RefreshWindowBounds();
+		Event_RaiseVoid(&WindowEvents.Resized);
+		break;
+	case SDL_WINDOWEVENT_MINIMIZED:
+	case SDL_WINDOWEVENT_MAXIMIZED:
+	case SDL_WINDOWEVENT_RESTORED:
+		Event_RaiseVoid(&WindowEvents.StateChanged);
+		break;
+	case SDL_WINDOWEVENT_FOCUS_GAINED:
+		Window_Main.Focused = true;
+		Event_RaiseVoid(&WindowEvents.FocusChanged);
+		break;
+	case SDL_WINDOWEVENT_FOCUS_LOST:
+		Window_Main.Focused = false;
+		Event_RaiseVoid(&WindowEvents.FocusChanged);
+		break;
+	case SDL_WINDOWEVENT_CLOSE:
+		Window_RequestClose();
+		break;
+	default: break;
+	}
 }
 
+#include "Event.h"
+#include <SDL2/SDL_events.h>
 void Window_ProcessEvents(float delta) {
-	SDL_Event e;
-	while (SDL_PollEvent(&e)) {
-		switch (e.type) {
-
+	(void) delta;
+	for (SDL_Event e; SDL_PollEvent(&e);) switch (e.type) {
 		case SDL_KEYDOWN:
 		case SDL_KEYUP:
-			OnKeyEvent(&e); break;
+			OnKeyEvent(&e);
+			break;
+
 		case SDL_MOUSEBUTTONDOWN:
 		case SDL_MOUSEBUTTONUP:
-			OnMouseEvent(&e); break;
-		case SDL_MOUSEWHEEL:
-			Mouse_ScrollHWheel(e.wheel.x);
-			Mouse_ScrollVWheel(e.wheel.y);
+			OnMouseEvent(&e);
 			break;
+
+		case SDL_TEXTINPUT:
+			OnTextEvent(&e);
+			break;
+
+		case SDL_WINDOWEVENT:
+			OnWindowEvent(&e);
+			break;
+
+		case SDL_MOUSEWHEEL:
+			Mouse_ScrollHWheel((float) e.wheel.x);
+			Mouse_ScrollVWheel((float) e.wheel.y);
+			break;
+
 		case SDL_MOUSEMOTION:
 			Pointer_SetPosition(0, e.motion.x, e.motion.y);
-			if (Input.RawMode) Event_RaiseRawMove(&PointerEvents.RawMoved, e.motion.xrel, e.motion.yrel);
+			if (Input.RawMode) Event_RaiseRawMove(&PointerEvents.RawMoved, (float) e.motion.xrel, (float) e.motion.yrel);
 			break;
-		case SDL_TEXTINPUT:
-			OnTextEvent(&e); break;
-		case SDL_WINDOWEVENT:
-			OnWindowEvent(&e); break;
 
 		case SDL_QUIT:
 			Window_Main.Exists = false;
@@ -332,8 +345,10 @@ void Window_ProcessEvents(float delta) {
 			Gfx_LoseContext("SDL device reset event");
 			Gfx_RecreateContext();
 			break;
-		}
+
+		default: break;
 	}
+
 }
 
 static void Cursor_GetRawPos(int* x, int* y) {
@@ -344,15 +359,16 @@ void Cursor_SetPosition(int x, int y) {
 }
 
 static void Cursor_DoSetVisible(cc_bool visible) {
-	SDL_ShowCursor(visible ? SDL_ENABLE : SDL_DISABLE);
+	SDL_ShowCursor(visible);
 }
 
+#include <SDL2/SDL_messagebox.h>
 static void ShowDialogCore(const char* title, const char* msg) {
 	SDL_ShowSimpleMessageBox(0, title, msg, win_handle);
 }
 
 cc_result Window_OpenFileDialog(const struct OpenFileDialogArgs* args) {
-#if defined CC_BUILD_OS2
+#ifdef CC_BUILD_OS2
 	FILEDLG fileDialog;
 	HWND hDialog;
 
@@ -372,12 +388,13 @@ cc_result Window_OpenFileDialog(const struct OpenFileDialogArgs* args) {
 
 	return 0;
 #else
+	(void) args;
 	return ERR_NOT_SUPPORTED;
 #endif
 }
 
 cc_result Window_SaveFileDialog(const struct SaveFileDialogArgs* args) {
-#if defined CC_BUILD_OS2
+#ifdef CC_BUILD_OS2
 	FILEDLG fileDialog;
 	HWND hDialog;
 
@@ -397,10 +414,14 @@ cc_result Window_SaveFileDialog(const struct SaveFileDialogArgs* args) {
 
 	return 0;
 #else
+	(void) args;
 	return ERR_NOT_SUPPORTED;
 #endif
 }
 
+#include <Platform.h>
+#include <SDL2/SDL_surface.h>
+#include <SDL2/SDL_pixels.h>
 static SDL_Surface* win_surface;
 static SDL_Surface* blit_surface;
 
@@ -441,6 +462,7 @@ void Window_DrawFramebuffer(Rect2D r, struct Bitmap* bmp) {
 }
 
 void Window_FreeFramebuffer(struct Bitmap* bmp) {
+	(void) bmp;
 	if (blit_surface) SDL_FreeSurface(blit_surface);
 	blit_surface = NULL;
 
@@ -449,10 +471,12 @@ void Window_FreeFramebuffer(struct Bitmap* bmp) {
 	/* TODO: Do we still need to unlock it though? */
 }
 
-void OnscreenKeyboard_Open(struct OpenKeyboardArgs* args) { SDL_StartTextInput(); }
-void OnscreenKeyboard_SetText(const cc_string* text) { }
+#include <SDL2/SDL_keyboard.h>
+void OnscreenKeyboard_Open(struct OpenKeyboardArgs* args) { (void)args; SDL_StartTextInput(); }
+void OnscreenKeyboard_SetText(const cc_string* text) { (void)text; }
 void OnscreenKeyboard_Close(void) { SDL_StopTextInput(); }
 
+#include <SDL2/SDL_mouse.h>
 void Window_EnableRawMouse(void) {
 	RegrabMouse();
 	SDL_SetRelativeMouseMode(true);
@@ -475,9 +499,9 @@ static SDL_GameController* controllers[INPUT_MAX_GAMEPADS];
 
 void Gamepads_PreInit(void) { }
 
+#include <SDL2/SDL_joystick.h>
 void Gamepads_Init(void) {
-    for (int i = 0, j = 0; i < SDL_NumJoysticks() && j < INPUT_MAX_GAMEPADS; i++)
-	{
+    for (int i = 0, j = 0; i < SDL_NumJoysticks() && j < INPUT_MAX_GAMEPADS; i++) {
         if (!SDL_IsGameController(i)) continue;
 		controllers[j++] = SDL_GameControllerOpen(i);
     }
@@ -505,6 +529,8 @@ static void ProcessGamepadButtons(int port, SDL_GameController* gp) {
 	Gamepad_SetButton(port, CCPAD_RIGHT, SDL_GameControllerGetButton(gp, SDL_CONTROLLER_BUTTON_DPAD_RIGHT));
 }
 
+#include <SDL2/SDL_gamecontroller.h>
+#include "Input.h"
 #define PAD_AXIS_SCALE 1024.0f
 static void ProcessJoystick(int port, SDL_GameController* gp, int axis, float delta) {
 	int x = SDL_GameControllerGetAxis(gp, axis == PAD_AXIS_LEFT ? SDL_CONTROLLER_AXIS_LEFTX : SDL_CONTROLLER_AXIS_RIGHTX);
@@ -514,12 +540,12 @@ static void ProcessJoystick(int port, SDL_GameController* gp, int axis, float de
 	if (Math_AbsI(x) <= 1024) x = 0;
 	if (Math_AbsI(y) <= 1024) y = 0;
 
-	Gamepad_SetAxis(port, axis, x / PAD_AXIS_SCALE, -y / PAD_AXIS_SCALE, delta);
+	Gamepad_SetAxis(port, axis, (float) x / PAD_AXIS_SCALE, (float) -y / PAD_AXIS_SCALE, delta);
 }
 
+#include <stddef.h>
 void Gamepads_Process(float delta) {
-	for (int i = 0; i < INPUT_MAX_GAMEPADS; i++)
-	{
+	for (size_t i = 0; i < INPUT_MAX_GAMEPADS; i++) {
 		SDL_GameController* gp = controllers[i];
 		if (!gp) continue;
 		int port = Gamepad_Connect(0x5D12 + i, PadBind_Defaults);
@@ -537,6 +563,7 @@ void Gamepads_Process(float delta) {
 #if CC_GFX_BACKEND_IS_GL()
 static SDL_GLContext win_ctx;
 
+#include <SDL2/SDL_video.h>
 void SetGLAttributes(void) {
 	struct GraphicsMode mode;
 	InitGraphicsMode(&mode, DisplayInfo.Depth);
@@ -580,7 +607,6 @@ cc_bool GLContext_SwapBuffers(void) {
 void GLContext_SetVSync(cc_bool vsync) {
 	SDL_GL_SetSwapInterval(vsync);
 }
-void GLContext_GetApiInfo(cc_string* info) { }
+void GLContext_GetApiInfo(cc_string* info) { (void) info; }
 
-#endif
 #endif
