@@ -1,188 +1,401 @@
 #!/usr/bin/env python3
+"""Generate config.ninja from command-line options, environment and misc/getuse.
+
+The first half of this file (schema + tables) is what you edit to change
+flags, options or backends. The second half is the machinery that turns it
+into config.ninja.
+"""
+from __future__ import annotations
+
 import argparse
 import os
 import shlex
 import shutil
 import subprocess
 import sys
-
-OPTIONS = [
-    ("cc",       "CC",       "C compiler (default: clang, gcc or cc)"),
-    ("fuse-ld",  "USELD",    "linker to use with -fuse-ld="),
-    ("cppflags", "CPPFLAGS", "preprocessor flags"),
-    ("cflags",   "CFLAGS",   "compiler flags"),
-    ("ldflags",  "LDFLAGS",  "linker flags"),
-    ("ldlibs",   "LDLIBS",   "libraries to link"),
-    ("ldpath",  "LDPATH",   "library search paths"),
-    ("builddir", "BUILDDIR", "build directory (default: build)"),
-]
-
-DEFAULTS = {
-    "CFLAGS": "-Os -g0 -fno-ident -fvisibility=hidden -ffunction-sections -fdata-sections",
-    "LDFLAGS": "",
-    "LDLIBS": "-lm",
-    "BUILDDIR": "build",
-}
-
-def die(msg):
-    print(f"{sys.argv[0]}: {msg}", file=sys.stderr)
-    sys.exit(1)
+from dataclasses import dataclass
 
 
-def run(*args):
+# =========================================================================== #
+#  CONFIGURATION
+# =========================================================================== #
+
+# --- Schema (data only) ----------------------------------------------------- #
+
+@dataclass(frozen=True)
+class Option:
+    flag: str                       # --flag
+    name: str                       # environment variable / key in Settings
+    help: str
+    default: str = ""
+    short: str = ""                 # -X alias
+    switch: bool = False            # takes no value; command line only
+    levels: tuple[str, ...] = ()    # --diag/--opt: flags of level 1, 2, 3...
+    cumulative: bool = False        # level N = levels 1..N together (else just N)
+
+
+@dataclass(frozen=True)
+class Extras:
+    """What a backend adds on top of the common -DCC_<KIND>_BACKEND macro."""
+    pkgs: tuple[str, ...] = ()      # libraries queried with pkgconf
+    cppflags: str = ""
+    ldflags: str = ""
+    ldlibs: str = ""
+
+
+@dataclass(frozen=True)
+class Backend:
+    kind: str                       # GFX, WIN...
+    choices: dict[str, Extras]      # backend name -> extras
+
+
+# --- Levels for --diag and --opt (position = level; level 0 adds nothing) --- #
+
+DIAG_LEVELS = (
+    "-Wall",                                                    # 1
+    "-Wall -Wextra",                                            # 2
+    "-Weverything -Wno-padded -Wno-unsafe-buffer-usage",        # 3
+    "-Weverything -Wno-unsafe-buffer-usage",                    # 4
+    "-Weverything",                                             # 5
+    "-Weverything -Werror=all",                                 # 6
+    "-Weverything -Werror=all -Werror=extra",                   # 7
+)
+
+# Cumulative: each level adds its flags to the previous ones.
+OPT_LEVELS = (
+    "-fno-ident -fvisibility=hidden",                           # 1
+    "-ffunction-sections -fdata-sections",                      # 2
+    "-Os -g0",                                                  # 3
+    "-fmerge-all-constants",                                    # 4
+    "-fno-unwind-tables -fno-asynchronous-unwind-tables",       # 5
+    "-flto=thin",                                               # 6
+    "-flto=full",                                               # 7 (replaces -flto=thin)
+)
+
+# --- Command-line options (also read from the environment) ------------------ #
+
+OPTIONS = (
+    Option("cc",       "CC",       "C compiler (default: clang, gcc or cc)"),
+    Option("ccache",   "CCACHE",   "put ccache (if found) in front of the compiler",
+           switch=True),
+    Option("fuse-ld",  "USELD",    "linker to use with -fuse-ld="),
+    Option("opt",      "OPT",      "optimization level",
+           short="O", default="3", levels=OPT_LEVELS, cumulative=True),
+    Option("diag",     "DIAG",     "diagnostics level",
+           short="D", default="0", levels=DIAG_LEVELS),
+    Option("cppflags", "CPPFLAGS", "preprocessor flags"),
+    Option("cflags",   "CFLAGS",   "compiler flags", default=""),
+    Option("ldflags",  "LDFLAGS",  "linker flags"),
+    Option("ldlibs",   "LDLIBS",   "libraries to link", default="-lm"),
+    Option("ldpath",   "LDPATH",   "library search paths"),
+    Option("builddir", "BUILDDIR", "build directory (default: build)",
+           short="B", default="build"),
+)
+
+# --- Backends (written in this order) --------------------------------------- #
+
+BACKENDS = (
+    Backend("GFX", {
+        "gl1":       Extras(pkgs=("gl",)),
+        "gl11":      Extras(pkgs=("gl",)),
+        "gl2":       Extras(pkgs=("gl",)),
+        "d3d9":      Extras(),
+        "d3d11":     Extras(),
+        "softgpu":   Extras(),
+        "softfp":    Extras(),
+        "softmin":   Extras(),
+    }),
+    Backend("CRT", {
+        "android":   Extras(),
+        "applesec":  Extras(),
+        "openssl":   Extras(),
+        "wincrypto": Extras(),
+    }),
+    Backend("WIN", {
+        "x11":       Extras(pkgs=("x11", "xi")),
+        "wayland":   Extras(),
+        "sdl2":      Extras(pkgs=("sdl2",)),
+        "sdl3":      Extras(pkgs=("sdl3",)),
+        "win32":     Extras(cppflags="-DUNICODE", ldflags="-mwindows"),
+    }),
+    Backend("AUD", {
+        "openal":    Extras(),
+        "sles":      Extras(),
+        "null":      Extras(),
+        "winmm":     Extras(pkgs=("winmm",), ldlibs="-lwinmm"),
+    }),
+)
+
+# --- Misc ------------------------------------------------------------------- #
+
+DEFAULT_USES = ("openssl", "x11", "gl1", "openal")  # passed to misc/getuse first
+COMPILERS = ("clang", "gcc", "cc")                  # tried in order if --cc is unset
+
+
+# =========================================================================== #
+#  MACHINERY
+# =========================================================================== #
+
+class ConfigError(Exception):
+    """Fatal problem: reported to the user without a traceback."""
+
+
+def run(*args: str) -> str:
+    """Run a command and return its stripped stdout ('' if it cannot be run)."""
     try:
-        result = subprocess.run(args,
+        result = subprocess.run(
+            args,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
-            text=True, check=False)
+            text=True,
+            check=False,
+        )
     except OSError:
         return ""
     return result.stdout.strip()
 
 
-def emit(text=""):
-    print(text, file=config)
+class Settings:
+    """Final option values (command line > environment > default) and USE flags."""
 
+    def __init__(self, values: dict[str, str], uses: list[str]):
+        self._values = values
+        self.uses = uses
 
-def var(name, value):
-    if value:
-        emit(f"{name:<9}= {value}")
-    else:
-        emit(f"# variable {name} is not set.")
+    def __getitem__(self, name: str) -> str:
+        return self._values[name]
 
+    @property
+    def cflags(self) -> str:
+        """--opt and --diag flags go first, so --cflags cannot override them."""
+        levels = [self._level_flags(opt) for opt in OPTIONS if opt.levels]
+        return " ".join(filter(None, [*levels, self["CFLAGS"]]))
 
-def append(name, *values):
-    value = " ".join(filter(None, values))
-    if value:
-        emit(f"{name:<9}= ${name} {value}")
+    def _level_flags(self, opt: Option) -> str:
+        text = self[opt.name]
+        if text not in [str(n) for n in range(len(opt.levels) + 1)]:
+            raise ConfigError(
+                f"--{opt.flag}: invalid level '{text}' (expected 0-{len(opt.levels)})")
 
-def pkg(*libs):
-    if not libs:
-        return
-    append("cppflags", run("pkgconf", "--cflags", *libs))
-    append("ldlibs", run("pkgconf", "--libs", *libs))
+        level = int(text)
+        if level == 0:
+            return ""
+        if not opt.cumulative:
+            return opt.levels[level - 1]
 
-def parse_args(argv):
-    parser = argparse.ArgumentParser(
-        description="Generate config.ninja.\n"
-                    "Each option can also be specified as an environment variable.",
-        allow_abbrev=False,
-    )
-    for flag, name, help_ in OPTIONS:
-        parser.add_argument(
-            f"--{flag}",
-            dest=name,
-            metavar="VALUE",
-            help=f"{help_} [${name}]",
+        # A later flag replaces an earlier one with the same name
+        # (-flto=thin -> -flto=full).
+        merged = {}
+        for flag in " ".join(opt.levels[:level]).split():
+            merged[flag.partition("=")[0]] = flag
+        return " ".join(merged.values())
+
+    @classmethod
+    def from_argv(cls, argv: list[str]) -> Settings:
+        parser = argparse.ArgumentParser(
+            description="Generate config.ninja.\n"
+                        "Each option can also be specified as an environment variable.",
+            allow_abbrev=False,
         )
-    parser.add_argument("uses", nargs="*", metavar="USE",
-                        help="passed to misc/getuse")
-    return parser.parse_args(argv)
+        for opt in OPTIONS:
+            names = [f"--{opt.flag}"]
+            if opt.short:
+                names.insert(0, f"-{opt.short}")
+
+            if opt.switch:
+                parser.add_argument(*names, dest=opt.name, action="store_true",
+                                    help=opt.help)
+                continue
+
+            help_ = opt.help
+            if opt.levels:
+                help_ += f" (0-{len(opt.levels)}, default: {opt.default})"
+            parser.add_argument(
+                *names,
+                dest=opt.name,
+                metavar="LEVEL" if opt.levels else "VALUE",
+                help=f"{help_} [${opt.name}]",
+            )
+        parser.add_argument("uses", nargs="*", metavar="USE",
+                            help="passed to misc/getuse")
+        args = vars(parser.parse_args(argv))
+
+        values = {opt.name: cls._resolve(opt, args[opt.name]) for opt in OPTIONS}
+        return cls(values, args["uses"])
+
+    @staticmethod
+    def _resolve(opt: Option, cli_value) -> str:
+        if opt.switch:                      # switches are command line only
+            return "1" if cli_value else ""
+        return cli_value or os.environ.get(opt.name) or opt.default
 
 
-def select_backend(kind, use, *backends, emit_macro=True) -> str:
-    choice = next((flag for flag in reversed(use) if flag in backends), "")
-    if not choice:
-        die(f"No {kind} backend selected")
+class NinjaWriter:
+    """Accumulates the lines of the generated ninja file."""
 
-    emit(f"\n## -> {choice}")
-    var(f"{kind}USE", choice)
-    if emit_macro:
-        macro = f"CC_{kind}_BACKEND_{choice.upper()}"
-        var(f"{kind}MACRO", macro)
-        append("cppflags", f"-DCC_{kind}_BACKEND=${kind}MACRO")
-    return choice
+    def __init__(self):
+        self._lines: list[str] = []
 
+    def line(self, text: str = "") -> None:
+        self._lines.append(text)
 
-def set_gfx_backend(use):
-    choice = select_backend("GFX", use, "gl1", "gl11", "gl2", "d3d9", "d3d11",
-                "softgpu", "softfp", "softmin")
+    def var(self, name: str, value: str) -> None:
+        """Define a variable, or leave a comment when it has no value."""
+        if value:
+            self.line(f"{name:<9}= {value}")
+        else:
+            self.line(f"# variable {name} is not set.")
 
-    if choice in ("gl1", "gl11", "gl2"):
-        pkg("gl")
+    def append(self, name: str, *values: str) -> None:
+        """Extend an already defined variable (no-op if there is nothing to add)."""
+        value = " ".join(filter(None, values))
+        if value:
+            self.line(f"{name:<9}= ${name} {value}")
 
-
-def set_win_backend(use):
-    choice: str = select_backend("WIN", use, "x11", "wayland", "sdl2", "sdl3", "win32")
-    if choice in ("sdl2", "sdl3"):
-        pkg(choice)
-    elif choice == "x11":
-        pkg("x11", "xi")
-    elif choice == "win32":
-        append("cppflags", "-DUNICODE")
-        append("ldflags", "-mwindows")
-
-def set_crt_backend(use):
-	select_backend("CRT", use, "android", "applesec", "openssl", "wincrypto")
-
-def set_aud_backend(use):
-    choice = select_backend("AUD", use, "openal", "sles", "null", "winmm")
-    if choice == "winmm":
-        pkg("winmm")
-        append("ldlibs", "-lwinmm")
+    def render(self) -> str:
+        return "".join(f"{line}\n" for line in self._lines)
 
 
-def main():
-    global config
+class ConfigFile:
+    """config.ninja and its backup (`configure -` restores the previous one)."""
 
-    argv = sys.argv[1:]
+    PATH = "config.ninja"
+    BACKUP = "config-old.ninja"
 
-    # Restore previous configuration.
+    def save(self, text: str) -> None:
+        if os.path.exists(self.PATH):
+            shutil.move(self.PATH, self.BACKUP)
+        with open(self.PATH, "w") as file:
+            file.write(text)
+
+    def restore(self) -> None:
+        if not os.path.exists(self.BACKUP):
+            raise ConfigError(f"{self.BACKUP} does not exist")
+        shutil.move(self.BACKUP, self.PATH)
+
+
+class PkgConfig:
+    """Adds the flags reported by pkgconf to the ninja variables."""
+
+    def __init__(self, ninja: NinjaWriter):
+        self.ninja = ninja
+
+    def add(self, *libs: str) -> None:
+        self.ninja.append("cppflags", run("pkgconf", "--cflags", *libs))
+        self.ninja.append("ldlibs", run("pkgconf", "--libs", *libs))
+
+
+class BackendWriter:
+    """Picks a backend from the USE flags and writes its settings."""
+
+    def __init__(self, ninja: NinjaWriter, pkgconfig: PkgConfig):
+        self.ninja = ninja
+        self.pkgconfig = pkgconfig
+
+    def write(self, backend: Backend, use: list[str]) -> None:
+        kind = backend.kind
+        choice = self._select(backend, use)
+        extras = backend.choices[choice]
+
+        self.ninja.line(f"\n## -> {choice}")
+        self.ninja.var(f"{kind}USE", choice)
+        self.ninja.var(f"{kind}MACRO", f"CC_{kind}_BACKEND_{choice.upper()}")
+        self.ninja.append("cppflags", f"-DCC_{kind}_BACKEND=${kind}MACRO")
+
+        if extras.pkgs:
+            self.pkgconfig.add(*extras.pkgs)
+        self.ninja.append("cppflags", extras.cppflags)
+        self.ninja.append("ldflags", extras.ldflags)
+        self.ninja.append("ldlibs", extras.ldlibs)
+
+    @staticmethod
+    def _select(backend: Backend, use: list[str]) -> str:
+        """The last flag in `use` that is a valid choice wins."""
+        for flag in reversed(use):
+            if flag in backend.choices:
+                return flag
+        raise ConfigError(f"No {backend.kind} backend selected")
+
+
+class Generator:
+    """Builds the contents of config.ninja."""
+
+    def __init__(self, argv: list[str]):
+        self.argv = argv
+        self.settings = Settings.from_argv(argv)
+        self.ninja = NinjaWriter()
+        self.pkgconfig = PkgConfig(self.ninja)
+        self.backends = BackendWriter(self.ninja, self.pkgconfig)
+
+    def generate(self) -> str:
+        self._write_variables()
+        self._write_regenerate_rule()
+        self._write_backends()
+        return self.ninja.render()
+
+    def _write_variables(self) -> None:
+        cfg = self.settings
+        useld = cfg["USELD"]
+
+        self.ninja.var("builddir", cfg["BUILDDIR"])
+        self.ninja.var("version", self._version())
+        self.ninja.var("cc", self._cc())
+        self.ninja.var("fuseld", f"-fuse-ld={useld}" if useld else "")
+        self.ninja.var("cppflags", cfg["CPPFLAGS"])
+        self.ninja.var("cflags", cfg.cflags)
+        self.ninja.var("ldflags", cfg["LDFLAGS"])
+        self.ninja.var("ldpath", cfg["LDPATH"])
+        self.ninja.var("ldlibs", cfg["LDLIBS"])
+
+    def _write_regenerate_rule(self) -> None:
+        args = shlex.join(self.argv).replace("$", "$$")
+        self.ninja.line(
+            f"\nbuild {ConfigFile.PATH}: regenerate force\n"
+            f"  args = {args}"
+        )
+
+    def _write_backends(self) -> None:
+        use = run("misc/getuse", *DEFAULT_USES, *self.settings.uses).split()
+        for backend in BACKENDS:
+            self.backends.write(backend, use)
+
+    def _cc(self) -> str:
+        """Compiler command, with ccache in front of it if requested and found."""
+        return f"{self._ccache()} {self._find_compiler()}".strip()
+
+    def _ccache(self) -> str:
+        """Path of ccache if --ccache was given and it is installed, else ''."""
+        if not self.settings["CCACHE"]:
+            return ""
+        return shutil.which("ccache") or ""
+
+    def _find_compiler(self) -> str:
+        if self.settings["CC"]:
+            return self.settings["CC"]
+        for name in COMPILERS:
+            path = shutil.which(name)
+            if path:
+                return path
+        raise ConfigError("no C compiler found")
+
+    @staticmethod
+    def _version() -> str:
+        return run("git", "describe", "--always", "--tags",
+                   "--abbrev=1", "--dirty=*")
+
+
+def main(argv: list[str]) -> None:
+    config = ConfigFile()
+
     if argv == ["-"]:
-        if not os.path.exists("config-old.ninja"):
-            die("config-old.ninja does not exist")
-
-        shutil.move("config-old.ninja", "config.ninja")
-        return
-
-    # Backup current configuration before regenerating it.
-    if os.path.exists("config.ninja"):
-        shutil.move("config.ninja", "config-old.ninja")
-
-    args = parse_args(argv)
-    options = vars(args)
-
-    def cfg(name):
-        return options.get(name) or os.environ.get(name) or DEFAULTS.get(name, "")
-
-    cc = (
-    	options.get("CC")
-        or os.environ.get("CC")
-        or shutil.which("clang")
-        or shutil.which("gcc")
-        or shutil.which("cc")
-    )
-    if not cc:
-        die("no C compiler found")
-
-    with open("config.ninja", "w") as config:
-        useld = cfg("USELD")
-        version = run(
-            "git", "describe", "--always", "--tags",
-            "--abbrev=1", "--dirty=*"
-        )
-
-        var("builddir", cfg("BUILDDIR"))
-        var("version", version)
-        var("cc", cc)
-        var("fuseld", f"-fuse-ld={useld}" if useld else "")
-        var("cppflags", cfg("CPPFLAGS"))
-        var("cflags", cfg("CFLAGS"))
-        var("ldflags", cfg("LDFLAGS"))
-        var("ldpath", cfg("LDPATH"))
-        var("ldlibs", cfg("LDLIBS"))
-
-        emit(f"""
-build config.ninja: regenerate force
-  args = {shlex.join(argv).replace("$", "$$")}""")
-
-        use = run("misc/getuse", "openssl", "x11", "gl1", "openal", *args.uses).split()
-
-        set_gfx_backend(use)
-        set_crt_backend(use)
-        set_win_backend(use)
-        set_aud_backend(use)
+        config.restore()
+    else:
+        config.save(Generator(argv).generate())
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main(sys.argv[1:])
+    except ConfigError as err:
+        print(f"{sys.argv[0]}: {err}", file=sys.stderr)
+        sys.exit(1)
