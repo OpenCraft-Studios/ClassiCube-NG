@@ -1,0 +1,55 @@
+# ─── Toolchain paths ────────────────────────────────────────────────────────
+ndk       = /opt/android-sdk-linux/ndk/25.2.9519653
+toolchain = $ndk/toolchains/llvm/prebuilt/linux-x86_64/bin
+sdk       = /opt/android-sdk-linux/platforms/android-34
+
+apkdir    = $builddir/apk
+arm64_dir = $apkdir/lib/arm64-v8a
+
+
+include build.ninja
+
+
+# ─── Utilities ──────────────────────────────────────────────────────────────
+tools     = build-tools
+aapt      = $tools/aapt
+zipalign  = $tools/zipalign
+apksigner = $tools/apksigner
+
+
+# ─── Sources ────────────────────────────────────────────────────────────────
+src = misc/android/app/src/main/java/com/classicube
+
+manifest = misc/android/app/src/main/AndroidManifest.xml
+resdir   = misc/android/app/src/main/res
+
+
+# ─── Rules ──────────────────────────────────────────────────────────────────
+rule dx
+  command = rm -rf $classes && mkdir -p $classes && javac $jflags -d $classes $in && $tools/dx --dex --output=$out $classes
+  description = ${YELLOW}  Generating ${RESET}$out
+
+rule aapt-package
+  command = $aapt package -f -M $manifest -S $resdir -F $out -I $sdk/android.jar
+  description = ${MAGENTA}   Packaging ${RESET}$out
+
+rule aapt-add
+  command = cp $in $out && root=$$PWD && cd $apkdir && $$root/$aapt add -f $$root/$out $files
+  description = ${MAGENTA}    Bundling ${RESET}$out
+
+
+# ─── Build ──────────────────────────────────────────────────────────────────
+build $arm64_dir/libclassicube.so: copy OpenCraft
+
+
+build $apkdir/classes.dex: dx $src/CCFileProvider.java $src/CCMotionListener.java $src/CCView.java $src/MainActivity.java
+  jflags  = -classpath $sdk/android.jar --release 8
+  classes = $builddir/obj
+
+
+build OpenCraft-empty.apk: aapt-package | $manifest $resdir
+build OpenCraft.apk:       aapt-add OpenCraft-empty.apk | $apkdir/classes.dex $arm64_dir/libclassicube.so
+  files = classes.dex lib/arm64-v8a/libclassicube.so
+
+
+default OpenCraft.apk

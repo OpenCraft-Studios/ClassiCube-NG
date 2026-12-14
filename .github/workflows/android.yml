@@ -1,0 +1,96 @@
+name: Android 4.4
+
+on: [workflow_call]
+
+jobs:
+  build:
+    timeout-minutes: 4
+    runs-on: ubuntu-latest
+    environment: nightly
+    container:
+      image: ghcr.io/saschpe/android-ndk:34-jdk17.0.8_7-ndk25.2.9519653-cmake3.22.1
+
+    steps:
+      - name: Fetch OpenCraft source code
+        uses: actions/checkout@v7
+
+      - name: Install prerequisites
+        env:
+          BUILD_TOOLS_URL: https://github.com/OpenCraft-Studios/OpenCraft-Studios.github.io/releases/download/tools-v1/build-tools.tzst
+        run: |
+          apt-get update -yq
+          apt-get install -yq --no-install-recommends ninja-build libarchive-tools
+          curl -fsSL '${{ env.BUILD_TOOLS_URL }}' | bsdtar -xf -
+
+      - name: Generate configuration automatically
+        shell: bash
+        run: |
+          # I'll try to move this to ./configure as soon as possible
+          cat << CONFIG_END > config.ninja
+
+          builddir = build
+          version  = ${GITHUB_SHA::7}
+          cc       = \$toolchain/aarch64-linux-android21-clang
+          cppflags = -DCC_BUILD_MANUAL
+          # variable fuseld is not set.
+          cflags   = -fPIC -O2 -fvisibility=hidden -funwind-tables -fno-math-errno -fno-ident -Wno-unknown-warning-option
+          ldflags = -shared -rdynamic -s
+          # variable ldpath is not set.
+          ldlibs  = -lGLESv2 -lEGL -lm -llog -ldl
+
+          ## -> sles
+          AUDUSE   = sles
+          AUDMACRO = CC_AUD_BACKEND_OPENSLES
+          cppflags = \$cppflags -DCC_AUD_BACKEND=\$AUDMACRO -DCC_BUILD_OPENSLES
+
+          ## -> gles2
+          GFXUSE   = gl2
+          GFXMACRO = CC_GFX_BACKEND_GL2
+          cppflags = \$cppflags -DCC_GFX_BACKEND=\$GFXMACRO -DCC_BUILD_GLES
+
+          ## -> android
+          CRTUSE   = android
+          CRTMACRO = CC_CRT_BACKEND_ANDROID
+          cppflags = \$cppflags -DCC_CRT_BACKEND=\$CRTMACRO -DCC_SSL_BACKEND=CC_SSL_BACKEND_BEARSSL
+
+          ## -> android
+          WINUSE   = android
+          WINMACRO = CC_WIN_BACKEND_ANDROID
+          cppflags = \$cppflags -DCC_WIN_BACKEND=\$WINMACRO -DCC_BUILD_EGL -DCC_BUILD_TOUCH -DCC_BUILD_ANDROID -DCC_BUILD_MOBILE -DCC_BUILD_POSIX
+
+          CONFIG_END
+
+      - name: Compile
+        shell: bash
+        run: |
+          NINJA_STATUS="" ninja -f misc/android/build.ninja OpenCraft.apk
+
+      - name: Get keystore and calculate hash
+        id: keystore
+        run: |
+          echo -n '${{ secrets.ANDROID_KEYSTORE_B64 }}' | base64 -d > AuthenticOpenCraftStudios.p12
+          echo "HASH=$(sha256sum AuthenticOpenCraftStudios.p12 | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger security alert
+        if: steps.keystore.outputs.HASH != 'f1565e95b9148abcae467ef26c3633c10bb8fa5cd18b6beea6332ae35d2374c3'
+        run: |
+          echo "::error::Security alert: Keystore hash mismatch: ${{ steps.keystore.outputs.HASH }}"
+          ls -lh AuthenticOpenCraftStudios.p12
+
+          echo "Keystore binary dump:"
+          $(command -v xxd || command -v hexdump || command -v base64) AuthenticOpenCraftStudios.p12
+          exit 1
+
+      - name: Sign APK
+        run: |
+          build-tools/zipalign -p -f 4 OpenCraft.apk OpenCraft.aligned.apk
+          build-tools/apksigner sign \
+            --ks AuthenticOpenCraftStudios.p12 --ks-type PKCS12 --ks-pass pass:Morphe \
+            --out OpenCraft-arm64.apk OpenCraft.aligned.apk
+
+      - name: 📦 Upload binaries
+        uses: actions/upload-artifact@v7
+        with:
+          path: OpenCraft-arm64.apk
+          name: OpenCraft-arm64.apk
+          archive: false
