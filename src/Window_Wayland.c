@@ -1,10 +1,15 @@
-#include <Core.h>
-#if CC_WIN_BACKEND == CC_WIN_BACKEND_WAYLAND
+// Copyright (c) 2027, OpenCraft Studios
+// SPDX-License-Identifier: BSD-3-Clause
+#include <Window.h>
+#if CC_WIN_BACKEND != CC_WIN_BACKEND_WAYLAND && !defined(_CLANGD)
+#error IWYU: Do not compile me unless you forgot to add the flag
+#endif
 
 // https://gaultier.github.io/blog/wayland_from_scratch.html
 // https://wayland.freedesktop.org/docs/book/Protocol.html#wire-format
-
 #define CC_BUILD_EGL
+
+#include <Core.h>
 #include "_WindowBase.h"
 #include "String_.h"
 #include "Funcs.h"
@@ -457,4 +462,3 @@ void Window_DisableRawMouse(void) {
 	DefaultDisableRawMouse();
 	// TODO
 }
-#endif

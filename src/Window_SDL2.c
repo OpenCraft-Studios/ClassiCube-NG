@@ -1,3 +1,5 @@
+// Copyright (c) 2027, OpenCraft Studios
+// SPDX-License-Identifier: BSD-3-Clause
 #include <Window.h>
 #if CC_WIN_BACKEND != CC_WIN_BACKEND_SDL2 && !defined(_CLANGD)
 #error IWYU: Do not compile me unless you forgot to add the flag
