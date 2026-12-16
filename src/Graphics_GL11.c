@@ -1,6 +1,11 @@
 #define CC_SCRATCH_VBS_ARE_DYNAMIC
+
+#include <Graphics.h>
+#if CC_GFX_BACKEND != CC_GFX_BACKEND_GL11 && !defined(_CLANGD)
+#error IWYU: Do not compile me unless you forgot to add the flag
+#endif
+
 #include <Core.h>
-#if CC_GFX_BACKEND == CC_GFX_BACKEND_GL11
 #include "_GraphicsBase.h"
 #include <Errors.h>
 #include <Window.h>
@@ -338,4 +343,3 @@ void Gfx_GetApiInfo(cc_string* info) {
 	String_Format1(info, "-- Using OpenGL (%i bit) --\n", &pointerSize);
 	GetGLApiInfo(info);
 }
-#endif
