@@ -41,6 +41,7 @@ typedef uintptr_t cc_uintptr;
 	#define CC_HAS_MISC
 
 #elif __GNUC__
+	
 	#ifndef CC_INLINE
 		#define CC_INLINE inline
 		#define CC_NOINLINE __attribute__((noinline))
@@ -229,7 +230,7 @@ typedef bool cc_bool;
 	#define CC_BUILD_NOMUSIC
 	#define CC_BUILD_NOSOUNDS
 	#define CC_BUILD_FPU CC_FPU_MODE_MINIMAL
-	#undef  CC_BUILD_RESOURCES
+	#define CC_BUILD_NOLAUNCHER
 	#undef  CC_BUILD_ADVLIGHTING
 	#undef  CC_BUILD_NETWORKING
 	#undef  CC_BUILD_FILESYSTEM
@@ -363,8 +364,8 @@ typedef bool cc_bool;
 	#define CC_BUILD_NOMUSIC
 	#define CC_BUILD_MINFILES
 	#define CC_BUILD_COOPTHREADED
+	#define CC_BUILD_NOLAUNCHER
 	#undef  CC_BUILD_FREETYPE
-	#undef  CC_BUILD_RESOURCES
 	#undef  CC_BUILD_PLUGINS
 	#define DEFAULT_GFX_BACKEND CC_GFX_BACKEND_GL2
 	#define CC_DISABLE_LAUNCHER
@@ -454,7 +455,7 @@ typedef bool cc_bool;
 	#define CC_BUILD_NOSOUNDS
 	#define CC_BUILD_MAXSTACK (8 * 1024) /* TODO verify */
 	#define CC_BUILD_FPU_MODE CC_FPU_MODE_MINIMAL
-	#undef  CC_BUILD_RESOURCES
+	#define CC_BUILD_NOLAUNCHER
 	#undef  CC_BUILD_NETWORKING
 	#undef  CC_BUILD_ADVLIGHTING
 	#undef  CC_BUILD_FILESYSTEM
@@ -548,7 +549,7 @@ typedef bool cc_bool;
 	#define CC_BUILD_NOSOUNDS
 	#define CC_BUILD_MAXSTACK (64 * 1024)
 	#define CC_BUILD_FPU_MODE CC_FPU_MODE_MINIMAL
-	#undef  CC_BUILD_RESOURCES
+	#define CC_BUILD_NOLAUNCHER
 	#undef  CC_BUILD_NETWORKING
 	#undef  CC_BUILD_ADVLIGHTING
 	#undef  CC_BUILD_FILESYSTEM

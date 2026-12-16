@@ -432,7 +432,7 @@ static void Gfx_RestoreState(void) {
 }
 
 cc_bool Gfx_WarnIfNecessary(void) {
-	cc_string renderer = String_FromReadonly((const char*)_glGetString(GL_RENDERER));
+	cc_string renderer = String_FromCStr((const char*)_glGetString(GL_RENDERER));
 
 	if (String_ContainsConst(&renderer, "llvmpipe")) {
 		Chat_AddRaw("&cSoftware rendering is being used, performance will greatly suffer.");
@@ -569,9 +569,8 @@ static void gl10_updTexture(GfxResourceID id, int x, int y, struct Bitmap* part,
 	/* R,G,B,A byte order regardless of system endian */
 	for (y = 0; y < height; y++, s += rowWidth)
 	{
-		for (x = 0; x < width; x++, d += 4)
-    	{
-    	    BitmapCol col = s[x];
+		for (x = 0; x < width; x++, d += 4) {
+	    		BitmapCol col = s[x];
 			d[0] = BitmapCol_R(col);
 			d[1] = BitmapCol_G(col);
 			d[2] = BitmapCol_B(col);
@@ -696,11 +695,11 @@ static void GLBackend_Init(void) {
 #if defined CC_BUILD_SYMBIAN
 	static const cc_string bgra_ext = String_FromConst("EXT_texture_format_BGRA8888");
 	static const cc_string bgra_sym = String_FromConst("GL_IMG_texture_format_BGRA8888");
-	cc_string extensions = String_FromReadonly((const char*)_glGetString(GL_EXTENSIONS));
+	cc_string extensions = String_FromCStr((const char*)_glGetString(GL_EXTENSIONS));
 
 	cc_bool has_ext_bgra = String_CaselessContains(&extensions, &bgra_ext);
 	cc_bool has_sym_bgra = String_CaselessContains(&extensions, &bgra_sym);
-
+	
 	_glGenBuffers    = glGenBuffers;
 	_glDeleteBuffers = glDeleteBuffers;
 	_glBindBuffer    = glBindBuffer;
@@ -741,3 +740,4 @@ static void GLBackend_Init(void) {
 #endif
 }
 #endif
+
