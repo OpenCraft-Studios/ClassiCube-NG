@@ -1,6 +1,11 @@
+
 #define CC_SCRATCH_VBS_ARE_DYNAMIC
+#include <Graphics.h>
+#if CC_GFX_BACKEND != CC_GFX_BACKEND_D3D11 && !defined(_CLANGD)
+#error IWYU: Do not compile me unless you forgot to add the flag
+#endif
+
 #include <Core.h>
-#if CC_GFX_BACKEND == CC_GFX_BACKEND_D3D11
 #include "_GraphicsBase.h"
 #include <Errors.h>
 #include <Window.h>
@@ -1299,4 +1304,3 @@ static void FreePipeline(void) {
 	//  https://www.gamedev.net/forums/topic/659651-dxgi-leak-warnings/5172345/
 	ID3D11DeviceContext_Flush(context);
 }
-#endif

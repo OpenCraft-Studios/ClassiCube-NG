@@ -3,8 +3,12 @@
 #define GLES_SILENCE_DEPRECATION
 #define CC_SCRATCH_VBS_ARE_DYNAMIC
 
+#include <Graphics.h>
+#if CC_GFX_BACKEND != CC_GFX_BACKEND_GL1 && !defined(_CLANGD)
+#error IWYU: Do not compile me unless you forgot to add the flag
+#endif
+
 #include <Core.h>
-#if CC_GFX_BACKEND == CC_GFX_BACKEND_GL1
 #include "_GraphicsBase.h"
 #include <Errors.h>
 #include <Window.h>
@@ -739,5 +743,3 @@ static void GLBackend_Init(void) {
 	}
 #endif
 }
-#endif
-

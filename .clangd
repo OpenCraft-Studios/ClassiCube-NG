@@ -10,6 +10,7 @@ Diagnostics:
   Suppress:
     - "-Wunused-macros"
     - "-Wunsafe-buffer-usage"
+    - "-Wdeclaration-after-statement"
 
   UnusedIncludes: Strict
   MissingIncludes: Strict

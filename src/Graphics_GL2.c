@@ -3,8 +3,12 @@
 #define GLES_SILENCE_DEPRECATION
 #define CC_SCRATCH_VBS_ARE_DYNAMIC
 
+#include <Graphics.h>
+#if CC_GFX_BACKEND != CC_GFX_BACKEND_GL2 && !defined(_CLANGD)
+#error IWYU: Do not compile me unless you forgot to add the flag
+#endif
+
 #include <Core.h>
-#if CC_GFX_BACKEND == CC_GFX_BACKEND_GL2
 #include "_GraphicsBase.h"
 #include <Errors.h>
 #include <Window.h>
@@ -724,4 +728,3 @@ void Gfx_DrawIndexedTris_T2fC4b(int verticesCount, int startVertex, DrawHints hi
 		glDrawElements(GL_TRIANGLES, ICOUNT(verticesCount), GL_UNSIGNED_SHORT, uint_to_ptr(startVertex * 3));
 	}
 }
-#endif
