@@ -5,25 +5,25 @@
 [attr]excluded  export-ignore
 
 # Default: automatic text/binary detection
-* text=auto
+* text=auto eol=lf
 
 # Source code, scripts and documentation (LF)
-*.[ch]          lf linguist-language=C
-*.cc            lf
-*.cpp           lf
-*.hpp           lf
-*.sh            lf
-*.yml           lf
-*.yaml          lf
-*.json          lf
-*.md            lf diff=markdown
-*.s             lf linguist-language=Assembly
-*.v.pica        lf linguist-language=Assembly
-Makefile        lf
-.editorconfig   lf excluded
-.gitattributes  lf merge=union excluded
-.gitignore      lf merge=union excluded
-.clangd         lf merge=union excluded linguist-language=YAML
+*.[ch]          linguist-language=C
+*.cc
+*.cpp
+*.hpp
+*.sh
+*.yml
+*.yaml
+*.json
+*.md            diff=markdown
+*.s             linguist-language=Assembly
+*.v.pica        linguist-language=Assembly
+Makefile
+.editorconfig   excluded
+.gitattributes  merge=union excluded
+.gitignore      merge=union excluded
+.clangd         merge=union excluded linguist-language=YAML
 
 # Windows scripts (CRLF)
 *.bat           text eol=crlf
@@ -64,4 +64,4 @@ LICENSE         docs
 .github/README.md docs
 
 # Source archives
-.github/**      excluded
+.github/**      excluded merge=ours

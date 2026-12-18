@@ -191,7 +191,7 @@ static void LogUnhandled(NSString* str) {
 	const char* src = [str UTF8String];
 	if (!src) return;
 
-	cc_string msg = String_FromReadonly(src);
+	cc_string msg = String_FromCStr(src);
 	Platform_Log(msg.buffer, msg.length);
 	Logger_Log(&msg);
 }
@@ -450,14 +450,14 @@ int Window_GetWindowState(void) {
 }
 
 int Window_IsObscured(void) {
-    if (!canCheckOcclusion)
-        return [winHandle isMiniaturized];
+	if (!canCheckOcclusion)
+		return [winHandle isMiniaturized];
 
-    // covers both minimised and hidden behind another window
-    cc_uintptr flags = (cc_uintptr)[winHandle performSelector:@selector(occlusionState)];
-    return !(flags & _NSWindowOcclusionStateVisible);
-    //int flags = (int)[winHandle occlusionState];
-    //return !(flags & _NSWindowOcclusionStateVisible);
+	// covers both minimised and hidden behind another window
+	cc_uintptr flags = (cc_uintptr)[winHandle performSelector:@selector(occlusionState)];
+	return !(flags & _NSWindowOcclusionStateVisible);
+	//int flags = (int)[winHandle occlusionState];
+	//return !(flags & _NSWindowOcclusionStateVisible);
 }
 
 void Window_Show(void) {
@@ -663,31 +663,31 @@ void ShowDialogCore(const char* title, const char* msg) {
 }
 
 static NSMutableArray* GetOpenSaveFilters(const char* const* filters) {
-    NSMutableArray* types = [NSMutableArray array];
-    int i;
+	NSMutableArray* types = [NSMutableArray array];
+	int i;
 
-    for (i = 0; filters[i]; i++)
-    {
-        NSString* filter = [NSString stringWithUTF8String:filters[i]];
-        filter = [filter substringFromIndex:1];
-        [types addObject:filter];
-    }
-    return types;
+	for (i = 0; filters[i]; i++)
+	{
+		NSString* filter = [NSString stringWithUTF8String:filters[i]];
+		filter = [filter substringFromIndex:1];
+		[types addObject:filter];
+	}
+	return types;
 }
 
 static void OpenSaveDoCallback(NSURL* url, FileDialogCallback callback) {
-    NSString* str;
-    const char* src;
-    int len;
+	NSString* str;
+	const char* src;
+	int len;
 
-    str = [url path];
-    src = [str UTF8String];
-    len = String_Length(src);
+	str = [url path];
+	src = [str UTF8String];
+	len = String_Length(src);
 
-    cc_string path; char pathBuffer[NATIVE_STR_LEN];
-    String_InitArray(path, pathBuffer);
-    String_AppendUtf8(&path, src, len);
-    callback(&path);
+	cc_string path; char pathBuffer[NATIVE_STR_LEN];
+	String_InitArray(path, pathBuffer);
+	String_AppendUtf8(&path, src, len);
+	callback(&path);
 }
 
 cc_result Window_SaveFileDialog(const struct SaveFileDialogArgs* args) {
@@ -695,32 +695,32 @@ cc_result Window_SaveFileDialog(const struct SaveFileDialogArgs* args) {
 
 	// TODO: Use args->defaultName, but only macOS 10.6
 
-    NSMutableArray* types = GetOpenSaveFilters(args->filters);
-    [dlg setAllowedFileTypes:types];
+	NSMutableArray* types = GetOpenSaveFilters(args->filters);
+	[dlg setAllowedFileTypes:types];
 	if ([dlg runModal] != _NSOKButton) return 0;
 
 	NSURL* file = [dlg URL];
-    if (file) OpenSaveDoCallback(file, args->Callback);
- 	return 0;
+	if (file) OpenSaveDoCallback(file, args->Callback);
+	return 0;
 }
 
 cc_result Window_OpenFileDialog(const struct OpenFileDialogArgs* args) {
-    NSOpenPanel* dlg = [NSOpenPanel openPanel];
+	NSOpenPanel* dlg = [NSOpenPanel openPanel];
 
-    NSMutableArray* types = GetOpenSaveFilters(args->filters);
-    [dlg setCanChooseFiles: YES];
-    if ([dlg runModalForTypes:types] != _NSOKButton) return 0;
-    // unfortunately below code doesn't work when linked against SDK < 10.6
-    //   https://developer.apple.com/documentation/appkit/nssavepanel/1534419-allowedfiletypes
-    // [dlg setAllowedFileTypes:types];
-    // if ([dlg runModal] != _NSOKButton) return 0;
+	NSMutableArray* types = GetOpenSaveFilters(args->filters);
+	[dlg setCanChooseFiles: YES];
+	if ([dlg runModalForTypes:types] != _NSOKButton) return 0;
+	// unfortunately below code doesn't work when linked against SDK < 10.6
+	//   https://developer.apple.com/documentation/appkit/nssavepanel/1534419-allowedfiletypes
+	// [dlg setAllowedFileTypes:types];
+	// if ([dlg runModal] != _NSOKButton) return 0;
 
-    NSArray* files = [dlg URLs];
-    if ([files count] < 1) return 0;
+	NSArray* files = [dlg URLs];
+	if ([files count] < 1) return 0;
 
-    NSURL* file = [files objectAtIndex:0];
-    OpenSaveDoCallback(file, args->Callback);
-    return 0;
+	NSURL* file = [files objectAtIndex:0];
+	OpenSaveDoCallback(file, args->Callback);
+	return 0;
 }
 
 
@@ -947,7 +947,7 @@ void GLContext_GetApiInfo(cc_string* info) {
 cc_result Window_EnterFullscreen(void) {
 	if (SupportsModernFullscreen()) {
 		//[winHandle toggleFullScreen:appHandle];
-        [winHandle performSelector:@selector(toggleFullScreen:) withObject:appHandle];
+		[winHandle performSelector:@selector(toggleFullScreen:) withObject:appHandle];
 		return 0;
 	}
 
@@ -986,7 +986,7 @@ cc_result Window_EnterFullscreen(void) {
 cc_result Window_ExitFullscreen(void) {
 	if (SupportsModernFullscreen()) {
 		//[winHandle toggleFullScreen:appHandle];
-        [winHandle performSelector:@selector(toggleFullScreen:) withObject:appHandle];
+		[winHandle performSelector:@selector(toggleFullScreen:) withObject:appHandle];
 		return 0;
 	}
 
