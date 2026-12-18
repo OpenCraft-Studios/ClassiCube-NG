@@ -5,7 +5,6 @@ build $builddir/Block.o: cc src/Block.c
 build $builddir/BlockPhysics.o: cc src/BlockPhysics.c
 build $builddir/Builder.o: cc src/Builder.c
 build $builddir/Camera.o: cc src/Camera.c
-build $builddir/Certs.o: cc src/Certs.c
 build $builddir/Chat.o: cc src/Chat.c
 build $builddir/Commands.o: cc src/Commands.c
 build $builddir/Deflate.o: cc src/Deflate.c
@@ -91,7 +90,6 @@ build $builddir/core.a: thin-ar $
   $builddir/BlockPhysics.o $
   $builddir/Builder.o $
   $builddir/Camera.o $
-  $builddir/Certs.o $
   $builddir/Chat.o $
   $builddir/Commands.o $
   $builddir/Deflate.o $

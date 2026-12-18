@@ -1,0 +1,4 @@
+build $builddir/Certs_android.o:   cc src/Certs_Android.c
+build $builddir/Certs_openssl.o:   cc src/Certs_OpenSSL.c
+build $builddir/Certs_applesec.o:  cc src/Certs_Apple.c
+build $builddir/Certs_wincrypto.o: cc src/Certs_WinCrypto.c
