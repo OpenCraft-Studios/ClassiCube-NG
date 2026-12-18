@@ -6,6 +6,7 @@ CYAN     = [1;96m
 MAGENTA  = [1;95m
 YELLOW   = [1;93m
 DIM      = [2m
+BLUE     = [1;94m
 
 rule cc
   command         = $cc -pipe $cppflags $cflags $includes -MMD -MF $out.d -c $in -o $out
@@ -49,3 +50,7 @@ rule gitignore
 rule nuke
   command         = rm -rf $files
   description     = ${RED}        Nuke ${RESET}$files
+
+rule copy
+  command         = cp $in $out
+  description     = ${BLUE}     Copying ${RESET}$in -> $out
