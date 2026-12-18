@@ -83,7 +83,7 @@ typedef void (*GL_SetupVBRangeFunc)(int startVertex);
 static GL_SetupVBFunc gfx_setupVBFunc;
 static GL_SetupVBRangeFunc gfx_setupVBRangeFunc;
 
-#include "_GLShared.h"
+#include <GLShared.h>
 static void GLBackend_Init(void);
 
 void Gfx_Create(void) {

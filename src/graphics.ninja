@@ -2,12 +2,15 @@
 
 build $builddir/Graphics_d3d11.o:   cc src/Graphics_D3D11.c
 build $builddir/Graphics_d3d9.o:    cc src/Graphics_D3D9.c
-build $builddir/Graphics_gl1.o:     cc src/Graphics_GL1.c
-build $builddir/Graphics_gl11.o:    cc src/Graphics_GL11.c
-build $builddir/Graphics_gl2.o:     cc src/Graphics_GL2.c
 build $builddir/Graphics_softfp.o:  cc src/Graphics_SoftFP.c
 build $builddir/Graphics_softgpu.o: cc src/Graphics_SoftGPU.c
 build $builddir/Graphics_softmin.o: cc src/Graphics_SoftMin.c
+build $builddir/Graphics_gl1.o:     cc src/Graphics_GL1.c
+  includes = -Imisc/opengl $includes
+build $builddir/Graphics_gl11.o:    cc src/Graphics_GL11.c
+  includes = -Imisc/opengl $includes
+build $builddir/Graphics_gl2.o:     cc src/Graphics_GL2.c
+  includes = -Imisc/opengl $includes
 
 ## Platform specific APIs
 
