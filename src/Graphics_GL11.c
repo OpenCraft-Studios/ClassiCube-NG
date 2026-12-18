@@ -25,7 +25,7 @@ static void* dynamicListData;
 static cc_uint16 gl_indices[GFX_MAX_INDICES];
 
 #include "../misc/opengl/GL1Macros.h"
-#include "_GLShared.h"
+#include <GLShared.h>
 
 typedef void (*GL_SetupVBFunc)(void);
 typedef void (*GL_SetupVBRangeFunc)(int startVertex);

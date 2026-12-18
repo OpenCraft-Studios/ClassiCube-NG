@@ -41,7 +41,7 @@ static cc_uint16 gl_indices[GFX_MAX_INDICES];
 #define GL_INDICES
 #endif
 
-#include "_GLShared.h"
+#include <GLShared.h>
 static void GLBackend_Init(void);
 
 static GfxResourceID white_square;
