@@ -5,7 +5,7 @@
 [attr]excluded  export-ignore
 
 # Default: automatic text/binary detection
-* text=auto
+* text=auto eol=lf
 
 # Source code, scripts and documentation (LF)
 *.[ch]          lf linguist-language=C
@@ -64,4 +64,5 @@ LICENSE         docs
 .github/README.md docs
 
 # Source archives
-.github/**      excluded
+.github/**      excluded merge=ours
+
