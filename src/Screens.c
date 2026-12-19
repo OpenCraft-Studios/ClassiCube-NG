@@ -105,28 +105,28 @@ static void HUDScreen_RemakeLine1(struct HUDScreen* s) {
 	fps = s->accumulator == 0 ? 1 : (int)(s->frames / s->accumulator);
 
 	if (Gfx.ReducedPerfMode || (Gfx.ReducedPerfModeCooldown > 0)) {
-		String_AppendConst(&status, "(low perf mode), ");
+		String_Format1(&status, "&c\n &4[&cOpenCraft&4] -%s- &e(low perf mode), ", &Game_Username);
 		Gfx.ReducedPerfModeCooldown--;
 	} else if (fps == 0) {
 		/* Running at less than 1 FPS.. */
 		real_fps = s->frames / s->accumulator;
-		String_Format1(&status, "%f1 fps, ", &real_fps);
+		String_Format2(&status, "&c\n &4[&cOpenCraft&4] -%s- &a%f fps, ", &Game_Username, &real_fps);
 	} else {
-		String_Format1(&status, "%i fps, ", &fps);
+		String_Format2(&status, "&c\n &4[&cOpenCraft&4] -%s- &a%i fps, ", &Game_Username, &fps);
 	}
 
 	if (Game_ClassicMode) {
-		String_Format1(&status, "%i chunk updates", &Game.ChunkUpdates);
+		String_Format1(&status, "&d%i chunk updates", &Game.ChunkUpdates);
 	} else {
 		if (Game.ChunkUpdates) {
-			String_Format1(&status, "%i chunks/s, ", &Game.ChunkUpdates);
+			String_Format1(&status, "&b%i chunks/s, ", &Game.ChunkUpdates);
 		}
 
 		indices = ICOUNT(Game_Vertices);
-		String_Format1(&status, "%i vertices", &indices);
+		String_Format1(&status, "&b%i vertices", &indices);
 
 		ping = Ping_AveragePingMS();
-		if (ping) String_Format1(&status, ", ping %i ms", &ping);
+		if (ping) String_Format1(&status, ", &aping %i ms", &ping);
 	}
 	TextWidget_Set(&s->line1, &status, &s->font);
 	s->dirty = true;
@@ -190,7 +190,7 @@ static void HUDScreen_RemakeLine2(struct HUDScreen* s) {
 	}
 
 	if (hacks->Flying) String_AppendConst(&status, "Fly ON   ");
-	if (speed)         String_Format1(&status, "Speed %f1x   ", &speed);
+	if (speed)         String_Format1(&status, "&bSpeed %f1x   ", &speed);
 	if (hacks->Noclip) String_AppendConst(&status, "Noclip ON   ");
 
 	TextWidget_Set(&s->line2, &status, &s->font);
@@ -210,7 +210,7 @@ static void HUDScreen_ContextLost(void* screen) {
 
 static void HUDScreen_ContextRecreated(void* screen) {
 	static const cc_string chars  = String_FromConst("0123456789-, ()");
-	static const cc_string prefix = String_FromConst("Position: ");
+	static const cc_string prefix = String_FromConst("&ePosition: ");
 
 	struct HUDScreen* s = (struct HUDScreen*)screen;
 	Screen_UpdateVb(s);
