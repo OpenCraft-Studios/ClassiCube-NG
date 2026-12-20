@@ -1,6 +1,10 @@
+// Copyright (c) 2027, OpenCraft Studios
+// SPDX-License-Identifier: BSD-3-Clause
 #define CC_SCRATCH_VBS_ARE_DYNAMIC
-#include "Core.h"
-#if CC_GFX_BACKEND == CC_GFX_BACKEND_VULKAN
+#define CC_GFX_BACKEND CC_GFX_BACKEND_VULKAN
+
+#include <Graphics.h>
+#include <Core.h>
 #include "_GraphicsBase.h"
 #include "Errors.h"
 #include "Window.h"
@@ -2330,4 +2334,3 @@ void Gfx_GetApiInfo(cc_string* info) {
 	String_Format1(info, "Graphics memory: %f2 MB VRAM\n", &vram_);
 	PrintMaxTextureInfo(info);
 }
-#endif

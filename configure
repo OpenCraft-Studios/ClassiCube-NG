@@ -47,6 +47,7 @@ class Extras:
 class Backend:
     kind: str                       # GFX, WIN...
     choices: dict[str, Extras]      # backend name -> extras
+    extend_cppflags: bool = True
 
 
 # --- Levels for --diag and --opt (position = level; level 0 adds nothing) --- #
@@ -104,7 +105,7 @@ BACKENDS = (
         "softgpu":   Extras(),
         "softfp":    Extras(),
         "softmin":   Extras(),
-    }),
+    }, extend_cppflags=False),
     Backend("CRT", {
         "android":   Extras(),
         "applesec":  Extras(),
@@ -288,7 +289,7 @@ class PkgConfig:
 class BackendWriter:
     """Picks a backend from the USE flags and writes its settings."""
 
-    def __init__(self, ninja: NinjaWriter, pkgconfig: PkgConfig):
+    def __init__(self, ninja: NinjaWriter, pkgconfig: PkgConfig, extend_cppflags=True):
         self.ninja = ninja
         self.pkgconfig = pkgconfig
 
@@ -300,7 +301,8 @@ class BackendWriter:
         self.ninja.line(f"\n## -> {choice}")
         self.ninja.var(f"{kind}USE", choice)
         self.ninja.var(f"{kind}MACRO", f"CC_{kind}_BACKEND_{choice.upper()}")
-        self.ninja.append("cppflags", f"-DCC_{kind}_BACKEND=${kind}MACRO")
+        if backend.extend_cppflags:
+            self.ninja.append("cppflags", f"-DCC_{kind}_BACKEND=${kind}MACRO")
 
         if extras.pkgs:
             self.pkgconfig.add(*extras.pkgs)

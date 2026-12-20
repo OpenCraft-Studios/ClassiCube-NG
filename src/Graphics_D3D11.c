@@ -1,9 +1,7 @@
 
 #define CC_SCRATCH_VBS_ARE_DYNAMIC
+#define CC_GFX_BACKEND CC_GFX_BACKEND_D3D11
 #include <Graphics.h>
-#if CC_GFX_BACKEND != CC_GFX_BACKEND_D3D11 && !defined(_CLANGD)
-#error IWYU: Do not compile me unless you forgot to add the flag
-#endif
 
 #include <Core.h>
 #include "_GraphicsBase.h"

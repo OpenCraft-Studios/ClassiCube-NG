@@ -41,7 +41,7 @@ typedef uintptr_t cc_uintptr;
 	#define CC_HAS_MISC
 
 #elif __GNUC__
-	
+
 	#ifndef CC_INLINE
 		#define CC_INLINE inline
 		#define CC_NOINLINE __attribute__((noinline))
@@ -98,18 +98,6 @@ typedef bool cc_bool;
 #define CC_WIN_BACKEND_BEOS     7
 #define CC_WIN_BACKEND_WAYLAND  8
 #define CC_WIN_BACKEND_WIN32CE  9
-
-#define CC_GFX_BACKEND_SOFTGPU   1
-#define CC_GFX_BACKEND_GL1       2
-#define CC_GFX_BACKEND_GL2       3
-#define CC_GFX_BACKEND_D3D9      4
-#define CC_GFX_BACKEND_D3D11     5
-#define CC_GFX_BACKEND_VULKAN    6
-#define CC_GFX_BACKEND_GL11      7
-#define CC_GFX_BACKEND_SOFTMIN   8
-#define CC_GFX_BACKEND_SOFTFP    9
-#define CC_GFX_BACKEND_METAL     10
-#define CC_GFX_BACKEND_IS_GL() (CC_GFX_BACKEND == CC_GFX_BACKEND_GL1 || CC_GFX_BACKEND == CC_GFX_BACKEND_GL2 || CC_GFX_BACKEND == CC_GFX_BACKEND_GL11)
 
 #define CC_SSL_BACKEND_NONE      1
 #define CC_SSL_BACKEND_BEARSSL   2
@@ -586,9 +574,6 @@ typedef bool cc_bool;
 /* Use platform default unless override is provided via command line/makefile/etc */
 #if defined DEFAULT_WIN_BACKEND && !defined CC_WIN_BACKEND
 	#define CC_WIN_BACKEND DEFAULT_WIN_BACKEND
-#endif
-#if defined DEFAULT_GFX_BACKEND && !defined CC_GFX_BACKEND
-	#define CC_GFX_BACKEND DEFAULT_GFX_BACKEND
 #endif
 #if defined DEFAULT_SSL_BACKEND && !defined CC_SSL_BACKEND
 	#define CC_SSL_BACKEND DEFAULT_SSL_BACKEND

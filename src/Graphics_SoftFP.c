@@ -1,12 +1,9 @@
 #define CC_DYNAMIC_VBS_ARE_STATIC
 #define CC_SCRATCH_VBS_ARE_SHARED_DYNAMIC
 #define OVERRIDE_BEGEND2D_FUNCTIONS
+#define CC_GFX_BACKEND CC_GFX_BACKEND_SOFTFP
 
 #include <Graphics.h>
-#if CC_GFX_BACKEND != CC_GFX_BACKEND_SOFTFP && !defined(_CLANGD)
-#error IWYU: Do not compile me unless you forgot to add the flag
-#endif
-
 #include <Core.h>
 #include "_GraphicsBase.h"
 #include <Errors.h>

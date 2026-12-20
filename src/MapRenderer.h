@@ -43,6 +43,7 @@ struct ChunkPartInfo {
 #define CHUNK_FLAGS_ANY_PARTS (CHUNK_FLAG_NORM_PARTS | CHUNK_FLAG_TRNS_PARTS)
 
 /* Describes data necessary for rendering a chunk. */
+#include <Graphics.h>
 struct ChunkInfo {
 	cc_uint16 centreX, centreY, centreZ; /* Centre coordinates of the chunk */
 	cc_uint8 flags;     /* General flags about the chunk */

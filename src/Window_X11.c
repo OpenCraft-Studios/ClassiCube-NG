@@ -391,6 +391,7 @@ static void SetupWindow(Window win, int width, int height) {
 					protos, Array_Elems(protos));
 }
 
+#include <Graphics.h>
 static void DoCreateWindow(int width, int height, int _2d) {
 	int supported;
 	Window focus, win;
