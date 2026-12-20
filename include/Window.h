@@ -2,6 +2,17 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #pragma once
 #include <Core.h>
+
+#define CC_WIN_BACKEND_TERMINAL 1
+#define CC_WIN_BACKEND_SDL2     2
+#define CC_WIN_BACKEND_SDL3     3
+#define CC_WIN_BACKEND_X11      4
+#define CC_WIN_BACKEND_WIN32    5
+#define CC_WIN_BACKEND_COCOA    6
+#define CC_WIN_BACKEND_BEOS     7
+#define CC_WIN_BACKEND_WAYLAND  8
+#define CC_WIN_BACKEND_WIN32CE  9
+
 CC_BEGIN_HEADER
 
 struct Bitmap;

@@ -89,16 +89,6 @@ typedef cc_uint16 cc_unichar;
 typedef bool cc_bool;
 #include <stddef.h>
 
-#define CC_WIN_BACKEND_TERMINAL 1
-#define CC_WIN_BACKEND_SDL2     2
-#define CC_WIN_BACKEND_SDL3     3
-#define CC_WIN_BACKEND_X11      4
-#define CC_WIN_BACKEND_WIN32    5
-#define CC_WIN_BACKEND_COCOA    6
-#define CC_WIN_BACKEND_BEOS     7
-#define CC_WIN_BACKEND_WAYLAND  8
-#define CC_WIN_BACKEND_WIN32CE  9
-
 #define CC_SSL_BACKEND_NONE      1
 #define CC_SSL_BACKEND_BEARSSL   2
 
@@ -572,9 +562,6 @@ typedef bool cc_bool;
 #endif
 
 /* Use platform default unless override is provided via command line/makefile/etc */
-#if defined DEFAULT_WIN_BACKEND && !defined CC_WIN_BACKEND
-	#define CC_WIN_BACKEND DEFAULT_WIN_BACKEND
-#endif
 #if defined DEFAULT_SSL_BACKEND && !defined CC_SSL_BACKEND
 	#define CC_SSL_BACKEND DEFAULT_SSL_BACKEND
 #endif

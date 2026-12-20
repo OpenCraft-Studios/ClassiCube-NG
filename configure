@@ -118,7 +118,7 @@ BACKENDS = (
         "sdl2":      Extras(ldlibs="-lSDL2"),
         "sdl3":      Extras(pkgs=("sdl3",)),
         "win32":     Extras(cppflags="-DUNICODE", ldflags="-mwindows"),
-    }),
+    }, extend_cppflags=False),
     Backend("AUD", {
         "openal":    Extras(),
         "sles":      Extras(),

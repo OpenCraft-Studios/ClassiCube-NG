@@ -1,13 +1,12 @@
 // Copyright (c) 2027, OpenCraft Studios
 // SPDX-License-Identifier: BSD-3-Clause
-#include <Window.h>
-#if CC_WIN_BACKEND != CC_WIN_BACKEND_WIN32 && !defined(_CLANGD)
-#error IWYU: Do not compile me unless you forgot to add the flag
-#endif
 
 // Copyright (c) 2006 - 2009 the Open Toolkit library.
 // SPDX-License-Identifier: MIT
 
+#define CC_WIN_BACKEND CC_WIN_BACKEND_WIN32
+
+#include <Window.h>
 #include <Core.h>
 #include "_WindowBase.h"
 #include "String_.h"

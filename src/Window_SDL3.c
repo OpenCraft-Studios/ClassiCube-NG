@@ -1,11 +1,9 @@
 // Copyright (c) 2027, OpenCraft Studios
 // SPDX-License-Identifier: BSD-3-Clause
-#include <Window.h>
-#if CC_WIN_BACKEND != CC_WIN_BACKEND_SDL3 && !defined(_CLANGD)
-#error IWYU: Do not compile me unless you forgot to add the flag
-#endif
-
 #undef CC_BUILD_EGL /* eglCreateWindowSurface can't use an SDL window */
+#define CC_WIN_BACKEND CC_WIN_BACKEND_SDL3
+
+#include <Window.h>
 #include <Core.h>
 #include "_WindowBase.h"
 #include <Graphics.h>

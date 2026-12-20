@@ -1,10 +1,8 @@
 // Copyright (c) 2027, OpenCraft Studios
 // SPDX-License-Identifier: BSD-3-Clause
-#include <Window.h>
-#if CC_WIN_BACKEND != CC_WIN_BACKEND_TERMINAL && !defined(_CLANGD)
-#error IWYU: Do not compile me unless you forgot to add the flag
-#endif
+#define CC_WIN_BACKEND CC_WIN_BACKEND_TERMINAL
 
+#include <Window.h>
 #include <Core.h>
 #include "_WindowBase.h"
 #include "String_.h"
