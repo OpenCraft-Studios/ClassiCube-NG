@@ -248,24 +248,6 @@ static void Calc3DProjection(int dir, struct Matrix* proj) {
 	Gfx.Projection = proj_adj;
 }
 
-void Gfx_Set3DLeft(struct Matrix* proj, struct Matrix* view) {
-	Calc3DProjection(-1, proj);
-	rendering3D = true;
-}
-
-void Gfx_Set3DRight(struct Matrix* proj, struct Matrix* view) {
-	Calc3DProjection(+1, proj);
-
-	if (!createdTopTargetRight) {
-		C3D_RenderTargetSetOutput(&topTargetRight, GFX_TOP, GFX_RIGHT, DISPLAY_TRANSFER_FLAGS);
-		createdTopTargetRight = true;
-	}
-
-	C3D_RenderTargetClear(&topTargetRight, C3D_CLEAR_ALL, clear_color, 0);
-	topTarget = &topTargetRight;
-	C3D_FrameDrawOn(topTarget);
-}
-
 void Gfx_End3D(struct Matrix* proj, struct Matrix* view) {
 	Gfx.Projection = *proj;
 

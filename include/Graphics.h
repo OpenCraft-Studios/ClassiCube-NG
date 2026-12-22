@@ -515,9 +515,6 @@ void Gfx_GetApiInfo(cc_string* info);
 /* NOTE: This may require recreating the context depending on the backend */
 void Gfx_OnWindowResize(void);
 
-/* Anaglyph 3D rendering support */
-void Gfx_Set3DLeft( struct Matrix* proj, struct Matrix* view);
-void Gfx_Set3DRight(struct Matrix* proj, struct Matrix* view);
 void Gfx_End3D(     struct Matrix* proj, struct Matrix* view);
 
 /* Raises ContextLost event and updates state for lost contexts */
