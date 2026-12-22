@@ -30,6 +30,7 @@ static const u8  offset_shbin[]= {
 
 static void GPUBuffers_DeleteUnreferenced(void);
 static void GPUTextures_DeleteUnreferenced(void);
+static void GPUResources_Flush(void);
 
 static cc_uint32 frameCounter1;
 static PackedCol clear_color;
@@ -56,6 +57,7 @@ static struct CCShader shaders[3];
 
 static void Shader_Alloc(struct CCShader* shader, const u8* binData, int binSize) {
 	shader->dvlb = DVLB_ParseFile((u32*)binData, binSize);
+	if (!shader->dvlb) Process_Abort("Failed to parse vertex shader");
 	shaderProgramInit(&shader->program);
 	shaderProgramSetVsh(&shader->program, &shader->dvlb->DVLE[0]);
 }
@@ -109,6 +111,7 @@ static C3D_RenderTarget topTargetRight;
 static C3D_RenderTarget bottomTarget;
 static cc_bool createdTopTargetRight;
 static C3D_RenderTarget* topTarget;
+static C3D_RenderTarget* activeTarget;
 
 static void AllocShaders(void) {
 	Shader_Alloc(&shaders[0], coloured_shbin, sizeof(coloured_shbin));
@@ -198,15 +201,15 @@ void Gfx_Create(void) {
 
 void Gfx_Free(void) {
 	Gfx_FreeState();
-	C3Di_RenderQueueExit();
+	C3Di_RenderQueueWaitDone();
 	gfxSet3D(false);
+
+	// All queued GPU work has completed, so pending resources can be reclaimed.
+	GPUResources_Flush();
+	C3Di_RenderQueueExit();
 
 	// C3D_Fini()
 	// aptUnhook(&hookCookie);
-
-	frameCounter1 += 5;
-	GPUBuffers_DeleteUnreferenced();
-	GPUTextures_DeleteUnreferenced();
 }
 
 cc_bool Gfx_TryRestoreContext(void) { return true; }
@@ -229,7 +232,8 @@ static void Gfx_FreeState(void) {
 }
 
 void Gfx_3DS_SetRenderScreen(enum Screen3DS screen) {
-	C3D_FrameDrawOn(screen == TOP_SCREEN ? topTarget : &bottomTarget);
+	activeTarget = screen == TOP_SCREEN ? topTarget : &bottomTarget;
+	C3D_FrameDrawOn(activeTarget);
 }
 
 
@@ -252,12 +256,15 @@ void Gfx_End3D(struct Matrix* proj, struct Matrix* view) {
 	Gfx.Projection = *proj;
 
 	topTarget = &topTargetLeft;
-	C3D_FrameDrawOn(topTarget);
+	activeTarget = topTarget;
+	C3D_FrameDrawOn(activeTarget);
 }
 
 void Gfx_SetTopRight(void) {
 	topTarget = &topTargetRight;
-	C3D_FrameDrawOn(topTarget);
+	activeTarget = topTarget;
+	rendering3D = true;
+	C3D_FrameDrawOn(activeTarget);
 }
 
 
@@ -285,10 +292,9 @@ static void GPUTexture_Unref(GfxResourceID* resource) {
 
 static void GPUTexture_Free(struct GPUTexture* tex) {
 	void* addr = tex->texture.data;
-	if (addrIsVRAM(addr)) {
-		vramFree(addr);
-	} else {
-		linearFree(addr);
+	if (addr) {
+		if (addrIsVRAM(addr)) vramFree(addr);
+		else linearFree(addr);
 	}
 
 	Mem_Free(tex);
@@ -305,7 +311,7 @@ static void GPUTextures_DeleteUnreferenced(void) {
 	{
 		next = tex->next;
 
-		if (tex->lastFrame + 4 > frameCounter1) {
+		if ((cc_uint32)(frameCounter1 - tex->lastFrame) < 4) {
 			// texture was used within last 4 fames
 			prev = tex;
 		} else {
@@ -405,7 +411,8 @@ static void ToMortonTexture(C3D_Tex* tex, int originX, int originY,
 		Y = (Y - maskY) & maskY;
 		src += rowWidth;
 	}
-	// TODO flush data cache GSPGPU_FlushDataCache
+	// The texture memory is read directly by the GPU. Flush CPU writes before binding.
+	CPU_FlushDataCache(dst, tex->size);
 }
 
 
@@ -415,14 +422,17 @@ GfxResourceID Gfx_AllocTexture(struct Bitmap* bmp, int rowWidth, cc_uint8 flags,
 
 	int can_vram = !(flags & TEXTURE_FLAG_DYNAMIC);
 	bool success = CreateNativeTexture(&tex->texture, bmp->width, bmp->height, can_vram);
-	if (!success) return NULL;
+	if (!success) {
+		Mem_Free(tex);
+		return NULL;
+	}
 
 	ToMortonTexture(&tex->texture, 0, 0, bmp, rowWidth);
-    return tex;
+	return tex;
 }
 
 void Gfx_UpdateTexture(GfxResourceID texId, int x, int y, struct Bitmap* part, int rowWidth, cc_bool mipmaps) {
- 	struct GPUTexture* tex = (struct GPUTexture*)texId;
+	struct GPUTexture* tex = (struct GPUTexture*)texId;
 	ToMortonTexture(&tex->texture, x, y, part, rowWidth);
 }
 
@@ -435,7 +445,7 @@ void Gfx_DisableMipmaps(void) { }
 
 void Gfx_BindTexture(GfxResourceID texId) {
 	if (!texId) texId = white_square;
- 	struct GPUTexture* tex = (struct GPUTexture*)texId;
+	struct GPUTexture* tex = (struct GPUTexture*)texId;
 
 	tex->lastFrame = frameCounter1;
 	C3D_TexBind(0, &tex->texture);
@@ -464,7 +474,7 @@ static void SetAlphaTest(cc_bool enabled) {
 }
 
 void Gfx_DepthOnlyRendering(cc_bool depthOnly) {
-    DefaultDepthOnlyRendering(depthOnly);
+	DefaultDepthOnlyRendering(depthOnly);
 }
 
 void Gfx_ClearColor(PackedCol color) {
@@ -553,7 +563,8 @@ void Gfx_BeginFrame(void) {
 
 	C3D_FrameBegin(0);
 	topTarget = &topTargetLeft;
-	C3D_FrameDrawOn(topTarget);
+	activeTarget = topTarget;
+	C3D_FrameDrawOn(activeTarget);
 }
 
 void Gfx_ClearBuffers(GfxBuffers buffers) {
@@ -561,7 +572,8 @@ void Gfx_ClearBuffers(GfxBuffers buffers) {
 	if (buffers & GFX_BUFFER_COLOR) targets |= C3D_CLEAR_COLOR;
 	if (buffers & GFX_BUFFER_DEPTH) targets |= C3D_CLEAR_DEPTH;
 
-	C3D_RenderTargetClear(&topTargetLeft, targets, clear_color, 0);
+	if (targets && activeTarget)
+		C3D_RenderTargetClear(activeTarget, targets, clear_color, 0);
 }
 
 void Gfx_EndFrame(void) {
@@ -610,8 +622,9 @@ static struct GPUBuffer* del_buffers_head;
 static struct GPUBuffer* del_buffers_tail;
 
 static struct GPUBuffer* GPUBuffer_Alloc(int count, int elemSize) {
-	void* ptr = linearAlloc(16 + count * elemSize);
-	return (struct GPUBuffer*)ptr;
+	if (count <= 0 || elemSize <= 0) return NULL;
+	if ((size_t)count > (SIZE_MAX - 16u) / (size_t)elemSize) return NULL;
+	return (struct GPUBuffer*)linearAlloc(16u + (size_t)count * (size_t)elemSize);
 }
 
 // can't delete buffers until not used in any frames
@@ -638,7 +651,7 @@ static void GPUBuffers_DeleteUnreferenced(void) {
 	{
 		next = buf->next;
 
-		if (buf->lastFrame + 4 > frameCounter1) {
+		if ((cc_uint32)(frameCounter1 - buf->lastFrame) < 4) {
 			// texture was used within last 4 fames
 			prev = buf;
 		} else {
@@ -657,19 +670,40 @@ static void GPUBuffers_DeleteUnreferenced(void) {
 	}
 }
 
+// Call only after the render queue has completed.
+static void GPUResources_Flush(void) {
+	struct GPUTexture* tex;
+	struct GPUBuffer* buf;
+	for (tex = del_textures_head; tex; tex = tex->next) tex->lastFrame = frameCounter1 - 4;
+	for (buf = del_buffers_head; buf; buf = buf->next) buf->lastFrame = frameCounter1 - 4;
+	GPUTextures_DeleteUnreferenced();
+	GPUBuffers_DeleteUnreferenced();
+}
 
 /*########################################################################################################################*
 *-------------------------------------------------------Index buffers-----------------------------------------------------*
 *#########################################################################################################################*/
 static cc_uint16* gfx_indices;
+static int gfx_indicesCapacity;
 
 GfxResourceID Gfx_CreateIb2(int count, Gfx_FillIBFunc fillFunc, void* obj) {
-	if (!gfx_indices) {
-		gfx_indices = linearAlloc(count * sizeof(cc_uint16));
-		if (!gfx_indices) Process_Abort("Failed to allocate memory for index buffer");
+	if (count <= 0 || !fillFunc) return NULL;
+	if ((size_t)count > SIZE_MAX / sizeof(cc_uint16))
+		Process_Abort("Index buffer size overflow");
+
+	if (count > gfx_indicesCapacity) {
+		cc_uint16* newIndices;
+		// The previous allocation may still be referenced by queued GPU commands.
+		C3Di_RenderQueueWaitDone();
+		newIndices = (cc_uint16*)linearAlloc((size_t)count * sizeof(cc_uint16));
+		if (!newIndices) Process_Abort("Failed to allocate memory for index buffer");
+		if (gfx_indices) linearFree(gfx_indices);
+		gfx_indices = newIndices;
+		gfx_indicesCapacity = count;
 	}
 
 	fillFunc(gfx_indices, count, obj);
+	CPU_FlushDataCache(gfx_indices, (size_t)count * sizeof(cc_uint16));
 	return gfx_indices;
 }
 
@@ -688,6 +722,7 @@ static cc_uint8* gfx_vertices;
 static int vb_size;
 
 static GfxResourceID Gfx_AllocStaticVb(VertexFormat fmt, int count) {
+	if (fmt != VERTEX_FORMAT_COLOURED && fmt != VERTEX_FORMAT_TEXTURED) return NULL;
 	return GPUBuffer_Alloc(count, strideSizes[fmt]);
 }
 
@@ -706,7 +741,8 @@ void* Gfx_LockVb(GfxResourceID vb, VertexFormat fmt, int count) {
 }
 
 void Gfx_UnlockVb(GfxResourceID vb) {
-	CPU_FlushDataCache(vb, vb_size);
+	struct GPUBuffer* buffer = (struct GPUBuffer*)vb;
+	if (buffer && vb_size > 0) CPU_FlushDataCache(buffer->data, vb_size);
 }
 
 
@@ -888,16 +924,16 @@ static void UpdateTexEnv(VertexFormat fmt) {
 
 	if (fmt == VERTEX_FORMAT_TEXTURED) {
 		// Configure the first fragment shading substage to blend the texture color with
-  		// the vertex color (calculated by the vertex shader using a lighting algorithm)
-  		// See https://www.opengl.org/sdk/docs/man2/xhtml/glTexEnv.xml for more insight
-  		source = GPU_TEVSOURCES(GPU_TEXTURE0, GPU_PRIMARY_COLOR, 0);
- 		func   = GPU_MODULATE;
- 	} else {
- 		// Configure the first fragment shading substage to just pass through the vertex color
+		// the vertex color (calculated by the vertex shader using a lighting algorithm)
+		// See https://www.opengl.org/sdk/docs/man2/xhtml/glTexEnv.xml for more insight
+		source = GPU_TEVSOURCES(GPU_TEXTURE0, GPU_PRIMARY_COLOR, 0);
+		func   = GPU_MODULATE;
+	} else {
+		// Configure the first fragment shading substage to just pass through the vertex color
 		// See https://www.opengl.org/sdk/docs/man2/xhtml/glTexEnv.xml for more insight
 		source = GPU_TEVSOURCES(GPU_PRIMARY_COLOR, 0, 0);
 		func   = GPU_REPLACE;
- 	}
+	}
 
 	GPUCMD_AddWrite(GPUREG_TEXENV0_SOURCE,   source | (source << 16));
 	GPUCMD_AddWrite(GPUREG_TEXENV0_COMBINER, func   | (func   << 16));
