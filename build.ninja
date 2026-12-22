@@ -42,7 +42,7 @@ build clean: nuke
 rule git-clean
   command = git clean -ffdx
 
-build distclean: git-clean nuke
+build distclean: git-clean | clean
 
 # Do everything
-build all: phony OpenCraft OpenCraft-debug dev regen $builddir/.gitignore distclean nuke
+build all: phony OpenCraft dev regen $builddir/.gitignore include/.gitignore distclean

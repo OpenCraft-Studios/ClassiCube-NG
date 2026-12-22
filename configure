@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 from dataclasses import dataclass
+from typing import Any
 
 
 # =========================================================================== #
@@ -25,7 +26,7 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class Option:
     flag: str                       # --flag
-    name: str                       # environment variable / key in Settings
+    name: str                       # environment variable / argument to cfg()
     help: str
     default: str = ""
     short: str = ""                 # -X alias
@@ -36,7 +37,7 @@ class Option:
 
 @dataclass(frozen=True)
 class Extras:
-    """What a backend adds on top of the common -DCC_<KIND>_BACKEND macro."""
+    """What a backend adds on top of its <KIND>USE / <KIND>MACRO variables."""
     pkgs: tuple[str, ...] = ()      # libraries queried with pkgconf
     cppflags: str = ""
     ldflags: str = ""
@@ -47,7 +48,7 @@ class Extras:
 class Backend:
     kind: str                       # GFX, WIN...
     choices: dict[str, Extras]      # backend name -> extras
-    extend_cppflags: bool = True
+    define: bool = True
 
 
 # --- Levels for --diag and --opt (position = level; level 0 adds nothing) --- #
@@ -69,8 +70,7 @@ OPT_LEVELS = (
     "-Os -g0",                                                  # 3
     "-fmerge-all-constants",                                    # 4
     "-fno-unwind-tables -fno-asynchronous-unwind-tables",       # 5
-    "-flto=thin",                                               # 6
-    "-flto=full",                                               # 7 (replaces -flto=thin)
+    "-flto",                                                    # 6
 )
 
 # --- Command-line options (also read from the environment) ------------------ #
@@ -96,7 +96,7 @@ OPTIONS = (
 # --- Backends (written in this order) --------------------------------------- #
 
 BACKENDS = (
-    Backend("GFX", {
+    Backend("GFX", define=False, choices={
         "gl1":       Extras(pkgs=("gl",)),
         "gl11":      Extras(pkgs=("gl",)),
         "gl2":       Extras(pkgs=("gl",)),
@@ -105,20 +105,20 @@ BACKENDS = (
         "softgpu":   Extras(),
         "softfp":    Extras(),
         "softmin":   Extras(),
-    }, extend_cppflags=False),
+    }),
     Backend("CRT", {
         "android":   Extras(),
         "applesec":  Extras(),
         "openssl":   Extras(),
         "wincrypto": Extras(),
     }),
-    Backend("WIN", {
+    Backend("WIN", define=False, choices={
         "x11":       Extras(pkgs=("x11", "xi")),
         "wayland":   Extras(),
         "sdl2":      Extras(ldlibs="-lSDL2"),
         "sdl3":      Extras(pkgs=("sdl3",)),
         "win32":     Extras(cppflags="-DUNICODE", ldflags="-mwindows"),
-    }, extend_cppflags=False),
+    }),
     Backend("AUD", {
         "openal":    Extras(),
         "sles":      Extras(),
@@ -129,6 +129,7 @@ BACKENDS = (
 
 # --- Misc ------------------------------------------------------------------- #
 
+CONFIG_PATH = "config.ninja"                        # generated file
 DEFAULT_USES = ("openssl", "x11", "gl1", "openal")  # passed to misc/getuse first
 COMPILERS = ("clang", "gcc", "cc")                  # tried in order if --cc is unset
 
@@ -156,80 +157,104 @@ def run(*args: str) -> str:
     return result.stdout.strip()
 
 
-class Settings:
-    """Final option values (command line > environment > default) and USE flags."""
+# --- Reading the configuration ---------------------------------------------- #
 
-    def __init__(self, values: dict[str, str], uses: list[str]):
-        self._values = values
-        self.uses = uses
+_OPTIONS = {opt.name: opt for opt in OPTIONS}
+_args: dict[str, Any] = {}      # parsed command line, filled by parse_args()
 
-    def __getitem__(self, name: str) -> str:
-        return self._values[name]
 
-    @property
-    def cflags(self) -> str:
-        """--opt and --diag flags go first, so --cflags cannot override them."""
-        levels = [self._level_flags(opt) for opt in OPTIONS if opt.levels]
-        return " ".join(filter(None, [*levels, self["CFLAGS"]]))
+def parse_args(argv: list[str]) -> None:
+    """Parse the command line. Call once, before using cfg()."""
+    parser = argparse.ArgumentParser(
+        description="Generate config.ninja.\n"
+                    "Each option can also be specified as an environment variable.",
+        allow_abbrev=False,
+    )
+    for opt in OPTIONS:
+        names = [f"--{opt.flag}"]
+        if opt.short:
+            names.insert(0, f"-{opt.short}")
 
-    def _level_flags(self, opt: Option) -> str:
-        text = self[opt.name]
-        if text not in [str(n) for n in range(len(opt.levels) + 1)]:
-            raise ConfigError(
-                f"--{opt.flag}: invalid level '{text}' (expected 0-{len(opt.levels)})")
+        if opt.switch:
+            parser.add_argument(*names, dest=opt.name, action="store_true",
+                                help=opt.help)
+            continue
 
-        level = int(text)
-        if level == 0:
-            return ""
-        if not opt.cumulative:
-            return opt.levels[level - 1]
-
-        # A later flag replaces an earlier one with the same name
-        # (-flto=thin -> -flto=full).
-        merged = {}
-        for flag in " ".join(opt.levels[:level]).split():
-            merged[flag.partition("=")[0]] = flag
-        return " ".join(merged.values())
-
-    @classmethod
-    def from_argv(cls, argv: list[str]) -> Settings:
-        parser = argparse.ArgumentParser(
-            description="Generate config.ninja.\n"
-                        "Each option can also be specified as an environment variable.",
-            allow_abbrev=False,
+        help_ = opt.help
+        if opt.levels:
+            help_ += f" (0-{len(opt.levels)}, default: {opt.default})"
+        parser.add_argument(
+            *names,
+            dest=opt.name,
+            metavar="LEVEL" if opt.levels else "VALUE",
+            help=f"{help_} [${opt.name}]",
         )
-        for opt in OPTIONS:
-            names = [f"--{opt.flag}"]
-            if opt.short:
-                names.insert(0, f"-{opt.short}")
+    parser.add_argument("uses", nargs="*", metavar="USE", help="passed to misc/getuse")
 
-            if opt.switch:
-                parser.add_argument(*names, dest=opt.name, action="store_true",
-                                    help=opt.help)
-                continue
+    _args.clear()
+    _args.update(vars(parser.parse_args(argv)))
 
-            help_ = opt.help
-            if opt.levels:
-                help_ += f" (0-{len(opt.levels)}, default: {opt.default})"
-            parser.add_argument(
-                *names,
-                dest=opt.name,
-                metavar="LEVEL" if opt.levels else "VALUE",
-                help=f"{help_} [${opt.name}]",
-            )
-        parser.add_argument("uses", nargs="*", metavar="USE",
-                            help="passed to misc/getuse")
-        args = vars(parser.parse_args(argv))
 
-        values = {opt.name: cls._resolve(opt, args[opt.name]) for opt in OPTIONS}
-        return cls(values, args["uses"])
+def cfg(name: str) -> str:
+    """Value of an option right now: command line > environment > default.
 
-    @staticmethod
-    def _resolve(opt: Option, cli_value) -> str:
-        if opt.switch:                      # switches are command line only
-            return "1" if cli_value else ""
-        return cli_value or os.environ.get(opt.name) or opt.default
+    Nothing is cached, so it always reflects the current state. Switches
+    (e.g. CCACHE) are command line only and return "1" or "".
+    """
+    opt = _OPTIONS[name]
+    cli_value = _args.get(name)
+    if opt.switch:
+        return "1" if cli_value else ""
+    return cli_value or os.environ.get(name) or opt.default
 
+
+def cli_uses() -> list[str]:
+    """USE flags given on the command line."""
+    return list(_args.get("uses", []))
+
+
+def level_flags(name: str) -> str:
+    """Flags for the level chosen in a --opt/--diag style option."""
+    opt = _OPTIONS[name]
+    text = cfg(name)
+    if text not in [str(n) for n in range(len(opt.levels) + 1)]:
+        raise ConfigError(
+            f"--{opt.flag}: invalid level '{text}' (expected 0-{len(opt.levels)})")
+
+    level = int(text)
+    if level == 0:
+        return ""
+    chosen = opt.levels[:level] if opt.cumulative else opt.levels[level - 1:level]
+    return " ".join(chosen)
+
+
+def cflags() -> str:
+    """--opt and --diag flags go first, so --cflags cannot override them."""
+    levels = [level_flags(opt.name) for opt in OPTIONS if opt.levels]
+    return " ".join(filter(None, [*levels, cfg("CFLAGS")]))
+
+
+def compiler() -> str:
+    """Compiler command, with ccache in front of it if requested and found."""
+    ccache = shutil.which("ccache") if cfg("CCACHE") else None
+    return f"{ccache or ''} {find_compiler()}".strip()
+
+
+def find_compiler() -> str:
+    if cfg("CC"):
+        return cfg("CC")
+    for name in COMPILERS:
+        path = shutil.which(name)
+        if path:
+            return path
+    raise ConfigError("no C compiler found")
+
+
+def version() -> str:
+    return run("git", "describe", "--always", "--tags", "--abbrev=1", "--dirty=*")
+
+
+# --- Writing config.ninja --------------------------------------------------- #
 
 class NinjaWriter:
     """Accumulates the lines of the generated ninja file."""
@@ -257,142 +282,75 @@ class NinjaWriter:
         return "".join(f"{line}\n" for line in self._lines)
 
 
-class ConfigFile:
-    """config.ninja and its backup (`configure -` restores the previous one)."""
+def write_variables(ninja: NinjaWriter) -> None:
+    useld = cfg("USELD")
 
-    PATH = "config.ninja"
-    BACKUP = "config-old.ninja"
-
-    def save(self, text: str) -> None:
-        if os.path.exists(self.PATH):
-            shutil.move(self.PATH, self.BACKUP)
-        with open(self.PATH, "w") as file:
-            file.write(text)
-
-    def restore(self) -> None:
-        if not os.path.exists(self.BACKUP):
-            raise ConfigError(f"{self.BACKUP} does not exist")
-        shutil.move(self.BACKUP, self.PATH)
+    ninja.var("builddir", cfg("BUILDDIR"))
+    ninja.var("version", version())
+    ninja.var("cc", compiler())
+    ninja.var("fuseld", f"-fuse-ld={useld}" if useld else "")
+    ninja.var("cppflags", cfg("CPPFLAGS"))
+    ninja.var("cflags", cflags())
+    ninja.var("ldflags", cfg("LDFLAGS"))
+    ninja.var("ldpath", cfg("LDPATH"))
+    ninja.var("ldlibs", cfg("LDLIBS"))
 
 
-class PkgConfig:
-    """Adds the flags reported by pkgconf to the ninja variables."""
-
-    def __init__(self, ninja: NinjaWriter):
-        self.ninja = ninja
-
-    def add(self, *libs: str) -> None:
-        self.ninja.append("cppflags", run("pkgconf", "--cflags", *libs))
-        self.ninja.append("ldlibs", run("pkgconf", "--libs", *libs))
+def write_regenerate_rule(ninja: NinjaWriter, argv: list[str]) -> None:
+    args = shlex.join(argv).replace("$", "$$")
+    ninja.line(
+        f"\nbuild {CONFIG_PATH}: regenerate force\n"
+        f"  args = {args}"
+    )
 
 
-class BackendWriter:
-    """Picks a backend from the USE flags and writes its settings."""
-
-    def __init__(self, ninja: NinjaWriter, pkgconfig: PkgConfig, extend_cppflags=True):
-        self.ninja = ninja
-        self.pkgconfig = pkgconfig
-
-    def write(self, backend: Backend, use: list[str]) -> None:
-        kind = backend.kind
-        choice = self._select(backend, use)
-        extras = backend.choices[choice]
-
-        self.ninja.line(f"\n## -> {choice}")
-        self.ninja.var(f"{kind}USE", choice)
-        self.ninja.var(f"{kind}MACRO", f"CC_{kind}_BACKEND_{choice.upper()}")
-        if backend.extend_cppflags:
-            self.ninja.append("cppflags", f"-DCC_{kind}_BACKEND=${kind}MACRO")
-
-        if extras.pkgs:
-            self.pkgconfig.add(*extras.pkgs)
-        self.ninja.append("cppflags", extras.cppflags)
-        self.ninja.append("ldflags", extras.ldflags)
-        self.ninja.append("ldlibs", extras.ldlibs)
-
-    @staticmethod
-    def _select(backend: Backend, use: list[str]) -> str:
-        """The last flag in `use` that is a valid choice wins."""
-        for flag in reversed(use):
-            if flag in backend.choices:
-                return flag
-        raise ConfigError(f"No {backend.kind} backend selected")
+def write_backends(ninja: NinjaWriter) -> None:
+    use = run("misc/getuse", *DEFAULT_USES, *cli_uses()).split()
+    for backend in BACKENDS:
+        write_backend(ninja, backend, use)
 
 
-class Generator:
-    """Builds the contents of config.ninja."""
+def write_backend(ninja: NinjaWriter, backend: Backend, use: list[str]) -> None:
+    kind = backend.kind
+    choice = select_backend(backend, use)
+    extras = backend.choices[choice]
 
-    def __init__(self, argv: list[str]):
-        self.argv = argv
-        self.settings = Settings.from_argv(argv)
-        self.ninja = NinjaWriter()
-        self.pkgconfig = PkgConfig(self.ninja)
-        self.backends = BackendWriter(self.ninja, self.pkgconfig)
+    ninja.line(f"\n## -> {choice}")
+    ninja.var(f"{kind}USE", choice)
+    ninja.var(f"{kind}MACRO", f"CC_{kind}_BACKEND_{choice.upper()}")
+    if backend.define:
+        ninja.append("cppflags", f"-DCC_{kind}_BACKEND=${kind}MACRO")
 
-    def generate(self) -> str:
-        self._write_variables()
-        self._write_regenerate_rule()
-        self._write_backends()
-        return self.ninja.render()
+    if extras.pkgs:
+        ninja.append("cppflags", run("pkgconf", "--cflags", *extras.pkgs))
+        ninja.append("ldlibs", run("pkgconf", "--libs", *extras.pkgs))
+    ninja.append("cppflags", extras.cppflags)
+    ninja.append("ldflags", extras.ldflags)
+    ninja.append("ldlibs", extras.ldlibs)
 
-    def _write_variables(self) -> None:
-        cfg = self.settings
-        useld = cfg["USELD"]
 
-        self.ninja.var("builddir", cfg["BUILDDIR"])
-        self.ninja.var("version", self._version())
-        self.ninja.var("cc", self._cc())
-        self.ninja.var("fuseld", f"-fuse-ld={useld}" if useld else "")
-        self.ninja.var("cppflags", cfg["CPPFLAGS"])
-        self.ninja.var("cflags", cfg.cflags)
-        self.ninja.var("ldflags", cfg["LDFLAGS"])
-        self.ninja.var("ldpath", cfg["LDPATH"])
-        self.ninja.var("ldlibs", cfg["LDLIBS"])
+def select_backend(backend: Backend, use: list[str]) -> str:
+    """The last flag in `use` that is a valid choice wins."""
+    for flag in reversed(use):
+        if flag in backend.choices:
+            return flag
+    raise ConfigError(f"No {backend.kind} backend selected")
 
-    def _write_regenerate_rule(self) -> None:
-        args = shlex.join(self.argv).replace("$", "$$")
-        self.ninja.line(
-            f"\nbuild {ConfigFile.PATH}: regenerate force\n"
-            f"  args = {args}"
-        )
 
-    def _write_backends(self) -> None:
-        use = run("misc/getuse", *DEFAULT_USES, *self.settings.uses).split()
-        for backend in BACKENDS:
-            self.backends.write(backend, use)
-
-    def _cc(self) -> str:
-        """Compiler command, with ccache in front of it if requested and found."""
-        return f"{self._ccache()} {self._find_compiler()}".strip()
-
-    def _ccache(self) -> str:
-        """Path of ccache if --ccache was given and it is installed, else ''."""
-        if not self.settings["CCACHE"]:
-            return ""
-        return shutil.which("ccache") or ""
-
-    def _find_compiler(self) -> str:
-        if self.settings["CC"]:
-            return self.settings["CC"]
-        for name in COMPILERS:
-            path = shutil.which(name)
-            if path:
-                return path
-        raise ConfigError("no C compiler found")
-
-    @staticmethod
-    def _version() -> str:
-        return run("git", "describe", "--always", "--tags",
-                   "--abbrev=1", "--dirty=*")
+def generate(argv: list[str]) -> str:
+    """Contents of config.ninja."""
+    ninja = NinjaWriter()
+    write_variables(ninja)
+    write_regenerate_rule(ninja, argv)
+    write_backends(ninja)
+    return ninja.render()
 
 
 def main(argv: list[str]) -> None:
-    config = ConfigFile()
-
-    if argv == ["-"]:
-        config.restore()
-    else:
-        config.save(Generator(argv).generate())
+    parse_args(argv)
+    text = generate(argv)       # only write the file if generation succeeded
+    with open(CONFIG_PATH, "w") as file:
+        file.write(text)
 
 
 if __name__ == "__main__":
