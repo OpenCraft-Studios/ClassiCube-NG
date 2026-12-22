@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: nightly
     env:
-      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_DIR: ${{ runner.temp }}/.ccache
       CCACHE_SLOPPINESS: clang_index_store,file_stat_matches,file_stat_matches_ctime,gcno_cwd,incbin,include_file_ctime,include_file_mtime,ivfsoverlay,locale,modules,pch_defines,random_seed,system_headers,time_macros
 
     strategy:
@@ -52,7 +52,7 @@ jobs:
           CFLAGS:   -fno-stack-protector
           LDFLAGS:  -nostartfiles -Wl,-emain_real
         run: |
-          ./configure -B/tmp/opencraft --ccache -O3 -D0 \
+          ./configure -B '${{ runner.temp }}/opencraft' --ccache -O3 -D0 \
               -- -* wincrypto win32 winmm ${{ matrix.gfxuse }}
 
           NINJA_STATUS="" ninja -d keepdepfile -d keeprsp -k 0 OpenCraft
