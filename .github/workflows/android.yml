@@ -63,7 +63,7 @@ jobs:
       - name: Compile
         shell: bash
         run: |
-          NINJA_STATUS="" ninja -f misc/android/build.ninja OpenCraft.apk
+          NINJA_STATUS="" ninja -f misc/android/build.ninja -k 0 OpenCraft.apk
 
       - name: Get keystore and calculate hash
         id: keystore

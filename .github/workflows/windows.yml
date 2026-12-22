@@ -6,6 +6,9 @@ jobs:
     name: ${{ matrix.arch }} - ${{ matrix.gfx }}
     runs-on: ubuntu-latest
     environment: nightly
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_SLOPPINESS: clang_index_store,file_stat_matches,file_stat_matches_ctime,gcno_cwd,incbin,include_file_ctime,include_file_mtime,ivfsoverlay,locale,modules,pch_defines,random_seed,system_headers,time_macros
 
     strategy:
       fail-fast: false
@@ -30,16 +33,16 @@ jobs:
         - name: ♻️ Restore build cache
           uses: actions/cache@v6.1.0
           with:
-            path: /tmp/opencraft
-            key: build-mingw-${{ matrix.arch }}-${{ matrix.gfx }}-${{ github.sha }}
+            path: ${{ env.CCACHE_DIR }}
+            key: ccache-mingw-${{ matrix.arch }}-${{ matrix.gfx }}-${{ github.sha }}
             restore-keys: |
-              build-mingw-${{ matrix.arch }}-${{ matrix.gfx }}-
+              ccache-mingw-${{ matrix.arch }}-${{ matrix.gfx }}-
 
         - name: Install prerequisites
           if: always()
           uses: Eeems-Org/apt-cache-action@v1.5
           with:
-            packages: gcc-mingw-w64-x86-64
+            packages: gcc-mingw-w64-x86-64 ccache
 
       - name: 🔨 Compile
         shell: bash
@@ -52,10 +55,7 @@ jobs:
           ./configure -B/tmp/opencraft --ccache -O3 -D0 \
               -- -* wincrypto win32 winmm ${{ matrix.gfxuse }}
 
-          # Necessary so ninja doesn't rebuild everything
-          sudo find . -exec touch -d "2020-01-01" {} +
-
-          NINJA_STATUS="" ninja -d keepdepfile -d keeprsp OpenCraft
+          NINJA_STATUS="" ninja -d keepdepfile -d keeprsp -k 0 OpenCraft
           mv OpenCraft.exe 'OpenCraft-${{ matrix.gfx }}.exe'
 
       - name: 📦 Upload binaries

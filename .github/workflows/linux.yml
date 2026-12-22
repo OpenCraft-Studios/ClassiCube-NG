@@ -59,7 +59,7 @@ jobs:
           ./configure -B/tmp/opencraft --ccache --fuse-ld=mold -D3 -O7 -- -gl1 gl2
           ccache -z
 
-          NINJA_STATUS="" ninja -d keepdepfile -d keeprsp OpenCraft 2>&1 | tee build.log
+          NINJA_STATUS="" ninja -d keepdepfile -d keeprsp -k 0 OpenCraft 2>&1 | tee build.log
           mv OpenCraft '${{ matrix.target }}'
 
       - name: Compiler Diagnostics Report
