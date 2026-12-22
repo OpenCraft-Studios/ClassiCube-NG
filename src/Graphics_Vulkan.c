@@ -1,7 +1,7 @@
 // Copyright (c) 2027, OpenCraft Studios
 // SPDX-License-Identifier: BSD-3-Clause
 #define CC_SCRATCH_VBS_ARE_DYNAMIC
-#define CC_GFX_BACKEND CC_GFX_BACKEND_VULKAN
+#define OC_GFX_VULKAN
 
 #include <Graphics.h>
 #include <Core.h>
@@ -1332,7 +1332,6 @@ void Gfx_Create(void) {
 	Gfx.MaxTexWidth  = props.limits.maxImageDimension2D;
 	Gfx.MaxTexHeight = props.limits.maxImageDimension2D;
 	Gfx.Created         = true;
-	Gfx.BackendType     = CC_GFX_BACKEND_VULKAN;
 	customMipmapsLevels = true;
 }
 

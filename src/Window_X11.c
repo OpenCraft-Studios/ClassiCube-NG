@@ -401,7 +401,7 @@ static void DoCreateWindow(int width, int height, int _2d) {
 	visualID   = GetVisualID(win_visual);
 	Platform_Log2("Display defaults (depth: %i, visual: %h)", &win_visual.depth, &visualID);
 
-#if CC_GFX_BACKEND_IS_GL()
+#if OC_GFX_IS_GL()
 	if (!_2d) win_visual = GLContext_SelectVisual();
 #endif
 	win = AllocWindow(width, height);
@@ -1427,7 +1427,7 @@ void Window_DisableRawMouse(void) {
 /*########################################################################################################################*
 *-------------------------------------------------------glX OpenGL--------------------------------------------------------*
 *#########################################################################################################################*/
-#if CC_GFX_BACKEND_IS_GL() && defined CC_BUILD_EGL
+#if OC_GFX_IS_GL() && defined CC_BUILD_EGL
 static XVisualInfo GLContext_SelectVisual(void) {
 	XVisualInfo info = GetDefaultVisual();
 	ctx_visualID = info.visual ? info.visual->visualid : 0;
@@ -1435,7 +1435,7 @@ static XVisualInfo GLContext_SelectVisual(void) {
 }
 #endif
 
-#if CC_GFX_BACKEND_IS_GL() && !defined CC_BUILD_EGL
+#if OC_GFX_IS_GL() && !defined CC_BUILD_EGL
 /* #include <GL/glx.h> */
 #include "../misc/x11/min-glx.h"
 

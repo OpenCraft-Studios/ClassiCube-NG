@@ -1,16 +1,16 @@
 ## Generic graphic implementations
 build $builddir/Window_sdl2.o:     cc src/Window_SDL2.c
-  cppflags = $cppflags -DCC_GFX_BACKEND=$GFXMACRO
+  cppflags = $cppflags -D$GFXMACRO
 build $builddir/Window_sdl3.o:     cc src/Window_SDL3.c
-  cppflags = $cppflags -DCC_GFX_BACKEND=$GFXMACRO
+  cppflags = $cppflags -D$GFXMACRO
 build $builddir/Window_terminal.o: cc src/Window_Terminal.c
-  cppflags = $cppflags -DCC_GFX_BACKEND=$GFXMACRO
+  cppflags = $cppflags -D$GFXMACRO
 build $builddir/Window_wayland.o:  cc src/Window_Wayland.c
-  cppflags = $cppflags -DCC_GFX_BACKEND=$GFXMACRO
+  cppflags = $cppflags -D$GFXMACRO
 build $builddir/Window_win32.o:    cc src/Window_Win.c
-  cppflags = $cppflags -DCC_GFX_BACKEND=$GFXMACRO
+  cppflags = $cppflags -D$GFXMACRO
 build $builddir/Window_x11.o:      cc src/Window_X11.c
-  cppflags = $cppflags -DCC_GFX_BACKEND=$GFXMACRO
+  cppflags = $cppflags -D$GFXMACRO
 
 ## Platform specific APIs
 build $builddir/Window_3ds.o:         cc src/3ds/Window_3DS.c

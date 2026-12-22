@@ -457,7 +457,7 @@ CCoeControl* CCContainer::ComponentControl(TInt) const {
 }
 
 void CCContainer::Draw(const TRect& aRect) const {
-#if CC_GFX_BACKEND_IS_GL()
+#if OC_GFX_IS_GL()
 	if (Window_Main.Is3D) return;
 #endif
 	if (iBitmap) {
@@ -1107,7 +1107,7 @@ void Window_FreeFramebuffer(struct Bitmap* bmp) {
 	Mem_Free(bmp->scan0);
 }
 
-#if CC_GFX_BACKEND == CC_GFX_BACKEND_GL1
+#ifdef OC_GFX_GL1
 void GLContext_Create(void) {
 	static EGLint attribs[] = {
 		EGL_SURFACE_TYPE,      EGL_WINDOW_BIT,

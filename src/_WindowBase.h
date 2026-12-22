@@ -1,3 +1,4 @@
+#include <Graphics.h>
 #include <Window.h>
 #include "Input.h"
 #include "Event.h"
@@ -134,7 +135,7 @@ static CC_INLINE void InitGraphicsMode(struct GraphicsMode* m, int bpp) {
 }
 
 /* EGL is window system agnostic, other OpenGL context backends are tied to one windowing system */
-#if CC_GFX_BACKEND_IS_GL() && defined CC_BUILD_EGL
+#if OC_GFX_IS_GL() && defined(CC_BUILD_EGL)
 /*########################################################################################################################*
 *-------------------------------------------------------EGL OpenGL--------------------------------------------------------*
 *#########################################################################################################################*/
@@ -201,11 +202,11 @@ static void ChooseEGLConfig(EGLConfig* configs, EGLint num_configs) {
 	}
 }
 
-#if defined CC_BUILD_SYMBIAN && CC_GFX_BACKEND != CC_GFX_BACKEND_GL2
+#if defined(CC_BUILD_SYMBIAN) && defined(OC_GFX_GL2)
 /* Implemented in Window_Symbian.cpp */
 #else
 void GLContext_Create(void) {
-#if CC_GFX_BACKEND == CC_GFX_BACKEND_GL2
+#ifdef OC_GFX_GL2
 	static EGLint context_attribs[] = { EGL_CONTEXT_CLIENT_VERSION, 2, EGL_NONE };
 #else
 	static EGLint context_attribs[] = { EGL_CONTEXT_CLIENT_VERSION, 1, EGL_NONE };
@@ -218,9 +219,9 @@ void GLContext_Create(void) {
 		EGL_COLOR_BUFFER_TYPE, EGL_RGB_BUFFER,
 		EGL_SURFACE_TYPE,      EGL_WINDOW_BIT,
 
-#if defined CC_BUILD_GLES && (CC_GFX_BACKEND == CC_GFX_BACKEND_GL2)
+#if defined(CC_BUILD_GLES) && defined(OC_GFX_GL2)
 		EGL_RENDERABLE_TYPE,   EGL_OPENGL_ES2_BIT,
-#elif defined CC_BUILD_GLES
+#elif defined(CC_BUILD_GLES)
 		EGL_RENDERABLE_TYPE,   EGL_OPENGL_ES_BIT,
 #else
 		EGL_RENDERABLE_TYPE,   EGL_OPENGL_BIT,

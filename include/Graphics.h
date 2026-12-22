@@ -13,18 +13,23 @@
  */
 
 #include <Core.h>
-
-#define CC_GFX_BACKEND_SOFTGPU   1
-#define CC_GFX_BACKEND_GL1       2
-#define CC_GFX_BACKEND_GL2       3
-#define CC_GFX_BACKEND_D3D9      4
-#define CC_GFX_BACKEND_D3D11     5
-#define CC_GFX_BACKEND_VULKAN    6
-#define CC_GFX_BACKEND_GL11      7
-#define CC_GFX_BACKEND_SOFTMIN   8
-#define CC_GFX_BACKEND_SOFTFP    9
-#define CC_GFX_BACKEND_METAL     10
-#define CC_GFX_BACKEND_IS_GL() (CC_GFX_BACKEND == CC_GFX_BACKEND_GL1 || CC_GFX_BACKEND == CC_GFX_BACKEND_GL2 || CC_GFX_BACKEND == CC_GFX_BACKEND_GL11)
+/*
+#define OC_GFX_SOFTGPU
+#define OC_GFX_GL1
+#define OC_GFX_GL2
+#define OC_GFX_D3D9
+#define OC_GFX_D3D11
+#define OC_GFX_VULKAN
+#define OC_GFX_GL11
+#define OC_GFX_SOFTMIN
+#define OC_GFX_SOFTFP
+#define OC_GFX_METAL
+*/
+#if defined(OC_GFX_GL1) || defined(OC_GFX_GL2) || defined(OC_GFX_GL11)
+#define OC_GFX_IS_GL() 1
+#else
+#define OC_GFX_IS_GL() 0
+#endif
 
 CC_BEGIN_HEADER
 
@@ -138,12 +143,6 @@ extern const cc_string Gfx_LowPerfMessage;
 #define GFX_MAX_VERTICES 65536
 
 void Gfx_RecreateTexture(GfxResourceID* tex, struct Bitmap* bmp, cc_uint8 flags, cc_bool mipmaps);
-
-#if (CC_GFX_BACKEND == CC_GFX_BACKEND_D3D9) || (CC_GFX_BACKEND == CC_GFX_BACKEND_D3D11) || (CC_GFX_BACKEND == CC_GFX_BACKEND_VULKAN)
-	#define GFX_CLIPSPACE_ONE_TO_ZERO
-#else
-	#define GFX_CLIPSPACE_NEGONE_TO_ONE
-#endif
 
 
 /*########################################################################################################################*
@@ -370,15 +369,14 @@ CC_API void* Gfx_LockVb(GfxResourceID vb, VertexFormat fmt, int count);
 CC_API void  Gfx_UnlockVb(GfxResourceID vb);
 
 /* TODO: How to make LockDynamicVb work with OpenGL 1.1 Builder stupidity. */
-#if CC_GFX_BACKEND == CC_GFX_BACKEND_GL11
+#ifdef OC_GFX_GL11
 /* Special case of Gfx_Create/LockVb for building chunks in Builder.c */
 GfxResourceID Gfx_CreateVb2(void* vertices, VertexFormat fmt, int count);
-#endif
-#if CC_GFX_BACKEND == CC_GFX_BACKEND_GL2
+#elif defined(OC_GFX_GL2)
 /* Special case Gfx_BindVb for use with Gfx_DrawIndexedTris_T2fC4b */
-void Gfx_BindVb_Textured(GfxResourceID vb);
+CC_API void Gfx_BindVb_Textured(GfxResourceID vb);
 #else
-#define Gfx_BindVb_Textured Gfx_BindVb
+static inline void Gfx_BindVb_Textured(const GfxResourceID vb) { Gfx_BindVb(vb); }
 #endif
 
 /* Creates a new dynamic vertex buffer, whose contents can be updated later */

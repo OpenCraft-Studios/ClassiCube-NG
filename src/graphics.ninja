@@ -16,33 +16,19 @@ build $builddir/Graphics_gl2.o:     cc src/Graphics_GL2.c
 ## Platform specific APIs
 
 build $builddir/Graphics_3ds.o:       cc src/3ds/Graphics_3DS.c
-  cppflags = $cppflags -DCC_GFX_BACKEND=$GFXMACRO
 build $builddir/Graphics_dreamcast.o: cc src/dreamcast/Graphics_Dreamcast.c
-  cppflags = $cppflags -DCC_GFX_BACKEND=$GFXMACRO
 build $builddir/Graphics_gcwii.o:     cc src/gcwii/Graphics_GCWii.c
-  cppflags = $cppflags -DCC_GFX_BACKEND=$GFXMACRO
 build $builddir/Graphics_n64.o:       cc src/N64/Graphics_N64.c
-  cppflags = $cppflags -DCC_GFX_BACKEND=$GFXMACRO
 build $builddir/Graphics_nds.o:       cc src/NDS/Graphics_NDS.c
-  cppflags = $cppflags -DCC_GFX_BACKEND=$GFXMACRO
 build $builddir/Graphics_ps1.o:       cc src/ps1/Graphics_PS1.c
-  cppflags = $cppflags -DCC_GFX_BACKEND=$GFXMACRO
 build $builddir/Graphics_ps2.o:       cc src/ps2/Graphics_PS2.c
-  cppflags = $cppflags -DCC_GFX_BACKEND=$GFXMACRO
 build $builddir/Graphics_ps3.o:       cc src/ps3/Graphics_PS3.c
-  cppflags = $cppflags -DCC_GFX_BACKEND=$GFXMACRO
 build $builddir/Graphics_psp.o:       cc src/psp/Graphics_PSP.c
-  cppflags = $cppflags -DCC_GFX_BACKEND=$GFXMACRO
 build $builddir/Graphics_psvita.o:    cc src/psvita/Graphics_PSVita.c
-  cppflags = $cppflags -DCC_GFX_BACKEND=$GFXMACRO
 build $builddir/Graphics_saturn.o:    cc src/saturn/Graphics_Saturn.c
-  cppflags = $cppflags -DCC_GFX_BACKEND=$GFXMACRO
 build $builddir/Graphics_wiiu.o:      cc src/wiiu/Graphics_WiiU.c
-  cppflags = $cppflags -DCC_GFX_BACKEND=$GFXMACRO
 build $builddir/Graphics_xbox.o:      cc src/xbox/Graphics_Xbox.c
-  cppflags = $cppflags -DCC_GFX_BACKEND=$GFXMACRO
 build $builddir/Graphics_xbox360.o:   cc src/xbox360/Graphics_Xbox360.c
-  cppflags = $cppflags -DCC_GFX_BACKEND=$GFXMACRO
 
 # TODO: Implement Objective-C compilation
 # build $builddir/Graphics_metal.o: objc src/darwin/Graphics_Metal.m

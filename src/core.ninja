@@ -4,7 +4,7 @@ build $builddir/Bitmap.o: cc src/Bitmap.c
 build $builddir/Block.o: cc src/Block.c
 build $builddir/BlockPhysics.o: cc src/BlockPhysics.c
 build $builddir/Builder.o: cc src/Builder.c
-  cppflags = $cppflags -DCC_GFX_BACKEND=$GFXMACRO
+  cppflags = $cppflags -D$GFXMACRO
 build $builddir/Camera.o: cc src/Camera.c
 build $builddir/Chat.o: cc src/Chat.c
 build $builddir/Commands.o: cc src/Commands.c
@@ -37,9 +37,8 @@ build $builddir/LWidgets.o: cc src/LWidgets.c
 build $builddir/Launcher.o: cc src/Launcher.c
 build $builddir/Lighting.o: cc src/Lighting.c
 build $builddir/Logger.o: cc src/Logger.c
-  cppflags = $cppflags -DCC_GFX_BACKEND=$GFXMACRO
 build $builddir/MapRenderer.o: cc src/MapRenderer.c
-  cppflags = $cppflags -DCC_GFX_BACKEND=$GFXMACRO
+  cppflags = $cppflags -D$GFXMACRO
 build $builddir/MenuOptions.o: cc src/MenuOptions.c
 build $builddir/Menus.o: cc src/Menus.c
 build $builddir/Model.o: cc src/Model.c

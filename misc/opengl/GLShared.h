@@ -412,7 +412,7 @@ void Gfx_ClearBuffers(GfxBuffers buffers) {
 void Gfx_EndFrame(void) { }
 
 void Gfx_PresentFrame(void) {
-#if CC_GFX_BACKEND == CC_GFX_BACKEND_GL1
+#ifdef OC_GFX_GL1
 	if (Window_IsObscured()) {
 		TickReducedPerformance();
 #if defined CC_BUILD_SYMBIAN

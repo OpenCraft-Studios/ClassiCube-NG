@@ -48,7 +48,7 @@ class Extras:
 class Backend:
     kind: str                       # GFX, WIN...
     choices: dict[str, Extras]      # backend name -> extras
-    define: bool = True
+    new_macro_system: bool = False  # defines OC_<KIND>_<MACRO>
 
 
 # --- Levels for --diag and --opt (position = level; level 0 adds nothing) --- #
@@ -96,7 +96,7 @@ OPTIONS = (
 # --- Backends (written in this order) --------------------------------------- #
 
 BACKENDS = (
-    Backend("GFX", define=False, choices={
+    Backend("GFX", new_macro_system=True, choices={
         "gl1":       Extras(pkgs=("gl",)),
         "gl11":      Extras(pkgs=("gl",)),
         "gl2":       Extras(pkgs=("gl",)),
@@ -112,7 +112,7 @@ BACKENDS = (
         "openssl":   Extras(),
         "wincrypto": Extras(),
     }),
-    Backend("WIN", define=False, choices={
+    Backend("WIN", new_macro_system=True, choices={
         "x11":       Extras(pkgs=("x11", "xi")),
         "wayland":   Extras(),
         "sdl2":      Extras(ldlibs="-lSDL2"),
@@ -268,7 +268,7 @@ class NinjaWriter:
     def var(self, name: str, value: str) -> None:
         """Define a variable, or leave a comment when it has no value."""
         if value:
-            self.line(f"{name:<9}= {value}")
+            self.line(f"{name:<8} = {value}")
         else:
             self.line(f"# variable {name} is not set.")
 
@@ -317,8 +317,10 @@ def write_backend(ninja: NinjaWriter, backend: Backend, use: list[str]) -> None:
 
     ninja.line(f"\n## -> {choice}")
     ninja.var(f"{kind}USE", choice)
-    ninja.var(f"{kind}MACRO", f"CC_{kind}_BACKEND_{choice.upper()}")
-    if backend.define:
+    if backend.new_macro_system:
+        ninja.var(f"{kind}MACRO", f"OC_{kind}_{choice.upper()}")
+    else:
+        ninja.var(f"{kind}MACRO", f"CC_{kind}_BACKEND_{choice.upper()}")
         ninja.append("cppflags", f"-DCC_{kind}_BACKEND=${kind}MACRO")
 
     if extras.pkgs:

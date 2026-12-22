@@ -2,8 +2,8 @@
 #define GL_SILENCE_DEPRECATION
 #define GLES_SILENCE_DEPRECATION
 #define CC_SCRATCH_VBS_ARE_DYNAMIC
+#define OC_GFX_GL2
 
-#define CC_GFX_BACKEND CC_GFX_BACKEND_GL2
 #include <Graphics.h>
 
 #include <Core.h>

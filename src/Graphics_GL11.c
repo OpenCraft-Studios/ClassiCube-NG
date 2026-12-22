@@ -1,5 +1,5 @@
 #define CC_SCRATCH_VBS_ARE_DYNAMIC
-#define CC_GFX_BACKEND CC_GFX_BACKEND_GL11
+#define OC_GFX_GL11
 
 #include <Graphics.h>
 #include <Core.h>

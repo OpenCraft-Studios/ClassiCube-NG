@@ -49,7 +49,7 @@ static void ChunkInfo_Init(struct ChunkInfo* chunk, int x, int y, int z) {
 	chunk->centreX = x + HALF_CHUNK_SIZE;
 	chunk->centreY = y + HALF_CHUNK_SIZE;
 	chunk->centreZ = z + HALF_CHUNK_SIZE;
-#if CC_GFX_BACKEND != CC_GFX_BACKEND_GL11
+#ifndef OC_GFX_GL11
 	chunk->vb = 0;
 #endif
 
@@ -104,7 +104,7 @@ static void CheckWeather(float delta) {
 	#define DrawBatch(count, start) Gfx_DrawIndexedTris_T2fC4b(count, start, 0)
 #endif
 
-#if CC_GFX_BACKEND == CC_GFX_BACKEND_GL11
+#ifdef OC_GFX_GL11
 	#define DrawFace(face, ign)    Gfx_BindVb(part.vbs[face]); DrawBatch(0, 0);
 	#define DrawFaces(f1, f2, ign) DrawFace(f1, ign); DrawFace(f2, ign);
 #else
@@ -144,7 +144,7 @@ static void RenderNormalBatch(int batch) {
 		if (part.offset < 0) continue;
 		hasNormParts[batch] = true;
 
-#if CC_GFX_BACKEND != CC_GFX_BACKEND_GL11
+#ifndef OC_GFX_GL11
 		Gfx_BindVb_Textured(chunk->vb);
 #endif
 		flags = chunk->drawFlags;
@@ -170,7 +170,7 @@ static void RenderNormalBatch(int batch) {
 
 		Gfx_SetFaceCulling(true);
 		/* TODO: fix to not render them all */
-#if CC_GFX_BACKEND == CC_GFX_BACKEND_GL11
+#ifdef OC_GFX_GL11
 		Gfx_BindVb(part.vbs[FACE_COUNT]);
 		DrawBatch(0, 0);
 		Game_Vertices += count * 4;
@@ -249,7 +249,7 @@ static void RenderTranslucentBatch(int batch) {
 		if (part.offset < 0) continue;
 		hasTranParts[batch] = true;
 
-#if CC_GFX_BACKEND != CC_GFX_BACKEND_GL11
+#ifndef OC_GFX_GL11
 		Gfx_BindVb_Textured(chunk->vb);
 #endif
 		flags = inTranslucent ? FACE_BITS_ALL : chunk->drawFlags;
@@ -324,33 +324,30 @@ void MapRenderer_RenderTranslucent(float delta) {
 /* Deletes vertex buffer associated with the given chunk and updates internal state */
 static void DeleteChunk(struct ChunkInfo* chunk) {
 	struct ChunkPartInfo* ptr;
-	int i;
-#if CC_GFX_BACKEND == CC_GFX_BACKEND_GL11
-	int j;
-#else
+#ifndef OC_GFX_GL11
 	Gfx_DeleteVb(&chunk->vb);
 #endif
 
 	if (chunk->flags & CHUNK_FLAG_NORM_PARTS) {
 		ptr = &MapRenderer_PartsNormal[chunk->index];
-		for (i = 0; i < MapRenderer_1DUsedCount; i++, ptr += chunksCount)
+		for (int i = 0; i < MapRenderer_1DUsedCount; i++, ptr += chunksCount)
 		{
 			if (ptr->offset < 0) continue;
 			normPartsCount[i]--;
-#if CC_GFX_BACKEND == CC_GFX_BACKEND_GL11
-			for (j = 0; j < CHUNKPART_MAX_VBS; j++) Gfx_DeleteVb(&ptr->vbs[j]);
+#ifdef OC_GFX_GL11
+			for (int j = 0; j < CHUNKPART_MAX_VBS; j++) Gfx_DeleteVb(&ptr->vbs[j]);
 #endif
 		}
 	}
 
 	if (chunk->flags & CHUNK_FLAG_TRNS_PARTS) {
 		ptr = &MapRenderer_PartsTranslucent[chunk->index];
-		for (i = 0; i < MapRenderer_1DUsedCount; i++, ptr += chunksCount)
+		for (int i = 0; i < MapRenderer_1DUsedCount; i++, ptr += chunksCount)
 		{
 			if (ptr->offset < 0) continue;
 			tranPartsCount[i]--;
-#if CC_GFX_BACKEND == CC_GFX_BACKEND_GL11
-			for (j = 0; j < CHUNKPART_MAX_VBS; j++) Gfx_DeleteVb(&ptr->vbs[j]);
+#ifdef OC_GFX_GL11
+			for (int j = 0; j < CHUNKPART_MAX_VBS; j++) Gfx_DeleteVb(&ptr->vbs[j]);
 #endif
 		}
 	}

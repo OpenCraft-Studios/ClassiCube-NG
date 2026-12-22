@@ -102,7 +102,7 @@ static void AddVertices(BlockID block, Face face) {
 	part->faces.count[face] += 4;
 }
 
-#if CC_GFX_BACKEND == CC_GFX_BACKEND_GL11
+#ifdef OC_GFX_GL11
 static void BuildPartVbs(struct ChunkPartInfo* info) {
 	/* Sprites vertices are stored before chunk face sides */
 	int i, count, offset = info->offset + info->spriteCount;
@@ -403,7 +403,7 @@ cc_bool Builder_MakeChunk(struct ChunkInfo* info) {
 
 	OutputChunkPartsMeta(x1, y1, z1, info);
 
-#if CC_GFX_BACKEND != CC_GFX_BACKEND_GL11
+#ifndef OC_GFX_GL11
 	/* add an extra element to fix crashing on some GPUs */
 	info->vb = Gfx_TryCreateStaticVb(VERTEX_FORMAT_TEXTURED, totalVerts + 1);
 	if (!info->vb) return false;
@@ -433,7 +433,7 @@ cc_bool Builder_MakeChunk(struct ChunkInfo* info) {
 		}
 	}
 
-#if CC_GFX_BACKEND == CC_GFX_BACKEND_GL11
+#ifdef OC_GFX_GL11
 	cIndex = info->index;
 
 	for (index = 0; index < MapRenderer_1DUsedCount; index++) {

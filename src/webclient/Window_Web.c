@@ -1,3 +1,4 @@
+#include <Graphics.h>
 #include <Core.h>
 #include "../_WindowBase.h"
 #include "../Game.h"
@@ -751,7 +752,7 @@ void Window_DisableRawMouse(void) {
 /*########################################################################################################################*
 *------------------------------------------------Emscripten WebGL context-------------------------------------------------*
 *#########################################################################################################################*/
-#if CC_GFX_BACKEND_IS_GL()
+#if OC_GFX_IS_GL()
 #include <Graphics.h>
 static EMSCRIPTEN_WEBGL_CONTEXT_HANDLE ctx_handle;
 

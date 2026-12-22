@@ -2,7 +2,7 @@
 #define GL_SILENCE_DEPRECATION
 #define GLES_SILENCE_DEPRECATION
 #define CC_SCRATCH_VBS_ARE_DYNAMIC
-#define CC_GFX_BACKEND CC_GFX_BACKEND_GL1
+#define OC_GFX_GL1
 
 #include <Graphics.h>
 #include <Core.h>
@@ -699,7 +699,7 @@ static void GLBackend_Init(void) {
 
 	cc_bool has_ext_bgra = String_CaselessContains(&extensions, &bgra_ext);
 	cc_bool has_sym_bgra = String_CaselessContains(&extensions, &bgra_sym);
-	
+
 	_glGenBuffers    = glGenBuffers;
 	_glDeleteBuffers = glDeleteBuffers;
 	_glBindBuffer    = glBindBuffer;

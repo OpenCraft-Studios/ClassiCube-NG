@@ -247,7 +247,7 @@ void Frustum_CalcPlanes(struct Matrix* clip) {
 	Frustum_NormalisePlane(&frustum.T);
 
 	/* Extract the FAR plane (Different for each graphics backend) */
-#ifdef GFX_CLIPSPACE_ONE_TO_ZERO
+#if defined(OC_GFX_D3D9) || defined(OC_GFX_D3D11) || defined(OC_GFX_VULKAN)
 	/* OpenGL and Direct3D require slightly different behaviour for NEAR clipping planes */
 	/* https://www.gamedevs.org/uploads/fast-extraction-viewing-frustum-planes-from-world-view-projection-matrix.pdf */
 	/* (and because reverse Z is used, 'NEAR' plane is actually the 'FAR' clipping plane) */

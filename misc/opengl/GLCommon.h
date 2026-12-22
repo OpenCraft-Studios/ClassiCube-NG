@@ -26,7 +26,7 @@ typedef void GLvoid;
 
 /* NOTE: With the OpenGL 1.1 backend "pointer" arguments are actual pointers, */
 /* but with VBOs they are just offsets instead */
-#if CC_GFX_BACKEND == CC_GFX_BACKEND_GL11
+#ifdef OC_GFX_GL11
 typedef const void* GLpointer;
 #else
 typedef cc_uintptr GLpointer;

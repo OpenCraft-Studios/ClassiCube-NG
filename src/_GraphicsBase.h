@@ -27,7 +27,7 @@ static cc_bool gfx_rendering2D;
 *----------------------------------------------------------Drawing--------------------------------------------------------*
 *#########################################################################################################################*/
 static int gfx_format = -1;
-#if CC_GFX_BACKEND == CC_GFX_BACKEND_D3D11
+#ifdef OC_GFX_D3D11
 static unsigned int gfx_stride;
 #else
 static int gfx_stride;
@@ -570,7 +570,7 @@ GfxResourceID Gfx_CreateScratchVb(VertexFormat fmt, int maxVertices) {
 }
 
 
-#if CC_GFX_BACKEND_IS_GL() || (CC_GFX_BACKEND == CC_GFX_BACKEND_D3D9)
+#if OC_GFX_IS_GL() || defined(OC_GFX_D3D9)
 /* Slightly more efficient implementations are defined in the backends */
 #else
 void Gfx_SetScratchVbData(GfxResourceID vb, void* vertices, int vCount) {
