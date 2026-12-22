@@ -20,6 +20,9 @@ build $builddir/.gitignore: gitignore
 build include/.gitignore: gitignore
   files = '.gitignore' 'gfxconfig.h' 'winconfig.h'
 
+build include/gfxconfig.h: stamp
+  content = #define $GFXMACRO
+
 build build.ninja: phony || $builddir/.gitignore include/.gitignore
 build OpenCraft: link $builddir/core.a $
   $builddir/bearssl.a $

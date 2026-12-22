@@ -1,6 +1,4 @@
-
 #define CC_SCRATCH_VBS_ARE_DYNAMIC
-#define OC_GFX_D3D11
 #include <Graphics.h>
 
 #include <Core.h>

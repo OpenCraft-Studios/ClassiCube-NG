@@ -4,6 +4,7 @@
 #include "../Funcs.h"
 #include "../Bitmap.h"
 #include "../Options.h"
+#include <Graphics.h>
 #include <Errors.h>
 
 #undef true

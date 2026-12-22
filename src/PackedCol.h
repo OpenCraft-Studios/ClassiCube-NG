@@ -1,6 +1,7 @@
 #ifndef CC_PACKEDCOL_H
 #define CC_PACKEDCOL_H
 #include <Core.h>
+#include <gfxconfig.h>
 CC_BEGIN_HEADER
 
 /* Manipulates a packed 32 bit RGBA colour, in a format suitable for the native 3D graphics API vertex colours.

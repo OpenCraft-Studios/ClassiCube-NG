@@ -13,18 +13,7 @@
  */
 
 #include <Core.h>
-/*
-#define OC_GFX_SOFTGPU
-#define OC_GFX_GL1
-#define OC_GFX_GL2
-#define OC_GFX_D3D9
-#define OC_GFX_D3D11
-#define OC_GFX_VULKAN
-#define OC_GFX_GL11
-#define OC_GFX_SOFTMIN
-#define OC_GFX_SOFTFP
-#define OC_GFX_METAL
-*/
+#include <gfxconfig.h>
 #if defined(OC_GFX_GL1) || defined(OC_GFX_GL2) || defined(OC_GFX_GL11)
 #define OC_GFX_IS_GL() 1
 #else

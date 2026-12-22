@@ -309,6 +309,10 @@ def write_backends(ninja: NinjaWriter) -> None:
     for backend in BACKENDS:
         write_backend(ninja, backend, use)
 
+def write_config_header(backend: Backend, choice: str) -> None:
+    with open(f"include/{backend.kind.lower()}config.h", "w") as f:
+        f.write(f"#define OC_{backend.kind}_{choice.upper()}\n")
+
 
 def write_backend(ninja: NinjaWriter, backend: Backend, use: list[str]) -> None:
     kind = backend.kind
@@ -318,7 +322,7 @@ def write_backend(ninja: NinjaWriter, backend: Backend, use: list[str]) -> None:
     ninja.line(f"\n## -> {choice}")
     ninja.var(f"{kind}USE", choice)
     if backend.new_macro_system:
-        ninja.var(f"{kind}MACRO", f"OC_{kind}_{choice.upper()}")
+        write_config_header(backend, choice)
     else:
         ninja.var(f"{kind}MACRO", f"CC_{kind}_BACKEND_{choice.upper()}")
         ninja.append("cppflags", f"-DCC_{kind}_BACKEND=${kind}MACRO")

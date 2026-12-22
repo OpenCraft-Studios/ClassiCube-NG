@@ -1,3 +1,4 @@
+#include <gfxconfig.h>
 #if defined CC_BUILD_WIN
 	/* Avoid pointless includes */
 	#define WIN32_LEAN_AND_MEAN

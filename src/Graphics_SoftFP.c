@@ -1,7 +1,6 @@
 #define CC_DYNAMIC_VBS_ARE_STATIC
 #define CC_SCRATCH_VBS_ARE_SHARED_DYNAMIC
 #define OVERRIDE_BEGEND2D_FUNCTIONS
-#define OC_GFX_SOFTFP
 
 #include <Graphics.h>
 #include <Core.h>

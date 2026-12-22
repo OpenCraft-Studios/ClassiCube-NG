@@ -1,3 +1,4 @@
+#include <gfxconfig.h>
 #define _GL_TEXTURE_MAX_LEVEL        0x813D
 #define _GL_BGRA_EXT                 0x80E1
 #define _GL_UNSIGNED_INT_8_8_8_8_REV 0x8367

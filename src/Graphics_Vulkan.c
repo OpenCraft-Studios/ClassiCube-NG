@@ -1,7 +1,6 @@
 // Copyright (c) 2027, OpenCraft Studios
 // SPDX-License-Identifier: BSD-3-Clause
 #define CC_SCRATCH_VBS_ARE_DYNAMIC
-#define OC_GFX_VULKAN
 
 #include <Graphics.h>
 #include <Core.h>

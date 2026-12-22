@@ -1,5 +1,6 @@
 // Silence deprecation warnings on modern iOS
 #define GLES_SILENCE_DEPRECATION
+#include <Graphics.h>
 #include "../_WindowBase.h"
 #include "../Bitmap.h"
 #include "../Input.h"

@@ -38,6 +38,7 @@ extern "C" {
 #include <Graphics.h>
 #include "Game.h"
 #include <Platform.h>
+#include <Graphics.h>
 #include "Options.h"
 #include "Server.h"
 #include "LScreens.h"

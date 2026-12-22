@@ -1,6 +1,5 @@
 #define CC_DYNAMIC_VBS_ARE_STATIC
 #define CC_SCRATCH_VBS_ARE_DYNAMIC
-#define OC_GFX_METAL
 #include <Graphics.h>
 #include <Core.h>
 #include "../_GraphicsBase.h"

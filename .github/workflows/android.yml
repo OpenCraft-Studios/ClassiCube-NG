@@ -59,6 +59,8 @@ jobs:
           cppflags = \$cppflags -DCC_WIN_BACKEND=\$WINMACRO -DCC_BUILD_EGL -DCC_BUILD_TOUCH -DCC_BUILD_ANDROID -DCC_BUILD_MOBILE -DCC_BUILD_POSIX
 
           CONFIG_END
+          touch include/gfxconfig.h
+          touch include/winconfig.h
 
       - name: Compile
         shell: bash
