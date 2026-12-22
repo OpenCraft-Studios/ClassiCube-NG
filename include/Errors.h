@@ -94,6 +94,7 @@
 	\
 	X(SOCK_ERR_UNKNOWN_HOST, 0xCCDED04FUL, "Host could not be resolved to an IP address") \
 	\
+	X(NBT_ERR_MAX_DEPTH,     0xCCDED04EUL, "NBT tag depth exceeds internal limit") \
 	X(NBT_ERR_UNKNOWN,       0xCCDED050UL, "Unknown NBT tag type") \
 	X(CW_ERR_ROOT_TAG,       0xCCDED051UL, "Invalid root NBT tag") \
 	X(CW_ERR_STRING_LEN,     0xCCDED052UL, "NBT string too long") \
