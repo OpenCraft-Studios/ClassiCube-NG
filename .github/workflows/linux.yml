@@ -56,7 +56,7 @@ jobs:
           LDFLAGS: ${{ matrix.archflags }} -Wl,--icf=all -Wl,-z,norelro -flto=full
           CFLAGS:  ${{ matrix.archflags }}
         run: |
-          ./configure -B/tmp/opencraft --ccache --fuse-ld=mold -D3 -O7 -- -gl1 gl2
+          ./configure -B/tmp/opencraft --ccache --fuse-ld=mold -D3 -O6 -- -gl1 gl2
           ccache -z
 
           NINJA_STATUS="" ninja -d keepdepfile -d keeprsp -k 0 OpenCraft 2>&1 | tee build.log
