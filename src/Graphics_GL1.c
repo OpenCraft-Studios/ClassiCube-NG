@@ -81,13 +81,14 @@ static GL_SetupVBRangeFunc gfx_setupVBRangeFunc;
 
 #include <GLShared.h>
 static void GLBackend_Init(void);
+#include <gfxconfig.h>
 
 void Gfx_Create(void) {
 	GLContext_Create();
 #ifdef CC_BUILD_GL11_FALLBACK
 	GLContext_GetAll(coreFuncs, Array_Elems(coreFuncs));
 #endif
-#ifndef CC_BUILD_GLES
+#ifndef NGL_USE_GLES
 	customMipmapsLevels = true;
 #endif
 
@@ -333,11 +334,12 @@ static void SetFogDensity(float value) {
 static void SetFogEnd(float value) {
 	_glFogf(GL_FOG_END, value);
 }
+#include <gfxconfig.h>
 
 static void SetFogMode(FogFunc func) {
 	static GLint modes[3] = { GL_LINEAR, GL_EXP, GL_EXP2 };
 
-#ifdef CC_BUILD_GLES
+#ifdef NGL_USE_GLES
 	/* OpenGL ES doesn't support glFogi, so use glFogf instead */
 	/*  https://www.khronos.org/registry/OpenGL-Refpages/es1.1/xhtml/ */
 	_glFogf(GL_FOG_MODE, modes[func]);

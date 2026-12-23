@@ -252,6 +252,7 @@ static void AddPostProcessing(cc_string* dst) {
 	}
 }
 
+#include <gfxconfig.h>
 /* Generates source code for a GLSL fragment shader, based on shader's flags */
 static void GenFragmentShader(const struct GLShader* shader, cc_string* dst) {
 	int uv = shader->features & FTR_TEXTURE_UV;
@@ -260,7 +261,7 @@ static void GenFragmentShader(const struct GLShader* shader, cc_string* dst) {
 	int fd = shader->features & FTR_DENSIT_FOG;
 	int fm = shader->features & FTR_HASANY_FOG;
 
-#ifdef CC_BUILD_GLES
+#ifdef NGL_USE_GLES
 	int mp = shader->features & FTR_FS_MEDIUMP;
 	if (mp) String_AppendConst(dst, "precision mediump float;\n");
 	else    String_AppendConst(dst, "precision highp float;\n");
@@ -527,8 +528,9 @@ void Gfx_DisableTextureOffset(void) {
 /*########################################################################################################################*
 *-------------------------------------------------------State setup-------------------------------------------------------*
 *#########################################################################################################################*/
+#include <gfxconfig.h>
 static void GLBackend_Init(void) {
-#ifdef CC_BUILD_GLES
+#ifdef NGL_USE_GLES
 	// OpenGL ES 2.0 doesn't support custom mipmaps levels, but 3.2 does
 	// Note that GL_MAJOR_VERSION and GL_MINOR_VERSION were not actually
 	//  implemented until 3.0.. but hopefully older GPU drivers out there

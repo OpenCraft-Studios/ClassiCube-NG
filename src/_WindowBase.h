@@ -202,6 +202,7 @@ static void ChooseEGLConfig(EGLConfig* configs, EGLint num_configs) {
 	}
 }
 
+#include <gfxconfig.h>
 #if defined(CC_BUILD_SYMBIAN) && !defined(NGL_BACKEND_GL2)
 /* Implemented in Window_Symbian.cpp */
 #else
@@ -219,9 +220,9 @@ void GLContext_Create(void) {
 		EGL_COLOR_BUFFER_TYPE, EGL_RGB_BUFFER,
 		EGL_SURFACE_TYPE,      EGL_WINDOW_BIT,
 
-#if defined(CC_BUILD_GLES) && defined(NGL_BACKEND_GL2)
+#if defined(NGL_USE_GLES) && defined(NGL_BACKEND_GL2)
 		EGL_RENDERABLE_TYPE,   EGL_OPENGL_ES2_BIT,
-#elif defined(CC_BUILD_GLES)
+#elif defined(NGL_USE_GLES)
 		EGL_RENDERABLE_TYPE,   EGL_OPENGL_ES_BIT,
 #else
 		EGL_RENDERABLE_TYPE,   EGL_OPENGL_BIT,

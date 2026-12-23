@@ -45,8 +45,6 @@ jobs:
 
           ## -> gles2
           GFXUSE   = gl2
-          GFXMACRO = NGL_BACKEND_GL2
-          cppflags = \$cppflags -D\$GFXMACRO -DCC_BUILD_GLES
 
           ## -> android
           CRTUSE   = android
@@ -59,6 +57,7 @@ jobs:
           cppflags = \$cppflags -DCC_WIN_BACKEND=\$WINMACRO -DCC_BUILD_EGL -DCC_BUILD_TOUCH -DCC_BUILD_ANDROID -DCC_BUILD_MOBILE -DCC_BUILD_POSIX
 
           CONFIG_END
+          printf '#define %s\n\n' 'NGL_BACKEND_GL2' 'NGL_USE_GLES' > include/gfxconfig.h
 
       - name: Compile
         shell: bash

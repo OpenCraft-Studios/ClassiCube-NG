@@ -167,7 +167,6 @@ typedef bool cc_bool;
 	#define CC_BUILD_ANDROID
 	#define CC_BUILD_MOBILE
 	#define CC_BUILD_POSIX
-	#define CC_BUILD_GLES
 	#define CC_BUILD_EGL
 	#define CC_BUILD_TOUCH
 	#define CC_BUILD_OPENSLES
@@ -227,7 +226,6 @@ typedef bool cc_bool;
 	#define DEFAULT_AUD_BACKEND CC_AUD_BACKEND_OPENAL
 	#define DEFAULT_WIN_BACKEND CC_WIN_BACKEND_X11
 	#if defined CC_BUILD_RPI
-		#define CC_BUILD_GLES
 		#define CC_BUILD_EGL
 	#endif
 #elif defined __APPLE__
@@ -238,7 +236,6 @@ typedef bool cc_bool;
 	#define DEFAULT_AUD_BACKEND CC_AUD_BACKEND_OPENAL
 	#if defined __ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__
 		#define CC_BUILD_MOBILE
-		#define CC_BUILD_GLES
 		#define CC_BUILD_IOS
 		#define CC_BUILD_TOUCH
 	#else
@@ -323,7 +320,6 @@ typedef bool cc_bool;
 	#define DEFAULT_WIN_BACKEND CC_WIN_BACKEND_X11
 #elif defined __EMSCRIPTEN__
 	#define CC_BUILD_WEB
-	#define CC_BUILD_GLES
 	#define CC_BUILD_TOUCH
 	#define CC_BUILD_WEBAUDIO
 	#define CC_BUILD_NOMUSIC
@@ -459,7 +455,6 @@ typedef bool cc_bool;
 	#define CC_BUILD_SWITCH
 	#define CC_BUILD_CONSOLE
 	#define CC_BUILD_TOUCH
-	#define CC_BUILD_GLES
 	#define DEFAULT_SSL_BACKEND CC_SSL_BACKEND_BEARSSL
 #elif defined PLAT_PS1
 	#define CC_BUILD_PS1
@@ -521,7 +516,6 @@ typedef bool cc_bool;
 #elif defined __SYMBIAN32__
 	#define CC_BUILD_SYMBIAN
 	#define CC_BUILD_MOBILE
-	#define CC_BUILD_GLES
 	#define CC_BUILD_EGL
 	#define CC_BUILD_MAXSTACK (16 * 1024)
 	#define CC_BUILD_LOWMEM
