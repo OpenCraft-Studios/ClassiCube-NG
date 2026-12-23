@@ -1440,3 +1440,7 @@ void Gfx_GetApiInfo(cc_string* info) {
 }
 
 cc_bool Gfx_TryRestoreContext(void) { return true; }
+
+void Gfx_3DS_SetRenderScreen(enum Screen3DS screen) {
+	(void) screen;
+}

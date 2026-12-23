@@ -789,3 +789,7 @@ void Gfx_DrawIndexedTris_T2fC4b(int verticesCount, int startVertex, DrawHints hi
 	if (skipRendering) return;
 	Draw_TexturedTriangles(verticesCount, startVertex);
 }
+
+void Gfx_3DS_SetRenderScreen(enum Screen3DS screen) {
+	(void) screen;
+}

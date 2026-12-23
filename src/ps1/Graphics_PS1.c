@@ -1138,3 +1138,7 @@ void Gfx_End2D(void) {
 	gfx_rendering2D = false;
 	Gfx_SetAlphaBlending(false);
 }
+
+void Gfx_3DS_SetRenderScreen(enum Screen3DS screen) {
+	(void) screen;
+}

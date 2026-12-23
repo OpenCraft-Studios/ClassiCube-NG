@@ -638,3 +638,7 @@ void Gfx_DrawIndexedTris_T2fC4b(int verticesCount, int startVertex, DrawHints hi
 		gpuDrawArrays(startVertex, verticesCount);
 	}
 }
+
+void Gfx_3DS_SetRenderScreen(enum Screen3DS screen) {
+	(void) screen;
+}

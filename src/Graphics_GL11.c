@@ -339,3 +339,7 @@ void Gfx_GetApiInfo(cc_string* info) {
 	String_Format1(info, "-- Using OpenGL (%i bit) --\n", &pointerSize);
 	GetGLApiInfo(info);
 }
+
+void Gfx_3DS_SetRenderScreen(enum Screen3DS screen) {
+	(void) screen;
+}

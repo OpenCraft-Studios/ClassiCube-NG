@@ -796,3 +796,7 @@ void Gfx_SetViewport(int x, int y, int w, int h) {
 void Gfx_SetScissor(int x, int y, int w, int h) {
 	RSX_set_scissor_rect(context, x, y, w, h);
 }
+
+void Gfx_3DS_SetRenderScreen(enum Screen3DS screen) {
+	(void) screen;
+}

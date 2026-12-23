@@ -1300,3 +1300,7 @@ static void FreePipeline(void) {
 	//  https://www.gamedev.net/forums/topic/659651-dxgi-leak-warnings/5172345/
 	ID3D11DeviceContext_Flush(context);
 }
+
+void Gfx_3DS_SetRenderScreen(enum Screen3DS screen) {
+	(void) screen;
+}

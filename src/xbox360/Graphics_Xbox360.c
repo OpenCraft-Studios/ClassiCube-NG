@@ -463,3 +463,7 @@ void Gfx_SetViewport(int x, int y, int w, int h) {
 void Gfx_SetScissor (int x, int y, int w, int h) {
 	xsdk_gpu_set_scissor(x, y, w, h);
 }
+
+void Gfx_3DS_SetRenderScreen(enum Screen3DS screen) {
+	(void) screen;
+}

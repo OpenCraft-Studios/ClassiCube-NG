@@ -1113,3 +1113,7 @@ void Gfx_SetScissor(int x, int y, int w, int h) {
 	CommandsList_Append(&listPT, &c);
 	CommandsList_Append(&listTR, &c);
 }
+
+void Gfx_3DS_SetRenderScreen(enum Screen3DS screen) {
+	(void) screen;
+}

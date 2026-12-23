@@ -708,3 +708,7 @@ void Gfx_GetApiInfo(cc_string* info) {
 	String_AppendConst(info, "-- Using XBox --\n");
 	PrintMaxTextureInfo(info);
 }
+
+void Gfx_3DS_SetRenderScreen(enum Screen3DS screen) {
+	(void) screen;
+}

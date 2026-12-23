@@ -26,6 +26,7 @@ struct Stream;
 struct IGameComponent;
 struct MenuOptionsScreen;
 extern struct IGameComponent Gfx_Component;
+extern const cc_string Gfx_LowPerfMessage;
 
 typedef enum VertexFormat_ {
 	VERTEX_FORMAT_COLOURED, VERTEX_FORMAT_TEXTURED
@@ -34,6 +35,43 @@ typedef enum VertexFormat_ {
 enum {
 	SIZEOF_VERTEX_COLOURED = 16,
 	SIZEOF_VERTEX_TEXTURED = 24,
+};
+
+enum GfxNonPow2 {
+	/** Backend has no support at all for non power of two textures */
+	GFX_NONPOW2_NONE   = 0x00,
+	/**
+	 * Backend only supports uploading non power of two textures
+	 * E.g. 64x20 texture may only occupy 64x20 in VRAM, but is addressed as if it was 64x32
+	 */
+	GFX_NONPOW2_UPLOAD = 0x01,
+	/** Backend fully supports uploading and addressing non power of two textures */
+	GFX_NONPOW2_FULL   = 0x02,
+};
+
+enum GfxLimitation {
+	/**
+	 * Whether the graphics backend supports U/V that don't occupy whole texture
+	 *   e.g. Saturn, 3D0 systems don't support it
+	 */
+	GFX_LIMIT_NO_UV_SUPPORT   = 0x01,
+	/**
+	 * Whether the graphics backend requires very large quads to be broken
+	 *  up into smaller quads, to reduce fog interpolation artifacts
+	 */
+	GFX_LIMIT_VERTEX_ONLY_FOG = 0x02,
+	/** Whether the graphics backend only supports a small maximum quad size */
+	GFX_LIMIT_MAX_VERTEX_SIZE = 0x04,
+	/** Whether the graphics backend is minimal (no fog, clouds, sky) */
+	GFX_LIMIT_MINIMAL         = 0x08,
+	/** Whether the graphics backend shouldn't have horizon/border drawn */
+	GFX_LIMIT_WORLD_ONLY      = 0x10,
+};
+
+#define ICOUNT(verticesCount) (((verticesCount) >> 2) * 6)
+enum {
+	GFX_MAX_VERTICES = 65536,
+	GFX_MAX_INDICES  = ICOUNT(GFX_MAX_VERTICES),
 };
 
 /** 3 floats for position (XYZ), 4 bytes for colour */
@@ -60,8 +98,7 @@ struct VertexTextured {
 #endif
 };
 
-void Gfx_Create(void);
-void Gfx_Free(void);
+
 
 CC_VAR extern struct _GfxData {
 	/* Maximum dimensions in pixels that a texture can be created up to */
@@ -81,10 +118,9 @@ CC_VAR extern struct _GfxData {
 	cc_bool Created;
 	struct Matrix View, Projection;
 	/* Level of support for non power of two textures */
-	cc_uint8 NonPowTwoTexturesSupport;
+	enum GfxNonPow2 NonPowTwoTexturesSupport;
 	/* Limitations of the graphics backend, see GFX_LIMIT values */
-	cc_uint8 Limitations;
-	cc_bool __pad;
+	enum GfxLimitation Limitations;
 	/* Maximum total size in pixels a low resolution texture can consist of */
 	/* NOTE: Not all graphics backends specify a value for this */
 	int MaxLowResTexSize;
@@ -103,41 +139,10 @@ CC_VAR extern struct _GfxData {
 	int TargetWidth, TargetHeight;
 } Gfx;
 
-/* Backend has no support at all for non power of two textures */
-#define GFX_NONPOW2_NONE   0x00
-/* Backend only supports uploading non power of two textures */
-/* E.g. 64x20 texture may only occupy 64x20 in VRAM, but is addressed as if it was 64x32 */
-#define GFX_NONPOW2_UPLOAD 0x01
-/* Backend fully supports uploading and addressing non power of two textures */
-#define GFX_NONPOW2_FULL   0x02
-
-/* Whether the graphics backend supports U/V that don't occupy whole texture */
-/*   e.g. Saturn, 3D0 systems don't support it */
-#define GFX_LIMIT_NO_UV_SUPPORT   0x01
-/* Whether the graphics backend requires very large quads to be broken */
-/*  up into smaller quads, to reduce fog interpolation artifacts */
-#define GFX_LIMIT_VERTEX_ONLY_FOG 0x02
-/* Whether the graphics backend only supports a small maximum quad size */
-#define GFX_LIMIT_MAX_VERTEX_SIZE 0x04
-/* Whether the graphics backend is minimal (no fog, clouds, sky) */
-#define GFX_LIMIT_MINIMAL         0x08
-/* Whether the graphics backend shouldn't have horizon/border drawn */
-#define GFX_LIMIT_WORLD_ONLY      0x10
-
-extern const cc_string Gfx_LowPerfMessage;
-
-#define ICOUNT(verticesCount) (((verticesCount) >> 2) * 6)
-#define GFX_MAX_INDICES (65536 / 4 * 6)
-#define GFX_MAX_VERTICES 65536
+void Gfx_Create(void);
+void Gfx_Free(void);
 
 void Gfx_RecreateTexture(GfxResourceID* tex, struct Bitmap* bmp, cc_uint8 flags, cc_bool mipmaps);
-
-#if defined(NGL_BACKEND_D3D9) || defined(NGL_BACKEND_D3D11) || defined(NGL_BACKEND_VULKAN)
-	#define GFX_CLIPSPACE_ONE_TO_ZERO
-#else
-	#define GFX_CLIPSPACE_NEGONE_TO_ONE
-#endif
-
 
 /*########################################################################################################################*
 *---------------------------------------------------------Textures--------------------------------------------------------*
@@ -146,16 +151,18 @@ void Gfx_RecreateTexture(GfxResourceID* tex, struct Bitmap* bmp, cc_uint8 flags,
 SUMMARY:
 	Textures are used to store a bitmap which can then later be used when drawing
 */
-/* Texture should persist across gfx context loss (if backend supports ManagedTextures) */
-#define TEXTURE_FLAG_MANAGED     0x01
-/* Texture should allow updating via Gfx_UpdateTexture */
-#define TEXTURE_FLAG_DYNAMIC     0x02
-/* Texture is deliberately (and not accidentally) being created with non power of two dimensions */
-#define TEXTURE_FLAG_NONPOW2     0x04
-/* Texture can fallback to fewer BPP when necessary (most backends don't do this) */
-#define TEXTURE_FLAG_LOWRES      0x08
-/* Texture should be rendered using bilinear filtering if possible */
-#define TEXTURE_FLAG_BILINEAR    0x10
+enum GfxTextureFlag {
+	/** Texture should persist across gfx context loss (if backend supports ManagedTextures) */
+	TEXTURE_FLAG_MANAGED  = 0x01,
+	/** Texture should allow updating via Gfx_UpdateTexture */
+	TEXTURE_FLAG_DYNAMIC  = 0x02,
+	/** Texture is deliberately (and not accidentally) being created with non power of two dimensions */
+	TEXTURE_FLAG_NONPOW2  = 0x04,
+	/** Texture can fallback to fewer BPP when necessary (most backends don't do this) */
+	TEXTURE_FLAG_LOWRES   = 0x08,
+	/** Texture should be rendered using bilinear filtering if possible */
+	TEXTURE_FLAG_BILINEAR = 0x10,
+};
 
 cc_bool Gfx_CheckTextureSize(int width, int height, cc_uint8 flags);
 /* Creates a new texture. (and also generates mipmaps if mipmaps) */
@@ -232,14 +239,10 @@ void Gfx_PresentFrame(void);
 void Gfx_SetVSync(cc_bool vsync);
 
 enum Screen3DS { TOP_SCREEN, BOTTOM_SCREEN };
-#ifdef CC_BUILD_DUALSCREEN
-/* Selects which screen/display to render to */
+/**
+ * Selects which screen/display to render to
+ */
 void Gfx_3DS_SetRenderScreen(enum Screen3DS screen);
-#else
-/* Selects which screen/display to render to */
-static CC_INLINE void Gfx_3DS_SetRenderScreen(enum Screen3DS screen) { }
-#endif
-
 
 /*########################################################################################################################*
 *---------------------------------------------------------Fog state-------------------------------------------------------*

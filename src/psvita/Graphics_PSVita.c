@@ -1267,3 +1267,7 @@ void Gfx_ClearBuffers(GfxBuffers buffers) {
 	Gfx_LoadMatrix(MATRIX_VIEW, &view);
 	Gfx_LoadMatrix(MATRIX_PROJ, &proj);
 }
+
+void Gfx_3DS_SetRenderScreen(enum Screen3DS screen) {
+	(void) screen;
+}

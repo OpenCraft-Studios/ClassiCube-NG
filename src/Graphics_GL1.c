@@ -741,3 +741,7 @@ static void GLBackend_Init(void) {
 	}
 #endif
 }
+
+void Gfx_3DS_SetRenderScreen(enum Screen3DS screen) {
+	(void) screen;
+}

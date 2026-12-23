@@ -1,8 +1,6 @@
 #include "Vectors.h"
 #include "ExtMath.h"
 #include "Funcs.h"
-#include "Constants.h"
-#include <Graphics.h>
 
 void Vec3_Lerp(Vec3* result, const Vec3* a, const Vec3* b, float blend) {
 	result->x = blend * (b->x - a->x) + a->x;
@@ -217,6 +215,7 @@ static void Frustum_NormalisePlane(struct Plane* plane) {
 	plane->a /= t; plane->b /= t; plane->c /= t; plane->d /= t;
 }
 
+#include <gfxconfig.h>
 void Frustum_CalcPlanes(struct Matrix* clip) {
 	/* Extract the LEFT plane */
 	frustum.L.a = clip->row1.w + clip->row1.x;
@@ -247,7 +246,7 @@ void Frustum_CalcPlanes(struct Matrix* clip) {
 	Frustum_NormalisePlane(&frustum.T);
 
 	/* Extract the FAR plane (Different for each graphics backend) */
-#ifdef GFX_CLIPSPACE_ONE_TO_ZERO
+#if defined(NGL_BACKEND_D3D9) || defined(NGL_BACKEND_D3D11) || defined(NGL_BACKEND_VULKAN)
 	/* OpenGL and Direct3D require slightly different behaviour for NEAR clipping planes */
 	/* https://www.gamedevs.org/uploads/fast-extraction-viewing-frustum-planes-from-world-view-projection-matrix.pdf */
 	/* (and because reverse Z is used, 'NEAR' plane is actually the 'FAR' clipping plane) */

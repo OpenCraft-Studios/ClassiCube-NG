@@ -586,3 +586,7 @@ void Gfx_3DS_SetRenderScreen1(enum Screen3DS screen) {
 
 	GX2SetContextState(screen == TOP_SCREEN ? tv_state : drc_state);
 }
+
+void Gfx_3DS_SetRenderScreen(enum Screen3DS screen) {
+	(void) screen;
+}

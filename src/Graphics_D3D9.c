@@ -921,3 +921,7 @@ void Gfx_SetScissor(int x, int y, int w, int h) {
 	IDirect3DDevice9_SetRenderState(device, D3DRS_SCISSORTESTENABLE, enabled);
 	IDirect3DDevice9_SetScissorRect(device, &rect);
 }
+
+void Gfx_3DS_SetRenderScreen(enum Screen3DS screen) {
+	(void) screen;
+}
