@@ -3,11 +3,10 @@ ndk       = /opt/android-sdk-linux/ndk/25.2.9519653
 toolchain = $ndk/toolchains/llvm/prebuilt/linux-x86_64/bin
 sdk       = /opt/android-sdk-linux/platforms/android-34
 
+include build.ninja
+
 apkdir    = $builddir/apk
 arm64_dir = $apkdir/lib/arm64-v8a
-
-
-include build.ninja
 
 
 # ─── Utilities ──────────────────────────────────────────────────────────────

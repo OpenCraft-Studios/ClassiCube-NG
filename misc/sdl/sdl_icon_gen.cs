@@ -2,13 +2,13 @@ using System.Drawing.Imaging;
 using System.Drawing;
 using System.IO;
 
-namespace test 
+namespace test
 {
-	public static class Program 
+	public static class Program
 	{
-		const string src = "CCicon.ico";
+		const string src = "OpenCraft.ico";
 		const string dst = "CCIcon_SDL.h";
-		
+
 		static void DumpIcon(StreamWriter sw, int width, int height) {
 			using (Icon icon = new Icon(src, width, height)) {
 				using (Bitmap bmp = icon.ToBitmap()) {
@@ -26,7 +26,7 @@ namespace test
 			sw.WriteLine("static const int CCIcon_Height = {0};", height);
 			sw.WriteLine("static const int CCIcon_Pitch  = {0};", width * 4);
 		}
-		
+
 		public static void Main(string[] args) {
 			using (StreamWriter sw = new StreamWriter(dst)) {
 				sw.WriteLine("/* Generated using misc/sdl/sdl_icon_gen.cs */");
