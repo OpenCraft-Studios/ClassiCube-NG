@@ -2,7 +2,7 @@ This folder contains additional files and resources for ClassiCube
 
 ## Icons
 
-CCicon.ico is the basis icon for the other icon files
+OpenCraft.ico is the basis icon for the other icon files
 
 Generating icons that can be embedded in the executable is operating system and compiler specific - see the relevant operating system folder for more details
 

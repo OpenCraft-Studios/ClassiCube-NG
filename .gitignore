@@ -78,6 +78,8 @@ screenshots/
 options.txt
 fontscache.txt
 OpenCraft*
+!OpenCraft.ico
+!OpenCraft.png
 
 # ==========================================
 # Platform-specific build outputs

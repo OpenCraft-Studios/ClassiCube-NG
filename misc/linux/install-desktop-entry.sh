@@ -5,12 +5,12 @@ GAME_DIR=`pwd`
 rm $DESKTOP_FILE
 
 # download ClassiCube icon from github if necessary
-if [ -f "CCicon.png" ]
+if [ -f "OpenCraft.png" ]
 then
-  echo "CCicon.png exists already. Skipping download."
+  echo "OpenCraft.png exists already. Skipping download."
 else
-  echo "CCicon.png doesn't exist. Attempting to download it.."
-  wget "https://raw.githubusercontent.com/ClassiCube/classicube/master/misc/CCicon.png"
+  echo "OpenCraft.png doesn't exist. Attempting to download it.."
+  wget "https://raw.githubusercontent.com/OpenCraft-Studios/ClassiCube-NG/main/misc/OpenCraft.png"
 fi
 
 # create ClassiCube desktop entry
@@ -19,9 +19,9 @@ cat >> $DESKTOP_FILE << EOF
 [Desktop Entry]
 Type=Application
 Comment=Minecraft Classic inspired sandbox game
-Name=ClassiCube
-Exec=$GAME_DIR/ClassiCube
-Icon=$GAME_DIR/CCicon.png
+Name=OpenCraft
+Exec=$GAME_DIR/OpenCraft
+Icon=$GAME_DIR/OpenCraft.png
 Path=$GAME_DIR
 Terminal=false
 Categories=Game;
