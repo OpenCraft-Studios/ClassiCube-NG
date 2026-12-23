@@ -66,20 +66,11 @@ build $builddir/Vectors.o: cc src/Vectors.c
 build $builddir/Vorbis.o: cc src/Vorbis.c
 build $builddir/Widgets.o: cc src/Widgets.c
 build $builddir/World.o: cc src/World.c
-build $builddir/_autofit.o: cc src/_autofit.c
-build $builddir/_cff.o: cc src/_cff.c
-build $builddir/_ftbase.o: cc src/_ftbase.c
 build $builddir/_ftbitmap.o: cc src/_ftbitmap.c
 build $builddir/_ftglyph.o: cc src/_ftglyph.c
 build $builddir/_ftinit.o: cc src/_ftinit.c
 build $builddir/_ftsynth.o: cc src/_ftsynth.c
-build $builddir/_psaux.o: cc src/_psaux.c
-build $builddir/_pshinter.o: cc src/_pshinter.c
 build $builddir/_psmodule.o: cc src/_psmodule.c
-build $builddir/_sfnt.o: cc src/_sfnt.c
-build $builddir/_smooth.o: cc src/_smooth.c
-build $builddir/_truetype.o: cc src/_truetype.c
-build $builddir/_type1.o: cc src/_type1.c
 
 build $builddir/core.a: thin-ar $
   $builddir/Animations.o $
@@ -151,17 +142,8 @@ build $builddir/core.a: thin-ar $
   $builddir/Vorbis.o $
   $builddir/Widgets.o $
   $builddir/World.o $
-  $builddir/_autofit.o $
-  $builddir/_cff.o $
-  $builddir/_ftbase.o $
   $builddir/_ftbitmap.o $
   $builddir/_ftglyph.o $
   $builddir/_ftinit.o $
   $builddir/_ftsynth.o $
-  $builddir/_psaux.o $
-  $builddir/_pshinter.o $
-  $builddir/_psmodule.o $
-  $builddir/_sfnt.o $
-  $builddir/_smooth.o $
-  $builddir/_truetype.o $
-  $builddir/_type1.o
+  $builddir/_psmodule.o

@@ -11,6 +11,7 @@ include src/audio.ninja
 include src/certs.ninja
 include src/graphics.ninja
 include src/window.ninja
+include freetype/module.ninja
 include bearssl/module.ninja
 
 build $builddir/.gitignore: gitignore
@@ -21,6 +22,7 @@ build include/.gitignore: gitignore
 
 build build.ninja: phony || $builddir/.gitignore include/.gitignore
 build OpenCraft: link $builddir/core.a $
+  $builddir/freetype.a $
   $builddir/bearssl.a $
   $builddir/Audio_$AUDUSE.o $
   $builddir/Certs_$CRTUSE.o $
@@ -30,6 +32,7 @@ build OpenCraft: link $builddir/core.a $
 
 build $builddir/icon.o: windres misc/windows/CCicon.rc
 build OpenCraft.exe: link $builddir/core.a $
+  $builddir/freetype.a $
   $builddir/bearssl.a $
   $builddir/Audio_$AUDUSE.o $
   $builddir/Certs_$CRTUSE.o $
