@@ -59,7 +59,6 @@ static cc_bool autoPause;
 cc_bool Game_ClassicMode, Game_ClassicHacks;
 cc_bool Game_AllowCustomBlocks;
 cc_bool Game_AllowServerTextures;
-cc_bool Game_Anaglyph3D;
 
 cc_bool Game_ViewBobbing, Game_HideGui;
 cc_bool Game_BreakableLiquids, Game_ScreenshotRequested;
@@ -364,7 +363,6 @@ static void Game_WarnFunc(const cc_string* msg) {
 static void LoadOptions(void) {
 	Game_ClassicMode  = Options_GetBool(OPT_CLASSIC_MODE,  false);
 	Game_ClassicHacks = Options_GetBool(OPT_CLASSIC_HACKS, false);
-	Game_Anaglyph3D   = Options_GetBool(OPT_ANAGLYPH3D,    false);
 #if defined CC_BUILD_PS1 || defined CC_BUILD_SATURN
 	/* View bobbing requires per-frame matrix multiplications - costly on FPU less systems */
 	Game_ViewBobbing  = Options_GetBool(OPT_VIEW_BOBBING,  false);
@@ -545,19 +543,6 @@ static void Render3DFrame(float delta, float t) {
 	if (!Game_HideGui) HeldBlockRenderer_Render(delta);
 }
 
-static void Render3D_Anaglyph(float delta, float t) {
-	struct Matrix proj = Gfx.Projection;
-	struct Matrix view = Gfx.View;
-
-	Gfx_Set3DLeft(&proj, &view);
-	Render3DFrame(delta, t);
-
-	Gfx_Set3DRight(&proj, &view);
-	Render3DFrame(delta, t);
-
-	Gfx_End3D(&proj, &view);
-}
-
 static void PerformScheduledTasks(float time) {
 	struct ScheduledTask2* task = tasks_head;
 	struct ScheduledTask2* next;
@@ -671,12 +656,7 @@ static CC_INLINE void Game_DrawFrame(float delta, float t) {
 		Camera.Active->GetPickedBlock(&Game_SelectedPos); /* TODO: only pick when necessary */
 		Camera_KeyLookUpdate(delta);
 		InputHandler_Tick(delta);
-
-		if (Game_Anaglyph3D) {
-			Render3D_Anaglyph(delta, t);
-		} else {
-			Render3DFrame(delta, t);
-		}
+		Render3DFrame(delta, t);
 	} else {
 		RayTracer_SetInvalid(&Game_SelectedPos);
 	}
@@ -690,11 +670,6 @@ static CC_INLINE void Game_DrawFrame(float delta, float t) {
 
 /* TODO find a better solution than this */
 #ifdef CC_BUILD_3DS
-	if (Game_Anaglyph3D) {
-		extern void Gfx_SetTopRight(void);
-		Gfx_SetTopRight();
-		Gui_RenderGui(delta);
-	}
 	for (i = 0; i < Array_Elems(Game.Draw2DHooks); i++)
 	{
 		if (Game.Draw2DHooks[i]) Game.Draw2DHooks[i](delta);

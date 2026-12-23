@@ -552,12 +552,6 @@ static void ClO_SetViewDist(int v) {
 	Game_UserSetViewDistance(dist);
 }
 
-static cc_bool ClO_GetAnaglyph(void) { return Game_Anaglyph3D; }
-static void    ClO_SetAnaglyph(cc_bool v) {
-	Game_Anaglyph3D = v;
-	Options_SetBool(OPT_ANAGLYPH3D, v);
-}
-
 static cc_bool ClO_GetSounds(void) { return Audio_SoundsVolume > 0; }
 static void    ClO_SetSounds(cc_bool v) {
 	Audio_SetSounds(v ? 100 : 0);
@@ -604,8 +598,6 @@ static void ClassicOptionsScreen_InitWidgets(struct MenuOptionsScreen* s) {
 			ClO_GetInvert,   ClO_SetInvert, NULL);
 		MenuOptionsScreen_AddEnum(s, "Render distance", viewDistNames, VIEW_COUNT,
 			ClO_GetViewDist, ClO_SetViewDist, NULL);
-		MenuOptionsScreen_AddBool(s, "3d anaglyph",
-			ClO_GetAnaglyph, ClO_SetAnaglyph, NULL);
 
 		MenuOptionsScreen_AddBool(s, "Sound",
 			ClO_GetSounds,   ClO_SetSounds, NULL);
@@ -799,9 +791,6 @@ static void GraphicsOptionsScreen_InitWidgets(struct MenuOptionsScreen* s) {
 		MenuOptionsScreen_AddBool(s, "Mipmaps",
 			GrO_GetMipmaps,    GrO_SetMipmaps, NULL);
 		}
-
-		MenuOptionsScreen_AddBool(s, "3D anaglyph",
-			ClO_GetAnaglyph,   ClO_SetAnaglyph, NULL);
 	};
 	MenuOptionsScreen_EndButtons(s, -1, Menu_SwitchOptions);
 	s->OnLightingModeServerChanged = GrO_CheckLightingModeAllowed;
