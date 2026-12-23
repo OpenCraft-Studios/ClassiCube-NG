@@ -1,0 +1,145 @@
+ft = freetype
+# ?? ftcppflags = -DFT_MAKE_OPTION_SINGLE_OBJECT -include include/Core.h -include $ft/ft2build.h
+
+build $builddir/afangles.o: cc $ft/afangles.c
+build $builddir/afblue.o: cc $ft/afblue.c
+build $builddir/afdummy.o: cc $ft/afdummy.c
+build $builddir/afglobal.o: cc $ft/afglobal.c
+build $builddir/afhints.o: cc $ft/afhints.c
+build $builddir/aflatin.o: cc $ft/aflatin.c
+build $builddir/afloader.o: cc $ft/afloader.c
+build $builddir/afmodule.o: cc $ft/afmodule.c
+build $builddir/afranges.o: cc $ft/afranges.c
+build $builddir/afshaper.o: cc $ft/afshaper.c
+build $builddir/afwarp.o: cc $ft/afwarp.c
+
+build $builddir/cffcmap.o: cc $ft/cffcmap.c
+build $builddir/cffdrivr.o: cc $ft/cffdrivr.c
+build $builddir/cffgload.o: cc $ft/cffgload.c
+build $builddir/cffparse.o: cc $ft/cffparse.c
+build $builddir/cffload.o: cc $ft/cffload.c
+build $builddir/cffobjs.o: cc $ft/cffobjs.c
+
+build $builddir/ftadvanc.o: cc $ft/ftadvanc.c
+build $builddir/ftcalc.o: cc $ft/ftcalc.c
+build $builddir/ftfntfmt.o: cc $ft/ftfntfmt.c
+build $builddir/ftgloadr.o: cc $ft/ftgloadr.c
+build $builddir/fthash.o: cc $ft/fthash.c
+build $builddir/ftmac.o: cc $ft/ftmac.c
+build $builddir/ftobjs.o: cc $ft/ftobjs.c
+build $builddir/ftoutln.o: cc $ft/ftoutln.c
+build $builddir/ftstream.o: cc $ft/ftstream.c
+build $builddir/fttrigon.o: cc $ft/fttrigon.c
+build $builddir/ftutil.o: cc $ft/ftutil.c
+
+build $builddir/psauxmod.o: cc $ft/psauxmod.c
+build $builddir/psconv.o: cc $ft/psconv.c
+build $builddir/psobjs.o: cc $ft/psobjs.c
+build $builddir/t1cmap.o: cc $ft/t1cmap.c
+build $builddir/t1decode.o: cc $ft/t1decode.c
+build $builddir/cffdecode.o: cc $ft/cffdecode.c
+build $builddir/psarrst.o: cc $ft/psarrst.c
+build $builddir/psblues.o: cc $ft/psblues.c
+build $builddir/pserror.o: cc $ft/pserror.c
+build $builddir/psfont.o: cc $ft/psfont.c
+build $builddir/psft.o: cc $ft/psft.c
+build $builddir/pshints.o: cc $ft/pshints.c
+build $builddir/psintrp.o: cc $ft/psintrp.c
+build $builddir/psread.o: cc $ft/psread.c
+build $builddir/psstack.o: cc $ft/psstack.c
+
+build $builddir/t1driver.o: cc $ft/t1driver.c
+build $builddir/t1gload.o: cc $ft/t1gload.c
+build $builddir/t1load.o: cc $ft/t1load.c
+build $builddir/t1objs.o: cc $ft/t1objs.c
+build $builddir/t1parse.o: cc $ft/t1parse.c
+
+build $builddir/ttdriver.o: cc $ft/ttdriver.c
+build $builddir/ttgload.o: cc $ft/ttgload.c
+build $builddir/ttinterp.o: cc $ft/ttinterp.c
+build $builddir/ttobjs.o: cc $ft/ttobjs.c
+build $builddir/ttpload.o: cc $ft/ttpload.c
+
+build $builddir/ftgrays.o: cc $ft/ftgrays.c
+build $builddir/ftsmooth.o: cc $ft/ftsmooth.c
+
+build $builddir/sfdriver.o: cc $ft/sfdriver.c
+build $builddir/sfobjs.o: cc $ft/sfobjs.c
+build $builddir/ttcmap.o: cc $ft/ttcmap.c
+build $builddir/ttload.o: cc $ft/ttload.c
+build $builddir/ttmtx.o: cc $ft/ttmtx.c
+build $builddir/ttpost.o: cc $ft/ttpost.c
+build $builddir/ttsbit.o: cc $ft/ttsbit.c
+
+build $builddir/pshalgo.o: cc $ft/pshalgo.c
+build $builddir/pshglob.o: cc $ft/pshglob.c
+build $builddir/pshmod.o: cc $ft/pshmod.c
+build $builddir/pshrec.o: cc $ft/pshrec.c
+
+build $builddir/freetype.a: thin-ar $
+  $builddir/afangles.o $
+  $builddir/afblue.o $
+  $builddir/afdummy.o $
+  $builddir/afglobal.o $
+  $builddir/afhints.o $
+  $builddir/aflatin.o $
+  $builddir/afloader.o $
+  $builddir/afmodule.o $
+  $builddir/afranges.o $
+  $builddir/afshaper.o $
+  $builddir/afwarp.o $
+  $builddir/cffcmap.o $
+  $builddir/cffdrivr.o $
+  $builddir/cffgload.o $
+  $builddir/cffparse.o $
+  $builddir/cffload.o $
+  $builddir/cffobjs.o $
+  $builddir/ftadvanc.o $
+  $builddir/ftcalc.o $
+  $builddir/ftfntfmt.o $
+  $builddir/ftgloadr.o $
+  $builddir/fthash.o $
+  $builddir/ftmac.o $
+  $builddir/ftobjs.o $
+  $builddir/ftoutln.o $
+  $builddir/ftstream.o $
+  $builddir/fttrigon.o $
+  $builddir/ftutil.o $
+  $builddir/psauxmod.o $
+  $builddir/psconv.o $
+  $builddir/psobjs.o $
+  $builddir/t1cmap.o $
+  $builddir/t1decode.o $
+  $builddir/cffdecode.o $
+  $builddir/psarrst.o $
+  $builddir/psblues.o $
+  $builddir/pserror.o $
+  $builddir/psfont.o $
+  $builddir/psft.o $
+  $builddir/pshints.o $
+  $builddir/psintrp.o $
+  $builddir/psread.o $
+  $builddir/psstack.o $
+  $builddir/t1driver.o $
+  $builddir/t1gload.o $
+  $builddir/t1load.o $
+  $builddir/t1objs.o $
+  $builddir/t1parse.o $
+  $builddir/ttdriver.o $
+  $builddir/ttgload.o $
+  $builddir/ttinterp.o $
+  $builddir/ttobjs.o $
+  $builddir/ttpload.o $
+  $builddir/ftgrays.o $
+  $builddir/ftsmooth.o $
+  $builddir/sfdriver.o $
+  $builddir/sfobjs.o $
+  $builddir/ttcmap.o $
+  $builddir/ttload.o $
+  $builddir/ttmtx.o $
+  $builddir/ttpost.o $
+  $builddir/ttsbit.o $
+  $builddir/pshalgo.o $
+  $builddir/pshglob.o $
+  $builddir/pshmod.o $
+  $builddir/pshrec.o
