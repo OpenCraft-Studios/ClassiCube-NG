@@ -1,13 +1,12 @@
 #define CC_SCRATCH_VBS_ARE_DYNAMIC
-#include "Core.h"
-#if CC_GFX_BACKEND == CC_GFX_BACKEND_VULKAN
+
+/* Vulkan 1.1 backend (Windows only for now) */
+/* Avoid pointless includes */
+#include <Graphics.h>
+#include <Core.h>
 #include "_GraphicsBase.h"
 #include "Errors.h"
 #include "Window.h"
-
-/* Vulkan 1.1 backend (Windows only for now) */
-
-/* Avoid pointless includes */
 #define WIN32_LEAN_AND_MEAN
 #define NOSERVICE
 #define NOMCX
@@ -1328,7 +1327,6 @@ void Gfx_Create(void) {
 	Gfx.MaxTexWidth  = props.limits.maxImageDimension2D;
 	Gfx.MaxTexHeight = props.limits.maxImageDimension2D;
 	Gfx.Created         = true;
-	Gfx.BackendType     = CC_GFX_BACKEND_VULKAN;
 	customMipmapsLevels = true;
 }
 
@@ -1838,8 +1836,8 @@ static int CalcPipelineKey(cc_bool lines) {
 	int fog = 0, cull = dynamicCull ? 0 : cullFaces;
 	if (gfx_fogEnabled && gfx_fogMode >= 0) fog = gfx_fogMode == FOG_LINEAR ? 1 : 2;
 
-	return gfx_format | (gfx_alphaTest << 1) | (fog << 2) | (gfx_alphaBlend << 4) | (colorMask << 5) |
-		(gfx_depthTest << 9) | (gfx_depthWrite << 10) | (cull << 11) | (lines << 12);
+	return gfx_format | (Gfx.AlphaTest << 1) | (fog << 2) | (Gfx.AlphaBlend << 4) | (colorMask << 5) |
+		(Gfx.DepthTest << 9) | (Gfx.DepthWrite << 10) | (cull << 11) | (lines << 12);
 }
 
 static cc_bool PrepareDraw(cc_bool lines) {
@@ -2008,13 +2006,13 @@ void Gfx_SetScissor(int x, int y, int w, int h) {
 *-----------------------------------------------------State management----------------------------------------------------*
 *#########################################################################################################################*/
 /* State is applied when drawing, by selecting the matching pipeline */
-static void SetAlphaTest(cc_bool enabled)  { }
-static void SetAlphaBlend(cc_bool enabled) { }
-static void SetDepthTest(cc_bool enabled)  { }
-static void SetDepthWrite(cc_bool enabled) { }
+void SetAlphaTest(cc_bool enabled)  { }
+void SetAlphaBlend(cc_bool enabled) { }
+void SetDepthTest(cc_bool enabled)  { }
+void SetDepthWrite(cc_bool enabled) { }
 void Gfx_SetAlphaArgBlend(cc_bool enabled) { }
 
-static void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
+void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
 	colorMask = r | (g << 1) | (b << 2) | (a << 3);
 }
 
@@ -2330,4 +2328,3 @@ void Gfx_GetApiInfo(cc_string* info) {
 	String_Format1(info, "Graphics memory: %f2 MB VRAM\n", &vram_);
 	PrintMaxTextureInfo(info);
 }
-#endif

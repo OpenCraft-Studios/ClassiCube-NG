@@ -178,8 +178,8 @@ void Gfx_ClearColor(PackedCol color) {
 
 static void UpdateDepthState(void) {
 	const XsdkDepthStencil depth = {
-		.depth_test    = gfx_depthTest,
-		.depth_write   = gfx_depthWrite,
+		.depth_test    = Gfx.DepthTest,
+		.depth_write   = Gfx.DepthWrite,
 		.depth_compare = XSDK_COMPARE_LESS_EQUAL,
 	};
 	XsdkDepthStencilState state;
@@ -188,12 +188,12 @@ static void UpdateDepthState(void) {
 	xsdk_gpu_set_depth_stencil(&state);
 }
 
-static void SetDepthTest(cc_bool enabled)  { UpdateDepthState(); }
-static void SetDepthWrite(cc_bool enabled) { UpdateDepthState(); }
+void SetDepthTest(cc_bool enabled)  { UpdateDepthState(); }
+void SetDepthWrite(cc_bool enabled) { UpdateDepthState(); }
 
 
 static void UpdateBlendState(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
-	cc_bool no_blend = !gfx_alphaBlend;
+	cc_bool no_blend = !Gfx.AlphaBlend;
 
 	XsdkBlend blend = {
 		.color_source = no_blend ? XSDK_BLEND_ONE  : XSDK_BLEND_SRC_ALPHA,
@@ -211,16 +211,16 @@ static void UpdateBlendState(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
 	xsdk_gpu_set_blend(&state);
 }
 
-static void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
+void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
 	UpdateBlendState(r, g, b, a);
 }
 
-static void SetAlphaTest(cc_bool enabled) {
+void SetAlphaTest(cc_bool enabled) {
 	//Xe_SetAlphaTestEnable(xe, enabled);
 }
 
-static void SetAlphaBlend(cc_bool enabled) {
-	UpdateBlendState(gfx_colorMask[0], gfx_colorMask[1], gfx_colorMask[2], gfx_colorMask[3]);
+void SetAlphaBlend(cc_bool enabled) {
+	UpdateBlendState(Gfx.ColorMask[0], Gfx.ColorMask[1], Gfx.ColorMask[2], Gfx.ColorMask[3]);
 }
 
 void Gfx_SetAlphaArgBlend(cc_bool enabled) { }
@@ -462,4 +462,8 @@ void Gfx_SetViewport(int x, int y, int w, int h) {
 
 void Gfx_SetScissor (int x, int y, int w, int h) {
 	xsdk_gpu_set_scissor(x, y, w, h);
+}
+
+void Gfx_3DS_SetRenderScreen(enum Screen3DS screen) {
+	(void) screen;
 }

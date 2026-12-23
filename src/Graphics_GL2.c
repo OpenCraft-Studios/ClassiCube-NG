@@ -4,10 +4,6 @@
 #define CC_SCRATCH_VBS_ARE_DYNAMIC
 
 #include <Graphics.h>
-#if CC_GFX_BACKEND != CC_GFX_BACKEND_GL2 && !defined(_CLANGD)
-#error IWYU: Do not compile me unless you forgot to add the flag
-#endif
-
 #include <Core.h>
 #include "_GraphicsBase.h"
 #include <Errors.h>
@@ -256,6 +252,7 @@ static void AddPostProcessing(cc_string* dst) {
 	}
 }
 
+#include <gfxconfig.h>
 /* Generates source code for a GLSL fragment shader, based on shader's flags */
 static void GenFragmentShader(const struct GLShader* shader, cc_string* dst) {
 	int uv = shader->features & FTR_TEXTURE_UV;
@@ -264,7 +261,7 @@ static void GenFragmentShader(const struct GLShader* shader, cc_string* dst) {
 	int fd = shader->features & FTR_DENSIT_FOG;
 	int fm = shader->features & FTR_HASANY_FOG;
 
-#ifdef CC_BUILD_GLES
+#ifdef NGL_USE_GLES
 	int mp = shader->features & FTR_FS_MEDIUMP;
 	if (mp) String_AppendConst(dst, "precision mediump float;\n");
 	else    String_AppendConst(dst, "precision highp float;\n");
@@ -442,7 +439,7 @@ static void SwitchProgram(void) {
 
 	if (gfx_format == VERTEX_FORMAT_TEXTURED) index += 2;
 	if (gfx_texTransform) index += 2;
-	if (gfx_alphaTest)    index += 1;
+	if (Gfx.AlphaTest)    index += 1;
 
 	shader = &shaders[index];
 	if (shader == gfx_activeShader) { ReloadUniforms(); return; }
@@ -490,7 +487,7 @@ static void SetFogEnd(float value) {
 
 static void SetFogMode(FogFunc func) { SwitchProgram(); }
 
-static void SetAlphaTest(cc_bool enabled) { SwitchProgram(); }
+void SetAlphaTest(cc_bool enabled) { SwitchProgram(); }
 
 void Gfx_DepthOnlyRendering(cc_bool depthOnly) {
     DefaultDepthOnlyRendering(depthOnly);
@@ -531,8 +528,9 @@ void Gfx_DisableTextureOffset(void) {
 /*########################################################################################################################*
 *-------------------------------------------------------State setup-------------------------------------------------------*
 *#########################################################################################################################*/
+#include <gfxconfig.h>
 static void GLBackend_Init(void) {
-#ifdef CC_BUILD_GLES
+#ifdef NGL_USE_GLES
 	// OpenGL ES 2.0 doesn't support custom mipmaps levels, but 3.2 does
 	// Note that GL_MAJOR_VERSION and GL_MINOR_VERSION were not actually
 	//  implemented until 3.0.. but hopefully older GPU drivers out there
@@ -727,4 +725,8 @@ void Gfx_DrawIndexedTris_T2fC4b(int verticesCount, int startVertex, DrawHints hi
 		/* ICOUNT(startVertex) * 2 = startVertex * 3  */
 		glDrawElements(GL_TRIANGLES, ICOUNT(verticesCount), GL_UNSIGNED_SHORT, uint_to_ptr(startVertex * 3));
 	}
+}
+
+void Gfx_3DS_SetRenderScreen(enum Screen3DS screen) {
+	(void) screen;
 }

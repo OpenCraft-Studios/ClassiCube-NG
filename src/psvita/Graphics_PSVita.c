@@ -416,13 +416,13 @@ static void FP_SwitchActive(void) {
 
 	// TODO still not working properly?
 	int index = fogMode |
-		(gfx_alphaTest  ? FP_ATEST    : 0) |
+		(Gfx.AlphaTest  ? FP_ATEST    : 0) |
 		(textured       ? FP_TEXTURED : 0) |
 		(gfx_R          ? FP_WRITE_R  : 0) |
 		(gfx_G          ? FP_WRITE_G  : 0) |
 		(gfx_B          ? FP_WRITE_B  : 0) |
 		(gfx_A          ? FP_WRITE_A  : 0) |
-		(gfx_alphaBlend ? FP_BLEND    : 0);
+		(Gfx.AlphaBlend ? FP_BLEND    : 0);
 	if (FP_list[index] == NULL) FP_BuildFor(index);
 
 	SceGxmFragmentProgram* FP = FP_list[index];
@@ -1094,11 +1094,11 @@ static void SetFogMode(FogFunc func)     { FP_SwitchActive(); }
 /*########################################################################################################################*
 *-----------------------------------------------------State management----------------------------------------------------*
 *#########################################################################################################################*/
-static void SetAlphaTest(cc_bool enabled) {
+void SetAlphaTest(cc_bool enabled) {
 	FP_SwitchActive();
 }
 
-static void SetAlphaBlend(cc_bool enabled) {
+void SetAlphaBlend(cc_bool enabled) {
 	FP_SwitchActive();
 }
 
@@ -1112,18 +1112,18 @@ void Gfx_SetFaceCulling(cc_bool enabled) {
 
 void Gfx_SetAlphaArgBlend(cc_bool enabled) { }
 
-static void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
+void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
 	gfx_R = r; gfx_G = g; gfx_B = b; gfx_A = a;
 	FP_SwitchActive();
 }
 
-static void SetDepthWrite(cc_bool enabled) {
+void SetDepthWrite(cc_bool enabled) {
 	int mode = enabled ? SCE_GXM_DEPTH_WRITE_ENABLED : SCE_GXM_DEPTH_WRITE_DISABLED;
 	sceGxmSetFrontDepthWriteEnable(gxm_context, mode);
 	sceGxmSetBackDepthWriteEnable(gxm_context,  mode);
 }
 
-static void SetDepthTest(cc_bool enabled) {
+void SetDepthTest(cc_bool enabled) {
 	int func = enabled ? SCE_GXM_DEPTH_FUNC_LESS_EQUAL : SCE_GXM_DEPTH_FUNC_ALWAYS;
 	sceGxmSetFrontDepthFunc(gxm_context, func);
 	sceGxmSetBackDepthFunc(gxm_context,  func);
@@ -1239,10 +1239,10 @@ void Gfx_ClearBuffers(GfxBuffers buffers) {
 	clear_vertices[2] = (struct VertexColoured){ 1.0f,  1.0f, 1.0f, clear_color };
 	clear_vertices[3] = (struct VertexColoured){-1.0f,  1.0f, 1.0f, clear_color };
 
-	cc_bool alpha_test  = gfx_alphaTest;
-	cc_bool alpha_blend = gfx_alphaBlend;
-	cc_bool depth_test  = gfx_depthTest;
-	cc_bool depth_write = gfx_depthWrite;
+	cc_bool alpha_test  = Gfx.AlphaTest;
+	cc_bool alpha_blend = Gfx.AlphaBlend;
+	cc_bool depth_test  = Gfx.DepthTest;
+	cc_bool depth_write = Gfx.DepthWrite;
 	struct Matrix view  = _view;
 	struct Matrix proj  = _proj;
 
@@ -1266,4 +1266,8 @@ void Gfx_ClearBuffers(GfxBuffers buffers) {
 	DefaultDepthOnlyRendering(false);
 	Gfx_LoadMatrix(MATRIX_VIEW, &view);
 	Gfx_LoadMatrix(MATRIX_PROJ, &proj);
+}
+
+void Gfx_3DS_SetRenderScreen(enum Screen3DS screen) {
+	(void) screen;
 }

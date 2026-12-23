@@ -283,6 +283,8 @@ static void RefreshWindowBounds(void) {
 - (void)keyDown:(NSEvent *)event { }
 @end
 
+#include <Graphics.h>
+
 @interface CCWindowDelegate : NSObject { }
 @end
 @implementation CCWindowDelegate
@@ -293,7 +295,7 @@ static void RefreshWindowBounds(void) {
 
 - (void)windowDidMove:(NSNotification *)notification {
 	RefreshWindowBounds();
-#if CC_GFX_BACKEND_IS_GL()
+#ifdef NGL_USE_OPENGL
 	GLContext_Update();
 #endif
 }
@@ -795,7 +797,8 @@ void OnscreenKeyboard_Close(void) { }
 /*########################################################################################################################*
 *--------------------------------------------------------NSOpenGL---------------------------------------------------------*
 *#########################################################################################################################*/
-#if CC_GFX_BACKEND_IS_GL() && !defined CC_BUILD_EGL
+#include <Graphics.h>
+#if defined(NGL_USE_OPENGL) && !defined(CC_BUILD_EGL)
 static NSOpenGLContext* ctxHandle;
 #include <OpenGL/OpenGL.h>
 

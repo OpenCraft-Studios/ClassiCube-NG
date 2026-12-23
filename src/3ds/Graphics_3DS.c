@@ -461,7 +461,7 @@ void Gfx_SetFaceCulling(cc_bool enabled) {
 
 void Gfx_SetAlphaArgBlend(cc_bool enabled) { }
 
-static void SetAlphaBlend(cc_bool enabled) {
+void SetAlphaBlend(cc_bool enabled) {
 	if (enabled) {
 		C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_SRC_ALPHA, GPU_ONE_MINUS_SRC_ALPHA, GPU_SRC_ALPHA, GPU_ONE_MINUS_SRC_ALPHA);
 	} else {
@@ -469,7 +469,7 @@ static void SetAlphaBlend(cc_bool enabled) {
 	}
 }
 
-static void SetAlphaTest(cc_bool enabled) {
+void SetAlphaTest(cc_bool enabled) {
 	C3D_AlphaTest(enabled, GPU_GREATER, 0x7F);
 }
 
@@ -488,19 +488,19 @@ static void UpdateWriteState(void) {
 	//C3D_EarlyDepthTest(true, GPU_EARLYDEPTH_GREATER, 0);
 	//C3D_EarlyDepthTest(false, GPU_EARLYDEPTH_GREATER, 0);
 	int writeMask = colorWriteMask;
-	if (gfx_depthWrite) writeMask |= GPU_WRITE_DEPTH;
-	C3D_DepthTest(gfx_depthTest, GPU_GEQUAL, writeMask);
+	if (Gfx.DepthWrite) writeMask |= GPU_WRITE_DEPTH;
+	C3D_DepthTest(Gfx.DepthTest, GPU_GEQUAL, writeMask);
 }
 
-static void SetDepthWrite(cc_bool enabled) {
+void SetDepthWrite(cc_bool enabled) {
 	UpdateWriteState();
 }
 
-static void SetDepthTest(cc_bool enabled) {
+void SetDepthTest(cc_bool enabled) {
 	UpdateWriteState();
 }
 
-static void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
+void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
 	int mask = 0;
 	if (r) mask |= GPU_WRITE_RED;
 	if (g) mask |= GPU_WRITE_GREEN;

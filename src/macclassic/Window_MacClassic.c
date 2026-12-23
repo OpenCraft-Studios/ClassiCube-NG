@@ -4,6 +4,7 @@
 #include "../Bitmap.h"
 #include "../Options.h"
 #include <Errors.h>
+#include <Graphics.h>
 
 #undef true
 #undef false
@@ -534,7 +535,7 @@ void Window_DisableRawMouse(void) {
 /*########################################################################################################################*
 *-------------------------------------------------------WGL OpenGL--------------------------------------------------------*
 *#########################################################################################################################*/
-#if CC_GFX_BACKEND_IS_GL() && !defined CC_BUILD_EGL
+#if defined(NGL_USE_OPENGL) && !defined(CC_BUILD_EGL)
 void GLContext_Create(void) {
 	// TODO
 }

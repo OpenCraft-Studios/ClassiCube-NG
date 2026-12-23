@@ -223,7 +223,7 @@ void Gfx_SetFaceCulling(cc_bool enabled) {
 	GX_SetCullMode(enabled ? GX_CULL_FRONT : GX_CULL_NONE);
 }
 
-static void SetAlphaBlend(cc_bool enabled) {
+void SetAlphaBlend(cc_bool enabled) {
 	if (enabled) {
 		GX_SetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
 	} else {
@@ -242,21 +242,21 @@ void Gfx_ClearColor(PackedCol color) {
 	GX_SetCopyClear(gfx_clearColor, GX_MAX_Z24);
 }
 
-static void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
+void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
 	// TODO: can per channel be done somehow?
 	GX_SetColorUpdate(r || g || b);
 	GX_SetAlphaUpdate(a);
 }
 
 static void UpdateDepthState(void) {
-	GX_SetZMode(gfx_depthTest, GX_LEQUAL, gfx_depthWrite);
+	GX_SetZMode(Gfx.DepthTest, GX_LEQUAL, Gfx.DepthWrite);
 }
 
-static void SetDepthWrite(cc_bool enabled) {
+void SetDepthWrite(cc_bool enabled) {
 	UpdateDepthState();
 }
 
-static void SetDepthTest(cc_bool enabled) {
+void SetDepthTest(cc_bool enabled) {
 	UpdateDepthState();
 }
 
@@ -451,7 +451,7 @@ static void SetFogEnd(float value)       { UpdateFog(); }
 
 static void SetFogMode(FogFunc func)     { UpdateFog(); }
 
-static void SetAlphaTest(cc_bool enabled) {
+void SetAlphaTest(cc_bool enabled) {
 	if (enabled) {
 		GX_SetAlphaCompare(GX_GREATER, 127, GX_AOP_AND, GX_ALWAYS, 0);
 	} else {
@@ -629,4 +629,8 @@ void Gfx_DrawVb_IndexedTris(int verticesCount) {
 
 void Gfx_DrawIndexedTris_T2fC4b(int verticesCount, int startVertex, DrawHints hints) {
 	Draw_TexturedTriangles(verticesCount, startVertex);
+}
+
+void Gfx_3DS_SetRenderScreen(enum Screen3DS screen) {
+	(void) screen;
 }

@@ -3,10 +3,6 @@
 #define OVERRIDE_BEGEND2D_FUNCTIONS
 
 #include <Graphics.h>
-#if CC_GFX_BACKEND != CC_GFX_BACKEND_SOFTFP && !defined(_CLANGD)
-#error IWYU: Do not compile me unless you forgot to add the flag
-#endif
-
 #include <Core.h>
 #include "_GraphicsBase.h"
 #include <Errors.h>
@@ -185,10 +181,10 @@ void Gfx_SetFaceCulling(cc_bool enabled) {
     faceCulling = enabled;
 }
 
-static void SetAlphaTest(cc_bool enabled) {
+void SetAlphaTest(cc_bool enabled) {
 }
 
-static void SetAlphaBlend(cc_bool enabled) {
+void SetAlphaBlend(cc_bool enabled) {
 }
 
 void Gfx_SetAlphaArgBlend(cc_bool enabled) { }
@@ -228,15 +224,15 @@ void Gfx_ClearColor(PackedCol color) {
     clearColor = BitmapCol_Make(R, G, B, A);
 }
 
-static void SetDepthTest(cc_bool enabled) {
+void SetDepthTest(cc_bool enabled) {
 	/* Uses value from Gfx_SetDepthTest */
 }
 
-static void SetDepthWrite(cc_bool enabled) {
+void SetDepthWrite(cc_bool enabled) {
 	/* Uses value from Gfx_SetDepthWrite */
 }
 
-static void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
+void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
 	// TODO
 	colWrite = r || g || b || a;
 }
@@ -618,10 +614,10 @@ static void DrawSprite2D_Textured(VertexFixed* V0, VertexFixed* V1, VertexFixed*
             int R, G, B, A;
 
             A = BitmapCol_A(color);
-            if (gfx_alphaBlend && A == 0) continue;
+            if (Gfx.AlphaBlend && A == 0) continue;
             int cb_index = y * cb_stride + x;
 
-            if (gfx_alphaBlend && A != 255) {
+            if (Gfx.AlphaBlend && A != 255) {
                 BitmapCol dst = colorBuffer[cb_index];
                 int dstR = BitmapCol_R(dst);
                 int dstG = BitmapCol_G(dst);
@@ -761,9 +757,9 @@ static void DrawTriangle3D(VertexFixed* V0, VertexFixed* V1, VertexFixed* V2) {
             int z_interp = FixedMul(ic0, z0) + FixedMul(ic1, z1) + FixedMul(ic2, z2);
             int z = FixedMul(z_interp, w);
 
-            if (gfx_depthTest && (z < 0 || z > depthBuffer[db_index])) continue;
+            if (Gfx.DepthTest && (z < 0 || z > depthBuffer[db_index])) continue;
             if (!colWrite) {
-                if (gfx_depthWrite) depthBuffer[db_index] = z;
+                if (Gfx.DepthWrite) depthBuffer[db_index] = z;
                 continue;
             }
 
@@ -782,11 +778,11 @@ static void DrawTriangle3D(VertexFixed* V0, VertexFixed* V1, VertexFixed* V2) {
                 MultiplyColors(color, tColor);
             }
 
-            if (gfx_alphaTest && A < 0x80) continue;
+            if (Gfx.AlphaTest && A < 0x80) continue;
             if (depthWrite) depthBuffer[db_index] = z;
             int cb_index = y * cb_stride + x;
 
-            if (!gfx_alphaBlend) {
+            if (!Gfx.AlphaBlend) {
                 colorBuffer[cb_index] = BitmapCol_Make(R, G, B, 0xFF);
                 continue;
             }
@@ -938,14 +934,14 @@ static void DrawTriangle3D(VertexFixed* V0, VertexFixed* V1, VertexFixed* V2) {
             int w = FixedReciprocal(w_interp);
             int z = FixedMul(z_interp, w);
 
-            if (gfx_depthTest && (z < 0 || z > depthBuffer[db_index])) {
+            if (Gfx.DepthTest && (z < 0 || z > depthBuffer[db_index])) {
                 // update and continue
                 ic0 += step_ic0_per_x; ic1 += step_ic1_per_x; ic2 += step_ic2_per_x;
                 w_interp += step_w; z_interp += step_z; u_interp += step_u; v_interp += step_v;
                 continue;
             }
             if (!colWrite) {
-                if (gfx_depthWrite) depthBuffer[db_index] = z;
+                if (Gfx.DepthWrite) depthBuffer[db_index] = z;
                 // update and continue
                 ic0 += step_ic0_per_x; ic1 += step_ic1_per_x; ic2 += step_ic2_per_x;
                 w_interp += step_w; z_interp += step_z; u_interp += step_u; v_interp += step_v;
@@ -975,14 +971,14 @@ static void DrawTriangle3D(VertexFixed* V0, VertexFixed* V1, VertexFixed* V2) {
                 Bloc = (b1 * tb) >> 8;
             }
 
-            if (gfx_alphaTest && Aloc < 0x80) {
+            if (Gfx.AlphaTest && Aloc < 0x80) {
                 // update and continue
-                if (gfx_depthWrite) ; // nothing
+                if (Gfx.DepthWrite) ; // nothing
             } else {
-                if (gfx_depthWrite) depthBuffer[db_index] = z;
+                if (Gfx.DepthWrite) depthBuffer[db_index] = z;
                 int cb_index = y * cb_stride + x;
 
-                if (!gfx_alphaBlend) {
+                if (!Gfx.AlphaBlend) {
                     colorBuffer[cb_index] = BitmapCol_Make(Rloc, Gloc, Bloc, 0xFF);
                 } else {
                     BitmapCol dst = colorBuffer[cb_index];
@@ -1085,10 +1081,10 @@ static void DrawTriangle2D(VertexFixed* V0, VertexFixed* V1, VertexFixed* V2) {
                 A = PackedCol_A(color);
             }
 
-            if (gfx_alphaTest && A < 0x80) continue;
-            if (gfx_alphaBlend && A == 0)  continue;
+            if (Gfx.AlphaTest && A < 0x80) continue;
+            if (Gfx.AlphaBlend && A == 0)  continue;
 
-            if (gfx_alphaBlend && A != 255) {
+            if (Gfx.AlphaBlend && A != 255) {
                 BitmapCol dst = colorBuffer[cb_index];
                 int dstR = BitmapCol_R(dst);
                 int dstG = BitmapCol_G(dst);
@@ -1444,3 +1440,7 @@ void Gfx_GetApiInfo(cc_string* info) {
 }
 
 cc_bool Gfx_TryRestoreContext(void) { return true; }
+
+void Gfx_3DS_SetRenderScreen(enum Screen3DS screen) {
+	(void) screen;
+}

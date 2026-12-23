@@ -4,10 +4,6 @@
 #define CC_SCRATCH_VBS_ARE_DYNAMIC
 
 #include <Graphics.h>
-#if CC_GFX_BACKEND != CC_GFX_BACKEND_GL1 && !defined(_CLANGD)
-#error IWYU: Do not compile me unless you forgot to add the flag
-#endif
-
 #include <Core.h>
 #include "_GraphicsBase.h"
 #include <Errors.h>
@@ -85,13 +81,14 @@ static GL_SetupVBRangeFunc gfx_setupVBRangeFunc;
 
 #include <GLShared.h>
 static void GLBackend_Init(void);
+#include <gfxconfig.h>
 
 void Gfx_Create(void) {
 	GLContext_Create();
 #ifdef CC_BUILD_GL11_FALLBACK
 	GLContext_GetAll(coreFuncs, Array_Elems(coreFuncs));
 #endif
-#ifndef CC_BUILD_GLES
+#ifndef NGL_USE_GLES
 	customMipmapsLevels = true;
 #endif
 
@@ -337,11 +334,12 @@ static void SetFogDensity(float value) {
 static void SetFogEnd(float value) {
 	_glFogf(GL_FOG_END, value);
 }
+#include <gfxconfig.h>
 
 static void SetFogMode(FogFunc func) {
 	static GLint modes[3] = { GL_LINEAR, GL_EXP, GL_EXP2 };
 
-#ifdef CC_BUILD_GLES
+#ifdef NGL_USE_GLES
 	/* OpenGL ES doesn't support glFogi, so use glFogf instead */
 	/*  https://www.khronos.org/registry/OpenGL-Refpages/es1.1/xhtml/ */
 	_glFogf(GL_FOG_MODE, modes[func]);
@@ -350,7 +348,7 @@ static void SetFogMode(FogFunc func) {
 #endif
 }
 
-static void SetAlphaTest(cc_bool enabled) {
+void SetAlphaTest(cc_bool enabled) {
 	if (enabled) { _glEnable(GL_ALPHA_TEST); } else { _glDisable(GL_ALPHA_TEST); }
 }
 
@@ -703,7 +701,7 @@ static void GLBackend_Init(void) {
 
 	cc_bool has_ext_bgra = String_CaselessContains(&extensions, &bgra_ext);
 	cc_bool has_sym_bgra = String_CaselessContains(&extensions, &bgra_sym);
-	
+
 	_glGenBuffers    = glGenBuffers;
 	_glDeleteBuffers = glDeleteBuffers;
 	_glBindBuffer    = glBindBuffer;
@@ -742,4 +740,8 @@ static void GLBackend_Init(void) {
 		FallbackOpenGL();
 	}
 #endif
+}
+
+void Gfx_3DS_SetRenderScreen(enum Screen3DS screen) {
+	(void) screen;
 }

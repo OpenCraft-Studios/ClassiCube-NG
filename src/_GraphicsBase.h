@@ -11,7 +11,7 @@
 #include "Chat.h"
 #include "Logger.h"
 
-struct _GfxData Gfx;
+struct _GfxData Gfx = { .ColorMask = {true, true, true, true} };
 static GfxResourceID Gfx_quadVb, Gfx_texVb;
 const cc_string Gfx_LowPerfMessage = String_FromConst("&eRunning in reduced performance mode (game minimised or hidden)");
 
@@ -27,7 +27,7 @@ static cc_bool gfx_rendering2D;
 *----------------------------------------------------------Drawing--------------------------------------------------------*
 *#########################################################################################################################*/
 static int gfx_format = -1;
-#if CC_GFX_BACKEND == CC_GFX_BACKEND_D3D11
+#ifdef NGL_BACKEND_D3D11
 static unsigned int gfx_stride;
 #else
 static int gfx_stride;
@@ -46,60 +46,16 @@ void Gfx_SetVertexFormat(VertexFormat fmt) {
 /*########################################################################################################################*
 *------------------------------------------------------State changes------------------------------------------------------*
 *#########################################################################################################################*/
-static cc_bool gfx_colorMask[4] = { true, true, true, true };
-static cc_bool gfx_alphaTest, gfx_alphaBlend;
-static cc_bool gfx_depthTest, gfx_depthWrite; // TODO: depth write on by default in OpenGL ??
-
-static void SetAlphaTest(cc_bool enabled);
-void Gfx_SetAlphaTest(cc_bool enabled) {
-	if (gfx_alphaTest == enabled) return;
-
-	gfx_alphaTest = enabled;
-	SetAlphaTest(enabled);
-}
-
-static void SetAlphaBlend(cc_bool enabled);
-void Gfx_SetAlphaBlending(cc_bool enabled) {
-	if (gfx_alphaBlend == enabled) return;
-
-	gfx_alphaBlend = enabled;
-	SetAlphaBlend(enabled);
-}
-
-static void SetDepthTest(cc_bool enabled);
-void Gfx_SetDepthTest(cc_bool enabled) {
-	if (gfx_depthTest == enabled) return;
-
-	gfx_depthTest = enabled;
-	SetDepthTest(enabled);
-}
-
-static void SetDepthWrite(cc_bool enabled);
-void Gfx_SetDepthWrite(cc_bool enabled) {
-	if (gfx_depthWrite == enabled) return;
-
-	gfx_depthWrite = enabled;
-	SetDepthWrite(enabled);
-}
 
 /* Initialises/Restores render state */
 CC_NOINLINE static void Gfx_RestoreState(void);
 /* Destroys render state, but can be restored later */
 CC_NOINLINE static void Gfx_FreeState(void);
 
-static void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a);
-void Gfx_SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
-	gfx_colorMask[0] = r;
-	gfx_colorMask[1] = g;
-	gfx_colorMask[2] = b;
-	gfx_colorMask[3] = a;
-	SetColorWrite(r, g, b, a);
-}
-
 static CC_INLINE void DefaultDepthOnlyRendering(cc_bool depthOnly) {
     cc_bool enabled = !depthOnly;
-    SetColorWrite(enabled & gfx_colorMask[0], enabled & gfx_colorMask[1],
-                  enabled & gfx_colorMask[2], enabled & gfx_colorMask[3]);
+    SetColorWrite(enabled & Gfx.ColorMask[0], enabled & Gfx.ColorMask[1],
+                  enabled & Gfx.ColorMask[2], enabled & Gfx.ColorMask[3]);
 }
 
 void Gfx_SetTexturing(cc_bool enabled) { } /* useless */
@@ -570,7 +526,7 @@ GfxResourceID Gfx_CreateScratchVb(VertexFormat fmt, int maxVertices) {
 }
 
 
-#if CC_GFX_BACKEND_IS_GL() || (CC_GFX_BACKEND == CC_GFX_BACKEND_D3D9)
+#if defined(NGL_USE_OPENGL) || defined(NGL_BACKEND_D3D9)
 /* Slightly more efficient implementations are defined in the backends */
 #else
 void Gfx_SetScratchVbData(GfxResourceID vb, void* vertices, int vCount) {

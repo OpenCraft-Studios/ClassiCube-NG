@@ -298,7 +298,7 @@ void Gfx_BindTexture(GfxResourceID texId) {
 	p = pb_begin();
 	p = NV2A_set_texture0_pointer(p, tex->pixels);
 	p = NV2A_set_texture0_format(p, tex->log2_w, tex->log2_h);
-	p = NV2A_set_texture0_control0(p, gfx_alphaTest);
+	p = NV2A_set_texture0_control0(p, Gfx.AlphaTest);
 	p = NV2A_set_texture0_wrapmode(p);
 	p = NV2A_set_texture0_filter(p);
 	pb_end(p);
@@ -322,33 +322,33 @@ void Gfx_SetFaceCulling(cc_bool enabled) {
 
 void Gfx_SetAlphaArgBlend(cc_bool enabled) { }
 
-static void SetAlphaBlend(cc_bool enabled) {
+void SetAlphaBlend(cc_bool enabled) {
 	uint32_t* p = pb_begin();
 	p = NV2A_set_alpha_blend(p, enabled);
 	pb_end(p);
 }
 
-static void SetAlphaTest(cc_bool enabled) {
+void SetAlphaTest(cc_bool enabled) {
 	uint32_t* p = pb_begin();
 	p = NV2A_set_alpha_test(p, enabled);
-	p = NV2A_set_texture0_control0(p, gfx_alphaTest);
+	p = NV2A_set_texture0_control0(p, Gfx.AlphaTest);
 	pb_end(p);
 }
 
-static void SetDepthWrite(cc_bool enabled) {
+void SetDepthWrite(cc_bool enabled) {
 	uint32_t* p = pb_begin();
 	p = NV2A_set_depth_write(p, enabled);
 	pb_end(p);
 }
 
-static void SetDepthTest(cc_bool enabled) {
+void SetDepthTest(cc_bool enabled) {
 	uint32_t* p = pb_begin();
 	p = NV2A_set_depth_test(p, enabled);
 	pb_end(p);
 }
 
 
-static void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
+void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
 	uint32_t* p = pb_begin();
 	p = NV2A_set_color_write_mask(p, r, g, b, a);
 	pb_end(p);
@@ -707,4 +707,8 @@ cc_result Gfx_TakeScreenshot(struct Stream* output) {
 void Gfx_GetApiInfo(cc_string* info) {
 	String_AppendConst(info, "-- Using XBox --\n");
 	PrintMaxTextureInfo(info);
+}
+
+void Gfx_3DS_SetRenderScreen(enum Screen3DS screen) {
+	(void) screen;
 }

@@ -1,10 +1,6 @@
 #define CC_SCRATCH_VBS_ARE_DYNAMIC
 
 #include <Graphics.h>
-#if CC_GFX_BACKEND != CC_GFX_BACKEND_GL11 && !defined(_CLANGD)
-#error IWYU: Do not compile me unless you forgot to add the flag
-#endif
-
 #include <Core.h>
 #include "_GraphicsBase.h"
 #include <Errors.h>
@@ -263,7 +259,7 @@ static void SetFogMode(FogFunc func) {
 	glFogi(GL_FOG_MODE, modes[func]);
 }
 
-static void SetAlphaTest(cc_bool enabled) {
+void SetAlphaTest(cc_bool enabled) {
 	if (enabled) { glEnable(GL_ALPHA_TEST); } else { glDisable(GL_ALPHA_TEST); }
 }
 
@@ -342,4 +338,8 @@ void Gfx_GetApiInfo(cc_string* info) {
 
 	String_Format1(info, "-- Using OpenGL (%i bit) --\n", &pointerSize);
 	GetGLApiInfo(info);
+}
+
+void Gfx_3DS_SetRenderScreen(enum Screen3DS screen) {
+	(void) screen;
 }

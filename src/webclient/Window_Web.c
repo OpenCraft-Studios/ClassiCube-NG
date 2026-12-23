@@ -751,8 +751,8 @@ void Window_DisableRawMouse(void) {
 /*########################################################################################################################*
 *------------------------------------------------Emscripten WebGL context-------------------------------------------------*
 *#########################################################################################################################*/
-#if CC_GFX_BACKEND_IS_GL()
 #include <Graphics.h>
+#ifdef NGL_USE_OPENGL
 static EMSCRIPTEN_WEBGL_CONTEXT_HANDLE ctx_handle;
 
 static EM_BOOL GLContext_OnLost(int eventType, const void *reserved, void *userData) {

@@ -249,10 +249,10 @@ void Gfx_SetFaceCulling(cc_bool enabled) {
 	// TODO
 }
 
-static void SetAlphaTest(cc_bool enabled) {
+void SetAlphaTest(cc_bool enabled) {
 }
 
-static void SetAlphaBlend(cc_bool enabled) {
+void SetAlphaBlend(cc_bool enabled) {
 }
 
 void Gfx_SetAlphaArgBlend(cc_bool enabled) { }
@@ -267,14 +267,14 @@ void Gfx_ClearColor(PackedCol color) {
 	UpdateVDP1Env();
 }
 
-static void SetDepthTest(cc_bool enabled) {
+void SetDepthTest(cc_bool enabled) {
 }
 
-static void SetDepthWrite(cc_bool enabled) {
+void SetDepthWrite(cc_bool enabled) {
 	// TODO
 }
 
-static void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
+void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
 	// TODO
 }
 
@@ -763,4 +763,8 @@ void Gfx_Begin2D(int width, int height) {
 void Gfx_End2D(void) {
 	Gfx_SetAlphaBlending(false);
 	gfx_rendering2D = false;
+}
+
+void Gfx_3DS_SetRenderScreen(enum Screen3DS screen) {
+	(void) screen;
 }

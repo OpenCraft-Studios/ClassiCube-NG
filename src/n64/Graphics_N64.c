@@ -360,23 +360,23 @@ void Gfx_SetFaceCulling(cc_bool enabled) {
 	gpuSetCullFace(enabled);
 }
 
-static void SetAlphaBlend(cc_bool enabled) {
+void SetAlphaBlend(cc_bool enabled) {
 	rdpq_mode_blender(enabled ? RDPQ_BLENDER_MULTIPLY : 0);
 	__rdpq_mode_change_som(SOM_ZMODE_MASK, enabled ? SOM_ZMODE_TRANSPARENT : SOM_ZMODE_OPAQUE);
 }
 
 void Gfx_SetAlphaArgBlend(cc_bool enabled) { }
 
-static void SetAlphaTest(cc_bool enabled) {
+void SetAlphaTest(cc_bool enabled) {
 	__rdpq_mode_change_som(SOM_ALPHACOMPARE_MASK, enabled ? SOM_ALPHACOMPARE_THRESHOLD : 0);
 }
 
-static void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
+void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
 	//gpuColorMask(r, g, b, a); TODO
 }
 
 #define FLAG_Z_WRITE 0x02
-static void SetDepthWrite(cc_bool enabled) {
+void SetDepthWrite(cc_bool enabled) {
 	__rdpq_mode_change_som(SOM_Z_WRITE, enabled ? SOM_Z_WRITE : 0);
 
 	gpu_attr_z &= ~FLAG_Z_WRITE;
@@ -385,7 +385,7 @@ static void SetDepthWrite(cc_bool enabled) {
 }
 
 #define FLAG_Z_READ 0x01
-static void SetDepthTest(cc_bool enabled) {
+void SetDepthTest(cc_bool enabled) {
 	__rdpq_mode_change_som(SOM_Z_COMPARE, enabled ? SOM_Z_COMPARE : 0);
 
 	gpu_attr_z &= ~FLAG_Z_READ;
@@ -637,4 +637,8 @@ void Gfx_DrawIndexedTris_T2fC4b(int verticesCount, int startVertex, DrawHints hi
 		gpu_pointer = gfx_vb->vertices;
 		gpuDrawArrays(startVertex, verticesCount);
 	}
+}
+
+void Gfx_3DS_SetRenderScreen(enum Screen3DS screen) {
+	(void) screen;
 }

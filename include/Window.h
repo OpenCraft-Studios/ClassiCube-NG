@@ -222,8 +222,9 @@ void Window_UpdateRawMouse(void);
 /* Cursor will also be unhidden and moved back to window centre. */
 void Window_DisableRawMouse(void);
 
+#include <Graphics.h>
 /* OpenGL contexts are heavily tied to the window, so for simplicitly are also provided here */
-#if CC_GFX_BACKEND_IS_GL()
+#ifdef NGL_USE_OPENGL
 #define GLCONTEXT_DEFAULT_DEPTH 24
 /* Creates an OpenGL context, then makes it the active context. */
 /* NOTE: You MUST have created the window beforehand, as the GL context is attached to the window. */
