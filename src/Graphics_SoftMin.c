@@ -3,10 +3,6 @@
 #define OVERRIDE_BEGEND2D_FUNCTIONS
 
 #include <Graphics.h>
-#if CC_GFX_BACKEND == CC_GFX_BACKEND_SOFTMIN
-#error IWYU: Do not compile me unless you forgot to add the flag
-#endif
-
 #include <Core.h>
 #include "_GraphicsBase.h"
 #include <Errors.h>

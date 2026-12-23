@@ -659,20 +659,6 @@ static void CloseLogFile(void) {
 }
 #endif
 
-#if CC_GFX_BACKEND == CC_GFX_BACKEND_D3D11
-	#define GFX_BACKEND " (Direct3D11)"
-#elif CC_GFX_BACKEND == CC_GFX_BACKEND_D3D9
-	#define GFX_BACKEND " (Direct3D9)"
-#elif CC_GFX_BACKEND == CC_GFX_BACKEND_VULKAN
-	#define GFX_BACKEND " (Vulkan)"
-#elif CC_GFX_BACKEND == CC_GFX_BACKEND_GL2
-	#define GFX_BACKEND " (ModernGL)"
-#elif CC_GFX_BACKEND == CC_GFX_BACKEND_GL1
-	#define GFX_BACKEND " (OpenGL)"
-#else
-	#define GFX_BACKEND " (Unknown)"
-#endif
-
 void Logger_DoAbort(cc_result result, const char* raw_msg, void* ctx) {
 	static const cc_string backtrace = String_FromConst("-- backtrace --" _NL);
 #if CC_BUILD_MAXSTACK < (64 * 1024)
@@ -684,9 +670,6 @@ void Logger_DoAbort(cc_result result, const char* raw_msg, void* ctx) {
 
 	String_AppendConst(&msg, GAME_APP_NAME " crashed." _NL);
 	if (raw_msg) String_Format1(&msg, "Reason: %c" _NL, raw_msg);
-	#ifdef CC_COMMIT_SHA
-	String_AppendConst(&msg, "Commit SHA: " CC_COMMIT_SHA GFX_BACKEND _NL);
-	#endif
 
 	if (result) {
 		String_Format1(&msg, "%h" _NL, &result);

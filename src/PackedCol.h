@@ -1,5 +1,6 @@
 #ifndef CC_PACKEDCOL_H
 #define CC_PACKEDCOL_H
+#include <gfxconfig.h>
 #include <Core.h>
 CC_BEGIN_HEADER
 
@@ -8,10 +9,10 @@ CC_BEGIN_HEADER
 */
 
 typedef cc_uint32 PackedCol;
-#if (CC_GFX_BACKEND == CC_GFX_BACKEND_D3D9) || defined CC_BUILD_XBOX || defined CC_BUILD_DREAMCAST
-	#define PACKEDCOL_B_SHIFT  0
-	#define PACKEDCOL_G_SHIFT  8
+#if defined(NGL_BACKEND_D3D9) || defined(CC_BUILD_XBOX) || defined(CC_BUILD_DREAMCAST)
 	#define PACKEDCOL_R_SHIFT 16
+	#define PACKEDCOL_G_SHIFT  8
+	#define PACKEDCOL_B_SHIFT  0
 	#define PACKEDCOL_A_SHIFT 24
 #elif defined CC_BIG_ENDIAN && !defined CC_BUILD_XBOX360
 	#define PACKEDCOL_R_SHIFT 24

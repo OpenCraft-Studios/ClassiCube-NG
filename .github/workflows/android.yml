@@ -45,8 +45,8 @@ jobs:
 
           ## -> gles2
           GFXUSE   = gl2
-          GFXMACRO = CC_GFX_BACKEND_GL2
-          cppflags = \$cppflags -DCC_GFX_BACKEND=\$GFXMACRO -DCC_BUILD_GLES
+          GFXMACRO = NGL_BACKEND_GL2
+          cppflags = \$cppflags -D\$GFXMACRO -DCC_BUILD_GLES
 
           ## -> android
           CRTUSE   = android

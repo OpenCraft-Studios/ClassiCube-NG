@@ -706,7 +706,7 @@ void Window_DisableRawMouse(void) {
 /*########################################################################################################################*
 *-----------------------------------------------------OpenGL context------------------------------------------------------*
 *#########################################################################################################################*/
-#if CC_GFX_BACKEND_IS_GL() && !defined CC_BUILD_EGL
+#if defined(NGL_USE_OPENGL) && !defined(CC_BUILD_EGL)
 static cc_bool win_vsync;
 
 void GLContext_Create(void) {
@@ -744,4 +744,4 @@ void GLContext_SetVSync(cc_bool vsync) {
 	win_vsync = vsync;
 }
 void GLContext_GetApiInfo(cc_string* info) { }
-#endif // CC_GFX_BACKEND_IS_GL() && !CC_BUILD_EGL
+#endif

@@ -1,7 +1,6 @@
 #define CC_DYNAMIC_VBS_ARE_STATIC
 #define CC_SCRATCH_VBS_ARE_DYNAMIC
 #include <Core.h>
-#if CC_GFX_BACKEND == CC_GFX_BACKEND_METAL
 #include "../_GraphicsBase.h"
 #include <Errors.h>
 #include <Window.h>
@@ -755,4 +754,3 @@ void Gfx_GetApiInfo(cc_string* info) {
 }
 
 cc_bool Gfx_TryRestoreContext(void) { return true; }
-#endif

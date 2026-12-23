@@ -1,5 +1,6 @@
 #ifndef CC_MAPRENDERER_H
 #define CC_MAPRENDERER_H
+#include <Graphics.h>
 #include <Core.h>
 #include "Constants.h"
 CC_BEGIN_HEADER
@@ -22,7 +23,7 @@ extern struct ChunkPartInfo* MapRenderer_PartsTranslucent;
 
 /* Describes a portion of the data needed for rendering a chunk. */
 struct ChunkPartInfo {
-#if CC_GFX_BACKEND == CC_GFX_BACKEND_GL11
+#ifdef NGL_BACKEND_GL11
 	/* 1 VB per face, another VB for sprites */
 	#define CHUNKPART_MAX_VBS (FACE_COUNT + 1)
 	GfxResourceID vbs[CHUNKPART_MAX_VBS];
@@ -51,7 +52,7 @@ struct ChunkInfo {
 	int index; /* Index of the chunk in the world */
 	cc_uint32 distSqr; /* Squared distance of chunk from the camera */
 
-#if CC_GFX_BACKEND != CC_GFX_BACKEND_GL11
+#ifndef NGL_BACKEND_GL11
 	GfxResourceID vb;
 #endif
 };

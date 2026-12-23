@@ -1,8 +1,6 @@
 // Copyright (c) 2027, OpenCraft Studios
 // SPDX-License-Identifier: BSD-3-Clause
 #pragma once
-#include "../src/Vectors.h"
-#include "../src/PackedCol.h"
 
 /**
  * Provides a low level abstraction over a 3D graphics rendering API.
@@ -12,7 +10,15 @@
  * Most code using Graphics.h therefore doesn't need to care about the graphics backend being used
  */
 
+#include <gfxconfig.h>
 #include <Core.h>
+#if defined(NGL_BACKEND_GL1) || defined(NGL_BACKEND_GL11) || defined(NGL_BACKEND_GL2)
+#define NGL_USE_OPENGL
+#endif
+
+#include "../src/Vectors.h"
+#include "../src/PackedCol.h"
+
 CC_BEGIN_HEADER
 
 struct Bitmap;
@@ -126,7 +132,7 @@ extern const cc_string Gfx_LowPerfMessage;
 
 void Gfx_RecreateTexture(GfxResourceID* tex, struct Bitmap* bmp, cc_uint8 flags, cc_bool mipmaps);
 
-#if (CC_GFX_BACKEND == CC_GFX_BACKEND_D3D9) || (CC_GFX_BACKEND == CC_GFX_BACKEND_D3D11) || (CC_GFX_BACKEND == CC_GFX_BACKEND_VULKAN)
+#if defined(NGL_BACKEND_D3D9) || defined(NGL_BACKEND_D3D11) || defined(NGL_BACKEND_VULKAN)
 	#define GFX_CLIPSPACE_ONE_TO_ZERO
 #else
 	#define GFX_CLIPSPACE_NEGONE_TO_ONE
@@ -357,11 +363,11 @@ CC_API void* Gfx_LockVb(GfxResourceID vb, VertexFormat fmt, int count);
 CC_API void  Gfx_UnlockVb(GfxResourceID vb);
 
 /* TODO: How to make LockDynamicVb work with OpenGL 1.1 Builder stupidity. */
-#if CC_GFX_BACKEND == CC_GFX_BACKEND_GL11
+#ifdef NGL_BACKEND_GL11
 /* Special case of Gfx_Create/LockVb for building chunks in Builder.c */
 GfxResourceID Gfx_CreateVb2(void* vertices, VertexFormat fmt, int count);
 #endif
-#if CC_GFX_BACKEND == CC_GFX_BACKEND_GL2
+#ifdef NGL_BACKEND_GL2
 /* Special case Gfx_BindVb for use with Gfx_DrawIndexedTris_T2fC4b */
 void Gfx_BindVb_Textured(GfxResourceID vb);
 #else

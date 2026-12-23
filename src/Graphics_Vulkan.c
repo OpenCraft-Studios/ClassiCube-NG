@@ -1,13 +1,12 @@
 #define CC_SCRATCH_VBS_ARE_DYNAMIC
-#include "Core.h"
-#if CC_GFX_BACKEND == CC_GFX_BACKEND_VULKAN
+
+/* Vulkan 1.1 backend (Windows only for now) */
+/* Avoid pointless includes */
+#include <Graphics.h>
+#include <Core.h>
 #include "_GraphicsBase.h"
 #include "Errors.h"
 #include "Window.h"
-
-/* Vulkan 1.1 backend (Windows only for now) */
-
-/* Avoid pointless includes */
 #define WIN32_LEAN_AND_MEAN
 #define NOSERVICE
 #define NOMCX
@@ -1328,7 +1327,6 @@ void Gfx_Create(void) {
 	Gfx.MaxTexWidth  = props.limits.maxImageDimension2D;
 	Gfx.MaxTexHeight = props.limits.maxImageDimension2D;
 	Gfx.Created         = true;
-	Gfx.BackendType     = CC_GFX_BACKEND_VULKAN;
 	customMipmapsLevels = true;
 }
 
@@ -2330,4 +2328,3 @@ void Gfx_GetApiInfo(cc_string* info) {
 	String_Format1(info, "Graphics memory: %f2 MB VRAM\n", &vram_);
 	PrintMaxTextureInfo(info);
 }
-#endif
