@@ -20,6 +20,10 @@ rule link
   rspfile_content = $in
   description     = ${CYAN}     Linking ${RESET}$out
 
+rule windres
+  command         = $windres $in -o $out
+  description     = ${HEADER}   Compiling${RESET} $in
+
 rule regenerate
   command         = ./configure $args
   generator       = 1

@@ -340,6 +340,7 @@ class Generator:
         self.ninja.var("builddir", cfg["BUILDDIR"])
         self.ninja.var("version", self._version())
         self.ninja.var("cc", self._cc())
+        self.ninja.var("windres", self._cc().replace("gcc", "windres").replace("clang", "windres")) # Only used in windows builds
         self.ninja.var("fuseld", f"-fuse-ld={useld}" if useld else "")
         self.ninja.var("cppflags", cfg["CPPFLAGS"])
         self.ninja.var("cflags", cfg.cflags)
