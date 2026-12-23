@@ -455,12 +455,12 @@ static void SetFogMode(FogFunc func) {
 	IDirect3DDevice9_SetRenderState(device, D3DRS_FOGTABLEMODE, fog_modes[func]);
 }
 
-static void SetAlphaTest(cc_bool enabled) {
+void SetAlphaTest(cc_bool enabled) {
 	if (Gfx.LostContext) return;
 	IDirect3DDevice9_SetRenderState(device, D3DRS_ALPHATESTENABLE, enabled);
 }
 
-static void SetAlphaBlend(cc_bool enabled) {
+void SetAlphaBlend(cc_bool enabled) {
 	if (Gfx.LostContext) return;
 	IDirect3DDevice9_SetRenderState(device, D3DRS_ALPHABLENDENABLE, enabled);
 }
@@ -473,18 +473,18 @@ void Gfx_SetAlphaArgBlend(cc_bool enabled) {
 
 void Gfx_ClearColor(PackedCol color) { gfx_clearColor = color; }
 
-static void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
+void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
 	DWORD channels = (r ? 1u : 0u) | (g ? 2u : 0u) | (b ? 4u : 0u) | (a ? 8u : 0u);
 	if (Gfx.LostContext) return;
 	IDirect3DDevice9_SetRenderState(device, D3DRS_COLORWRITEENABLE, channels);
 }
 
-static void SetDepthTest(cc_bool enabled) {
+void SetDepthTest(cc_bool enabled) {
 	if (Gfx.LostContext) return;
 	IDirect3DDevice9_SetRenderState(device, D3DRS_ZENABLE, enabled);
 }
 
-static void SetDepthWrite(cc_bool enabled) {
+void SetDepthWrite(cc_bool enabled) {
 	if (Gfx.LostContext) return;
 	IDirect3DDevice9_SetRenderState(device, D3DRS_ZWRITEENABLE, enabled);
 }
@@ -519,8 +519,8 @@ void Gfx_DepthOnlyRendering(cc_bool depthOnly) {
 
 static void D3D9_RestoreRenderStates(void) {
 	union IntAndFloat raw;
-	IDirect3DDevice9_SetRenderState(device, D3DRS_ALPHATESTENABLE,  gfx_alphaTest);
-	IDirect3DDevice9_SetRenderState(device, D3DRS_ALPHABLENDENABLE, gfx_alphaBlend);
+	IDirect3DDevice9_SetRenderState(device, D3DRS_ALPHATESTENABLE,  Gfx.AlphaTest);
+	IDirect3DDevice9_SetRenderState(device, D3DRS_ALPHABLENDENABLE, Gfx.AlphaBlend);
 
 	IDirect3DDevice9_SetRenderState(device, D3DRS_FOGENABLE, gfx_fogEnabled);
 	IDirect3DDevice9_SetRenderState(device, D3DRS_FOGCOLOR,  gfx_fogColor);
@@ -530,8 +530,8 @@ static void D3D9_RestoreRenderStates(void) {
 	IDirect3DDevice9_SetRenderState(device, D3DRS_FOGEND, raw.u);
 	IDirect3DDevice9_SetRenderState(device, D3DRS_FOGTABLEMODE, fog_modes[gfx_fogMode]);
 
-	IDirect3DDevice9_SetRenderState(device, D3DRS_ZENABLE,      gfx_depthTest);
-	IDirect3DDevice9_SetRenderState(device, D3DRS_ZWRITEENABLE, gfx_depthWrite);
+	IDirect3DDevice9_SetRenderState(device, D3DRS_ZENABLE,      Gfx.DepthTest);
+	IDirect3DDevice9_SetRenderState(device, D3DRS_ZWRITEENABLE, Gfx.DepthWrite);
 }
 
 

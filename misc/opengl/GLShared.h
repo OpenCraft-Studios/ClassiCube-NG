@@ -254,7 +254,7 @@ void Gfx_SetFaceCulling(cc_bool enabled) {
 	if (enabled) { _glEnable(GL_CULL_FACE); } else { _glDisable(GL_CULL_FACE); }
 }
 
-static void SetAlphaBlend(cc_bool enabled) {
+void SetAlphaBlend(cc_bool enabled) {
 	if (enabled) { _glEnable(GL_BLEND); } else { _glDisable(GL_BLEND); }
 }
 void Gfx_SetAlphaArgBlend(cc_bool enabled) { }
@@ -269,15 +269,15 @@ void Gfx_ClearColor(PackedCol color) {
 	gfx_clearColor = color;
 }
 
-static void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
+void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
 	_glColorMask(r, g, b, a);
 }
 
-static void SetDepthWrite(cc_bool enabled) {
+void SetDepthWrite(cc_bool enabled) {
 	_glDepthMask(enabled);
 }
 
-static void SetDepthTest(cc_bool enabled) {
+void SetDepthTest(cc_bool enabled) {
 	if (enabled) { _glEnable(GL_DEPTH_TEST); } else { _glDisable(GL_DEPTH_TEST); }
 }
 

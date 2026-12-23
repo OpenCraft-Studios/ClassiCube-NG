@@ -275,7 +275,7 @@ void Gfx_DisableMipmaps(void) { } // TODO
 static float clearR, clearG, clearB;
 
 static void UpdateDepthState(void) {
-	GX2SetDepthOnlyControl(gfx_depthTest, gfx_depthWrite, GX2_COMPARE_FUNC_LEQUAL);
+	GX2SetDepthOnlyControl(Gfx.DepthTest, Gfx.DepthWrite, GX2_COMPARE_FUNC_LEQUAL);
 }
 
 void Gfx_SetFaceCulling(cc_bool enabled) {
@@ -312,11 +312,11 @@ static void SetFogDensity(float value) {
 
 static void SetFogMode(FogFunc func) { UpdateProgram(); }
 
-static void SetAlphaTest(cc_bool enabled) {
+void SetAlphaTest(cc_bool enabled) {
 	GX2SetAlphaTest(enabled, GX2_COMPARE_FUNC_GEQUAL, 0.5f);
 }
 
-static void SetAlphaBlend(cc_bool enabled) {
+void SetAlphaBlend(cc_bool enabled) {
 	GX2SetBlendControl(GX2_RENDER_TARGET_0,
 		GX2_BLEND_MODE_SRC_ALPHA, GX2_BLEND_MODE_INV_SRC_ALPHA, GX2_BLEND_COMBINE_MODE_ADD,
 		true,
@@ -333,15 +333,15 @@ void Gfx_ClearColor(PackedCol color) {
 	clearB = PackedCol_B(color) / 255.0f;
 }
 
-static void SetDepthTest(cc_bool enabled) {
+void SetDepthTest(cc_bool enabled) {
 	UpdateDepthState();
 }
 
-static void SetDepthWrite(cc_bool enabled) {
+void SetDepthWrite(cc_bool enabled) {
 	UpdateDepthState();
 }
 
-static void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
+void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
 	GX2ChannelMask mask = 0;
 	if (r) mask |= GX2_CHANNEL_MASK_R;
 	if (g) mask |= GX2_CHANNEL_MASK_G;

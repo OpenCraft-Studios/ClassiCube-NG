@@ -497,7 +497,7 @@ void Gfx_SetFaceCulling(cc_bool enabled) {
 	GE_set_face_culling(enabled);
 }
 
-static void SetAlphaBlend(cc_bool enabled) {
+void SetAlphaBlend(cc_bool enabled) {
 	GE_set_alpha_blending(enabled);
 }
 
@@ -506,7 +506,7 @@ void Gfx_ClearColor(PackedCol color) {
 	gfx_clearColor = color;
 }
 
-static void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
+void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
 	unsigned int mask = 0xffffffff;
 	if (r) mask &= 0xffffff00;
 	if (g) mask &= 0xffff00ff;
@@ -516,11 +516,11 @@ static void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
 	sceGuPixelMask(mask);
 }
 
-static void SetDepthWrite(cc_bool enabled) {
+void SetDepthWrite(cc_bool enabled) {
 	sceGuDepthMask(enabled ? 0 : 0xffffffff);
 }
 
-static void SetDepthTest(cc_bool enabled) {
+void SetDepthTest(cc_bool enabled) {
 	GE_set_depth_testing(enabled);
 }
 
@@ -779,7 +779,7 @@ static void SetFogEnd(float value)     { UpdateFog(); }
 
 static void SetFogMode(FogFunc func)   { UpdateFog(); }
 
-static void SetAlphaTest(cc_bool enabled) {
+void SetAlphaTest(cc_bool enabled) {
 	GE_set_alpha_testing(enabled);
 }
 

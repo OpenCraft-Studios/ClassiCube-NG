@@ -733,8 +733,8 @@ static void SetFogMode(FogFunc func)     { }
 
 static qword_t* UpdateState(qword_t* q) {
 	// TODO: toggle Enable instead of method ?
-	int aMethod = gfx_alphaTest ? ATEST_METHOD_GREATER_EQUAL : ATEST_METHOD_ALLPASS;
-	int zMethod = gfx_depthTest ? ZTEST_METHOD_GREATER_EQUAL : ZTEST_METHOD_ALLPASS;
+	int aMethod = Gfx.AlphaTest ? ATEST_METHOD_GREATER_EQUAL : ATEST_METHOD_ALLPASS;
+	int zMethod = Gfx.DepthTest ? ZTEST_METHOD_GREATER_EQUAL : ZTEST_METHOD_ALLPASS;
 
 	PACK_SIMPLE_HDR(q, 1, true)
 	{
@@ -753,7 +753,7 @@ static qword_t* UpdateFormat(qword_t* q) {
 	PACK_SIMPLE_HDR(q, 1, true)
 	{
 		PACK_GIFTAG(q, GS_SET_PRMODE(PRIM_SHADE_GOURAUD, texturing, DRAW_DISABLE,
-								  gfx_alphaBlend, DRAW_DISABLE, PRIM_MAP_ST,
+								  Gfx.AlphaBlend, DRAW_DISABLE, PRIM_MAP_ST,
 								  DRAWCTX_0, PRIM_UNFIXED), GS_REG_PRMODE);	q++;
 	}
 	formatDirty = false;
@@ -764,11 +764,11 @@ void Gfx_SetFaceCulling(cc_bool enabled) {
 	// TODO
 }
 
-static void SetAlphaTest(cc_bool enabled) {
+void SetAlphaTest(cc_bool enabled) {
 	stateDirty = true;
 }
 
-static void SetAlphaBlend(cc_bool enabled) {
+void SetAlphaBlend(cc_bool enabled) {
 	formatDirty = true;
 }
 
@@ -834,16 +834,16 @@ void Gfx_ClearColor(PackedCol color) {
 	clearB = PackedCol_B(color);
 }
 
-static void SetDepthTest(cc_bool enabled) {
+void SetDepthTest(cc_bool enabled) {
 	stateDirty = true;
 }
 
-static void SetDepthWrite(cc_bool enabled) {
+void SetDepthWrite(cc_bool enabled) {
 	unsigned mask = !enabled;
 	Q = GS_SetDepthBuffer(Q, &fb_depth, mask);
 }
 
-static void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
+void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
 	unsigned mask = 0;
 	if (!r) mask |= 0x000000FF;
 	if (!g) mask |= 0x0000FF00;

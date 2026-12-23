@@ -86,8 +86,8 @@ static cc_uint8 gfx_culling;
 static cc_uint8 gfx_scissor;
 
 static CC_INLINE struct CommandsList* ActivePolyList(void) {
-    if (gfx_alphaBlend) return &listTR;
-    if (gfx_alphaTest)  return &listPT;
+    if (Gfx.AlphaBlend) return &listTR;
+    if (Gfx.AlphaTest)  return &listPT;
 
     return &listOP;
 }
@@ -116,9 +116,9 @@ static void InitGLState(void) {
 	PVR_SET(PT_ALPHA_REF, 127); // define missing from KOS
 	//PVR_SET(PVR_SPANSORT_CFG, 0x0);
 
-	gfx_alphaTest  = false;
+	Gfx.AlphaTest  = false;
 	gfx_culling    = false;
-	gfx_alphaBlend = false;
+	Gfx.AlphaBlend = false;
 	gfx_fogEnabled = false;
 
 	stateDirty       = true;
@@ -556,13 +556,13 @@ static CC_NOINLINE void BuildPolyContext(pvr_poly_hdr_t* dst, int list_type) {
 	struct GPUTexture* tex = tex_active;
 
 	int gen_culling = gfx_culling    ? PVR_CULLING_CW : PVR_CULLING_SMALL;
-	int depth_comp  = gfx_depthTest  ? PVR_DEPTHCMP_GEQUAL : PVR_DEPTHCMP_ALWAYS;
-	int depth_write = gfx_depthWrite ? PVR_DEPTHWRITE_ENABLE : PVR_DEPTHWRITE_DISABLE;
+	int depth_comp  = Gfx.DepthTest  ? PVR_DEPTHCMP_GEQUAL : PVR_DEPTHCMP_ALWAYS;
+	int depth_write = Gfx.DepthWrite ? PVR_DEPTHWRITE_ENABLE : PVR_DEPTHWRITE_DISABLE;
 
 	int clip_mode = gfx_scissor    ? PVR_USERCLIP_INSIDE : PVR_USERCLIP_DISABLE;
 	int fog_type  = gfx_fogEnabled ? PVR_FOG_TABLE : PVR_FOG_DISABLE;
 
-	int use_alpha = gfx_alphaBlend || gfx_alphaTest;
+	int use_alpha = Gfx.AlphaBlend || Gfx.AlphaTest;
 	int gen_alpha = use_alpha ? PVR_ALPHA_ENABLE : PVR_ALPHA_DISABLE;
 	int blend_src = PVR_BLEND_SRCALPHA;
 	int blend_dst = PVR_BLEND_INVSRCALPHA;
@@ -637,7 +637,7 @@ void Gfx_SetFaceCulling(cc_bool enabled) {
 	stateDirty  = true;
 }
 
-static void SetAlphaBlend(cc_bool enabled) {
+void SetAlphaBlend(cc_bool enabled) {
 	stateDirty  = true;
 }
 void Gfx_SetAlphaArgBlend(cc_bool enabled) { }
@@ -652,19 +652,19 @@ void Gfx_ClearColor(PackedCol color) {
 	pvr_set_bg_color(r, g, b); // TODO: not working ?
 }
 
-static void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
+void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
 	// TODO: Doesn't work
 }
 
-static void SetDepthWrite(cc_bool enabled) {
+void SetDepthWrite(cc_bool enabled) {
 	stateDirty = true;
 }
 
-static void SetDepthTest(cc_bool enabled) {
+void SetDepthTest(cc_bool enabled) {
 	stateDirty = true;
 }
 
-static void SetAlphaTest(cc_bool enabled) {
+void SetAlphaTest(cc_bool enabled) {
 	stateDirty = true;
 }
 

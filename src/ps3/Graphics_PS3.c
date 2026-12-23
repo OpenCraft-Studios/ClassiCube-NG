@@ -335,7 +335,7 @@ void Gfx_SetFaceCulling(cc_bool enabled) {
 	RSX_set_cull_face(context, enabled);
 }
 
-static void SetAlphaBlend(cc_bool enabled) {
+void SetAlphaBlend(cc_bool enabled) {
 	RSX_set_alpha_blend(context, enabled);
 }
 void Gfx_SetAlphaArgBlend(cc_bool enabled) { }
@@ -348,19 +348,19 @@ void Gfx_ClearColor(PackedCol color) {
 	clearColor  = B | (G << 8) | (R << 16) | (0xFF << 24);
 }
 
-static void SetDepthWrite(cc_bool enabled) {
+void SetDepthWrite(cc_bool enabled) {
 	RSX_set_depth_write(context, enabled);
 }
 
-static void SetDepthTest(cc_bool enabled) {
+void SetDepthTest(cc_bool enabled) {
 	RSX_set_depth_test(context, enabled);
 }
 
-static void SetAlphaTest(cc_bool enabled) {
+void SetAlphaTest(cc_bool enabled) {
 	RSX_set_alpha_test(context, enabled);
 }
 
-static void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
+void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
 	RSX_set_color_write_mask(context, r, g, b, a);
 }
 

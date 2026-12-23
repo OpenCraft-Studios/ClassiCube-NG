@@ -137,6 +137,9 @@ CC_VAR extern struct _GfxData {
 	/* Size of the render target (usually back buffer) that contents are drawn to */
 	/* NOTE: Most backends do not allow setting custom back buffer sizes (e.g. OpenGL) */
 	int TargetWidth, TargetHeight;
+	cc_bool ColorMask[4];
+	cc_bool AlphaTest, AlphaBlend;
+	cc_bool DepthTest, DepthWrite;
 } Gfx;
 
 void Gfx_Create(void);
@@ -290,20 +293,60 @@ USAGE NOTES:
 	Alpha testing and blending are the main functions used
 */
 /* Sets whether backface culling is performed */
-CC_API void Gfx_SetFaceCulling(cc_bool enabled);
-/* Sets whether pixels with an alpha of less than 128 are discarded */
-CC_API void Gfx_SetAlphaTest(cc_bool enabled);
-/* Sets whether existing and new pixels are blended together */
-CC_API void Gfx_SetAlphaBlending(cc_bool enabled);
+CC_API void Gfx_SetFaceCulling(cc_bool flag);
+
+void SetAlphaTest(cc_bool flag);
+void SetAlphaBlend(cc_bool flag);
+void SetDepthTest(cc_bool flag);
+void SetDepthWrite(cc_bool flag);
+void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a);
+
+/**
+ * Sets whether pixels with an alpha of less than 128 are discarded
+ */
+static inline void Gfx_SetAlphaTest(cc_bool flag) {
+	if (Gfx.AlphaTest == flag) return;
+	SetAlphaTest(Gfx.AlphaTest = flag);
+}
+
+/**
+ * Sets whether existing and new pixels are blended together
+ */
+static inline void Gfx_SetAlphaBlending(cc_bool flag) {
+	if (Gfx.AlphaBlend == flag) return;
+	SetAlphaBlend(Gfx.AlphaBlend = flag);
+}
+
+/**
+ * Sets whether pixels may be discard based on z/depth
+ */
+static inline void Gfx_SetDepthTest(cc_bool flag) {
+	if (Gfx.DepthTest == flag) return;
+	SetDepthTest(Gfx.DepthTest = flag);
+}
+
+/**
+ * Sets whether z/depth of pixels is actually written to the depth buffer
+ */
+static inline void Gfx_SetDepthWrite(cc_bool flag) {
+	if (Gfx.DepthWrite == flag) return;
+	SetDepthWrite(Gfx.DepthWrite = flag);
+}
+
+/**
+ * Sets whether R/G/B/A of pixels are actually written to the colour buffer channels
+ */
+static inline void Gfx_SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
+	Gfx.ColorMask[0] = r;
+	Gfx.ColorMask[1] = g;
+	Gfx.ColorMask[2] = b;
+	Gfx.ColorMask[3] = a;
+	SetColorWrite(r, g, b, a);
+}
+
 /* Sets whether blending between the alpha components of texture and vertex colour is performed */
 CC_API void Gfx_SetAlphaArgBlend(cc_bool enabled);
 
-/* Sets whether pixels may be discard based on z/depth */
-CC_API void Gfx_SetDepthTest(cc_bool enabled);
-/* Sets whether z/depth of pixels is actually written to the depth buffer */
-CC_API void Gfx_SetDepthWrite(cc_bool enabled);
-/* Sets whether R/G/B/A of pixels are actually written to the colour buffer channels */
-CC_API void Gfx_SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a);
 /* Sets whether the game should only write output to depth buffer */
 /*  NOTE: Implicitly calls Gfx_SetColorWrite */
 CC_API void Gfx_DepthOnlyRendering(cc_bool depthOnly);

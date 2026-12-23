@@ -439,7 +439,7 @@ static void SwitchProgram(void) {
 
 	if (gfx_format == VERTEX_FORMAT_TEXTURED) index += 2;
 	if (gfx_texTransform) index += 2;
-	if (gfx_alphaTest)    index += 1;
+	if (Gfx.AlphaTest)    index += 1;
 
 	shader = &shaders[index];
 	if (shader == gfx_activeShader) { ReloadUniforms(); return; }
@@ -487,7 +487,7 @@ static void SetFogEnd(float value) {
 
 static void SetFogMode(FogFunc func) { SwitchProgram(); }
 
-static void SetAlphaTest(cc_bool enabled) { SwitchProgram(); }
+void SetAlphaTest(cc_bool enabled) { SwitchProgram(); }
 
 void Gfx_DepthOnlyRendering(cc_bool depthOnly) {
     DefaultDepthOnlyRendering(depthOnly);

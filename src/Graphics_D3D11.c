@@ -836,7 +836,7 @@ static void PS_CreateShaders(void) {
 
 static int PS_CalcShaderIndex(void) {
 	int idx = gfx_format == VERTEX_FORMAT_COLOURED ? 0 : 1;
-	if (gfx_alphaTest) idx += 2;
+	if (Gfx.AlphaTest) idx += 2;
 
 	if (gfx_fogEnabled) {
 		if (gfx_fogMode == FOG_LINEAR) idx += 4;
@@ -918,7 +918,7 @@ static void PS_Free(void) {
 	PS_FreeConstants();
 }
 
-static void SetAlphaTest(cc_bool enabled) {
+void SetAlphaTest(cc_bool enabled) {
 	PS_UpdateShader();
 }
 // unnecessary? check if any performance is gained, probably irrelevant
@@ -1043,7 +1043,7 @@ static void OM_CreateDepthStates(void) {
 }
 
 static void OM_UpdateDepthState(void) {
-	ID3D11DepthStencilState* depthState = om_depthStates[gfx_depthTest | (gfx_depthWrite << 1)];
+	ID3D11DepthStencilState* depthState = om_depthStates[Gfx.DepthTest | (Gfx.DepthWrite << 1)];
 	ID3D11DeviceContext_OMSetDepthStencilState(context, depthState, 0);
 }
 
@@ -1082,7 +1082,7 @@ static void OM_CreateBlendStates(void) {
 }
 
 static void OM_UpdateBlendState(void) {
-	int idx = (gfx_channels[0]) | (gfx_channels[1] << 1) | (gfx_channels[2] << 2) | (gfx_channels[3] << 3) | (gfx_alphaBlend << 4);
+	int idx = (gfx_channels[0]) | (gfx_channels[1] << 1) | (gfx_channels[2] << 2) | (gfx_channels[3] << 3) | (Gfx.AlphaBlend << 4);
 	ID3D11BlendState* blendState = om_blendStates[idx];
 	ID3D11DeviceContext_OMSetBlendState(context, blendState, NULL, 0xffffffff);
 }
@@ -1122,19 +1122,19 @@ void Gfx_ClearColor(PackedCol color) {
 	gfx_clearColor[3] = PackedCol_A(color) / 255.0f;
 }
 
-static void SetDepthTest(cc_bool enabled) {
+void SetDepthTest(cc_bool enabled) {
 	OM_UpdateDepthState();
 }
 
-static void SetDepthWrite(cc_bool enabled) {
+void SetDepthWrite(cc_bool enabled) {
 	OM_UpdateDepthState();
 }
 
-static void SetAlphaBlend(cc_bool enabled) {
+void SetAlphaBlend(cc_bool enabled) {
 	OM_UpdateBlendState();
 }
 
-static void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
+void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
 	gfx_channels[0] = r;
 	gfx_channels[1] = g;
 	gfx_channels[2] = b;

@@ -259,7 +259,7 @@ static void SetFogMode(FogFunc func) {
 	glFogi(GL_FOG_MODE, modes[func]);
 }
 
-static void SetAlphaTest(cc_bool enabled) {
+void SetAlphaTest(cc_bool enabled) {
 	if (enabled) { glEnable(GL_ALPHA_TEST); } else { glDisable(GL_ALPHA_TEST); }
 }
 

@@ -437,8 +437,8 @@ void Gfx_DisableMipmaps(void) { }
 *-----------------------------------------------------State management----------------------------------------------------*
 *#########################################################################################################################*/
 
-static void SetDepthWrite(cc_bool enabled) { }
-static void SetDepthTest(cc_bool enabled)  { }
+void SetDepthWrite(cc_bool enabled) { }
+void SetDepthTest(cc_bool enabled)  { }
 
 static void Gfx_FreeState(void) { FreeDefaultResources(); }
 static void Gfx_RestoreState(void) { InitDefaultResources(); }
@@ -611,7 +611,7 @@ static cc_bool skipRendering;
 static cc_bool backfaceCull;
 
 static void SetPolygonMode() {
-	int blend = !gfx_rendering2D && gfx_alphaBlend;
+	int blend = !gfx_rendering2D && Gfx.AlphaBlend;
 	u32 fmt =
 		POLY_ALPHA(blend ? 14 : 31) |
 		(backfaceCull ? POLY_CULL_BACK : POLY_CULL_NONE) |
@@ -627,11 +627,11 @@ void Gfx_SetFaceCulling(cc_bool enabled) {
 	SetPolygonMode();
 }
 
-static void SetAlphaBlend(cc_bool enabled) { SetPolygonMode(); }
+void SetAlphaBlend(cc_bool enabled) { SetPolygonMode(); }
 
 void Gfx_SetAlphaArgBlend(cc_bool enabled) { }
 
-static void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
+void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
 	// TODO
 }
 
@@ -686,7 +686,7 @@ static void SetFogEnd(float value)     { UpdateFog(); }
 
 static void SetFogMode(FogFunc func)   { UpdateFog(); }
 
-static void SetAlphaTest(cc_bool enabled) {
+void SetAlphaTest(cc_bool enabled) {
 	if (enabled) {
 		//glEnable(GL_ALPHA_TEST);
 	} else {

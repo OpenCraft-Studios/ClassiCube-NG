@@ -172,11 +172,11 @@ void Gfx_SetFaceCulling(cc_bool enabled) {
 	faceCulling = enabled;
 }
 
-static void SetAlphaTest(cc_bool enabled) {
+void SetAlphaTest(cc_bool enabled) {
 	/* Uses value from Gfx_SetAlphaTest */
 }
 
-static void SetAlphaBlend(cc_bool enabled) {
+void SetAlphaBlend(cc_bool enabled) {
 	/* Uses value from Gfx_SetAlphaBlending */
 }
 
@@ -217,13 +217,13 @@ void Gfx_ClearColor(PackedCol color) {
 	clearColor = BitmapCol_Make(R, G, B, A);
 }
 
-static void SetDepthTest(cc_bool enabled) {
+void SetDepthTest(cc_bool enabled) {
 }
 
-static void SetDepthWrite(cc_bool enabled) {
+void SetDepthWrite(cc_bool enabled) {
 }
 
-static void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
+void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
 	// TODO
 	colWrite = r || g || b || a;
 }
@@ -606,10 +606,10 @@ static CC_FAST_FUNC void DrawTriangle3D(Vertex* V0, Vertex* V1, Vertex* V2) {
 		A = PackedCol_A(color);
 	}
 
-	if (gfx_alphaTest && A == 0) return;
+	if (Gfx.AlphaTest && A == 0) return;
 
 
-	if (!gfx_alphaBlend) {
+	if (!Gfx.AlphaBlend) {
 		#define PIXEL_PLOT_FUNC(index, x, y) \
 			colorBuffer[index] = color;
 

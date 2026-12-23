@@ -116,8 +116,8 @@ void Gfx_SetFaceCulling(cc_bool enabled) {
     [ren_enc setCullMode:enabled ? MTLCullModeFront : MTLCullModeNone];
 }
 
-static void SetAlphaTest(cc_bool enabled)  { dirty_bits |= DIRTY_PIPELINE; }
-static void SetAlphaBlend(cc_bool enabled) { dirty_bits |= DIRTY_PIPELINE; }
+void SetAlphaTest(cc_bool enabled)  { dirty_bits |= DIRTY_PIPELINE; }
+void SetAlphaBlend(cc_bool enabled) { dirty_bits |= DIRTY_PIPELINE; }
 
 void Gfx_SetAlphaArgBlend(cc_bool enabled) { }
 
@@ -132,23 +132,23 @@ void Gfx_ClearColor(PackedCol color) {
     clearB = PackedCol_B(color) / 255.0f;
 }
 
-static void SetDepthTest(cc_bool enabled) {
+void SetDepthTest(cc_bool enabled) {
     dirty_bits |= DIRTY_DEPTH;
 }
 
-static void SetDepthWrite(cc_bool enabled) {
+void SetDepthWrite(cc_bool enabled) {
     dirty_bits |= DIRTY_DEPTH;
 }
 
-static void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
+void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
     gfx_R = r; gfx_G = g; gfx_B = b; gfx_A = a;
     dirty_bits |= DIRTY_PIPELINE;
 }
 
 void Gfx_DepthOnlyRendering(cc_bool depthOnly) {
     cc_bool enabled = !depthOnly;
-    SetColorWrite(enabled & gfx_colorMask[0], enabled & gfx_colorMask[1],
-                  enabled & gfx_colorMask[2], enabled & gfx_colorMask[3]);
+    SetColorWrite(enabled & Gfx.ColorMask[0], enabled & Gfx.ColorMask[1],
+                  enabled & Gfx.ColorMask[2], enabled & Gfx.ColorMask[3]);
 }
 
 
@@ -178,8 +178,8 @@ static id<MTLDepthStencilState> DepthState_Build(int idx) {
 
 static void DepthState_Update(void) {
     int idx =
-    (gfx_depthTest  ? DEPTHSTATE_FLAG_DEPTH_TEST  : 0) |
-    (gfx_depthWrite ? DEPTHSTATE_FLAG_DEPTH_WRITE : 0);
+    (Gfx.DepthTest  ? DEPTHSTATE_FLAG_DEPTH_TEST  : 0) |
+    (Gfx.DepthWrite ? DEPTHSTATE_FLAG_DEPTH_WRITE : 0);
 
     if (depthStates[idx] == nil) depthStates[idx] = DepthState_Build(idx);
     [ren_enc setDepthStencilState:depthStates[idx]];
@@ -599,8 +599,8 @@ static void Pipeline_Update(void) {
     int idx =
     (gfx_format == VERTEX_FORMAT_TEXTURED ? PIPELINE_FLAG_TEXTURED : 0) |
     (texOffseting   ? PIPELINE_FLAG_TEXOFFSET   : 0) |
-    (gfx_alphaTest  ? PIPELINE_FLAG_ALPHA_TEST  : 0) |
-    (gfx_alphaBlend ? PIPELINE_FLAG_ALPHA_BLEND : 0) |
+    (Gfx.AlphaTest  ? PIPELINE_FLAG_ALPHA_TEST  : 0) |
+    (Gfx.AlphaBlend ? PIPELINE_FLAG_ALPHA_BLEND : 0) |
     (fog << PIPELINE_FLAG_FOG_SHIFT                ) |
     (gfx_R          ? PIPELINE_FLAG_R_WRITE     : 0) |
     (gfx_G          ? PIPELINE_FLAG_G_WRITE     : 0) |

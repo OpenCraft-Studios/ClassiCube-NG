@@ -571,11 +571,11 @@ void Gfx_SetFaceCulling(cc_bool enabled) {
 	cullingEnabled = enabled;
 }
 
-static void SetAlphaTest(cc_bool enabled) {
+void SetAlphaTest(cc_bool enabled) {
 }
 
 static uint32_t blend_mode;
-static void SetAlphaBlend(cc_bool enabled) {
+void SetAlphaBlend(cc_bool enabled) {
 	// NOTE: Semitransparent polygons are simply configured
 	//   to draw all pixels as final_color = B/2 + F/2
 	// This works well enough for e.g. water and ice textures,
@@ -598,15 +598,15 @@ void Gfx_ClearColor(PackedCol color) {
 	buffers[1].env.fill_code[0] = packed;
 }
 
-static void SetDepthTest(cc_bool enabled) {
+void SetDepthTest(cc_bool enabled) {
 	// TODO
 }
 
-static void SetDepthWrite(cc_bool enabled) {
+void SetDepthWrite(cc_bool enabled) {
 	// TODO
 }
 
-static void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
+void SetColorWrite(cc_bool r, cc_bool g, cc_bool b, cc_bool a) {
 	// TODO
 }
 
