@@ -1,3 +1,5 @@
+name: Windows
+
 on: [workflow_call]
 
 jobs:
@@ -6,9 +8,6 @@ jobs:
     name: ${{ matrix.arch }} - ${{ matrix.gfx }}
     runs-on: ubuntu-latest
     environment: nightly
-    env:
-      CCACHE_DIR: /tmp/ccache
-      CCACHE_SLOPPINESS: gcno_cwd,incbin,include_file_ctime,include_file_mtime,ivfsoverlay,locale,modules,pch_defines,random_seed,system_headers,time_macros
 
     strategy:
       fail-fast: false
@@ -33,16 +32,29 @@ jobs:
         - name: ♻️ Restore build cache
           uses: actions/cache@v6.1.0
           with:
-            path: ${{ env.CCACHE_DIR }}
-            key: ccache-mingw-${{ matrix.arch }}-${{ matrix.gfx }}-${{ github.sha }}
+            path: /tmp/opencraft
+            key: mingw-build-${{ matrix.arch }}-${{ matrix.gfx }}-${{ github.sha }}
             restore-keys: |
-              ccache-mingw-${{ matrix.arch }}-${{ matrix.gfx }}-
+              mingw-build-${{ matrix.arch }}-${{ matrix.gfx }}-
 
         - name: Install prerequisites
-          if: always()
-          uses: Eeems-Org/apt-cache-action@v1.5
+          uses: awalsh128/cache-apt-pkgs-action@v2
           with:
-            packages: gcc-mingw-w64-x86-64 ccache
+            packages: gcc-mingw-w64-x86-64
+            version: mingw-apt-${{ runner.os }}-${{ runner.arch }}
+
+        - name: 🥷 Download Ninja
+          env:
+            SOURCE: https://github.com/OpenCraft-Studios/OpenCraft-Studios.github.io/releases/download/tools-v1/ninja
+            SHA256: fc5b4cd5ed634dfbc3d5bf4ad7605ceb3ab3e863949f117fdff4c1a703cc8b0f
+          run: |
+            NINJA="$HOME/.local/bin/ninja"
+            set -euo pipefail
+            mkdir -p "$(dirname "$NINJA")"
+            curl -fsSL --retry 3 -o "$NINJA" "$SOURCE"
+            echo "${SHA256}  ${NINJA}" | sha256sum --check
+            chmod 755 "$NINJA"
+            echo "path=$NINJA" >> "$GITHUB_OUTPUT"
 
       - name: 🔨 Compile
         shell: bash
@@ -52,10 +64,10 @@ jobs:
           CFLAGS:   -fno-stack-protector
           LDFLAGS:  -nostartfiles -Wl,-emain_real
         run: |
-          ./configure -B/tmp/opencraft --ccache -O3 -D0 \
+          ./configure -B/tmp/opencraft -O3 -D0 \
               -- -* wincrypto win32 winmm ${{ matrix.gfxuse }}
 
-          NINJA_STATUS="" ninja -d keepdepfile -d keeprsp -k 0 OpenCraft.exe
+          NINJA_STATUS="" ninja -k 0 OpenCraft.exe
           mv OpenCraft.exe 'OpenCraft-${{ matrix.gfx }}.exe'
 
       - name: 📦 Upload binaries

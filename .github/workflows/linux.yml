@@ -1,3 +1,5 @@
+name: Linux
+
 on: [workflow_call]
 
 jobs:
@@ -6,9 +8,6 @@ jobs:
     name: ${{ matrix.arch }}
     runs-on: ubuntu-latest
     environment: nightly
-
-    env:
-      CCACHE_DIR: /tmp/ccache
 
     strategy:
       fail-fast: false
@@ -41,79 +40,39 @@ jobs:
         - name: ♻️ Restore build cache
           uses: actions/cache@v6.1.0
           with:
-            path: /tmp/ccache
-            key: ccache-linux-${{ matrix.arch }}-${{ github.sha }}
+            path: /tmp/opencraft
+            key: linux-build-${{ matrix.arch }}-${{ github.sha }}
             restore-keys: |
-              ccache-linux-${{ matrix.arch }}-
+              linux-build-${{ matrix.arch }}-
 
         - name: Install X11 and OpenGL SDK (${{ matrix.arch }})
-          uses: Eeems-Org/apt-cache-action@v1.5
+          uses: awalsh128/cache-apt-pkgs-action@v2
           with:
-            packages: ccache mold ${{ matrix.packages }}
+            packages: mold ${{ matrix.packages }}
+            version: linux-apt-${{ runner.os }}-${{ runner.arch }}
+
+        - name: 🥷 Download Ninja
+          env:
+            SOURCE: https://github.com/OpenCraft-Studios/OpenCraft-Studios.github.io/releases/download/tools-v1/ninja
+            SHA256: fc5b4cd5ed634dfbc3d5bf4ad7605ceb3ab3e863949f117fdff4c1a703cc8b0f
+          run: |
+            NINJA="$HOME/.local/bin/ninja"
+            set -euo pipefail
+            mkdir -p "$(dirname "$NINJA")"
+            curl -fsSL --retry 3 -o "$NINJA" "$SOURCE"
+            echo "${SHA256}  ${NINJA}" | sha256sum --check
+            chmod 755 "$NINJA"
+            echo "path=$NINJA" >> "$GITHUB_OUTPUT"
 
       - name: 🔨 Compile
         env:
           LDFLAGS: ${{ matrix.archflags }} -Wl,--icf=all -Wl,-z,norelro -flto=full
           CFLAGS:  ${{ matrix.archflags }}
         run: |
-          ./configure -B/tmp/opencraft --ccache --fuse-ld=mold -D3 -O7 -- -gl1 gl2
-          ccache -z
+          ./configure -B/tmp/opencraft --fuse-ld=mold -D3 -O7 -- -gl1 gl2
 
-          NINJA_STATUS="" ninja -d keepdepfile -d keeprsp -k 0 OpenCraft 2>&1 | tee build.log
+          NINJA_STATUS="" ninja -k 0 OpenCraft 2>&1 | tee build.log
           mv OpenCraft '${{ matrix.target }}'
-
-      - name: Compiler Diagnostics Report
-        id: warnings
-        if: hashFiles('build.log') != ''
-        uses: ./.github/actions/warn-diagnostics
-
-      - name: Generate ccache report
-        id: ccache
-        uses: ./.github/actions/ccache-report
-
-      - name: 📊 Combined Statistics Report
-        shell: bash
-        env:
-          WARNINGS_CHART: ${{ steps.warnings.outputs.chart }}
-          CCACHE_CHART: ${{ steps.ccache.outputs.chart }}
-        run: |
-          exec >> "$GITHUB_STEP_SUMMARY"
-
-          cat <<'EOF'
-          <table>
-          <tr>
-          EOF
-
-          if [[ -n "$WARNINGS_CHART" ]]; then
-            cat <<'EOF'
-          <td>
-
-          ```mermaid
-          EOF
-            printf '%s\n' "$WARNINGS_CHART"
-            cat <<'EOF'
-          ```
-          </td>
-          EOF
-          fi
-
-          if [[ -n "$CCACHE_CHART" ]]; then
-            cat <<'EOF'
-          <td>
-
-          ```mermaid
-          EOF
-            printf '%s\n' "$CCACHE_CHART"
-            cat <<'EOF'
-          ```
-          </td>
-          EOF
-          fi
-
-          cat <<'EOF'
-          </tr>
-          </table>
-          EOF
 
       - name: 📦 Upload binaries
         uses: actions/upload-artifact@v7
