@@ -1,3 +1,5 @@
+name: Linux
+
 on: [workflow_call]
 
 jobs:
@@ -47,9 +49,10 @@ jobs:
               ccache-linux-${{ matrix.arch }}-
 
         - name: Install X11 and OpenGL SDK (${{ matrix.arch }})
-          uses: Eeems-Org/apt-cache-action@v1.5
+          uses: awalsh128/cache-apt-pkgs-action@v2
           with:
             packages: ccache mold ${{ matrix.packages }}
+            version: linux-apt-${{ runner.os }}-${{ runner.arch }}
 
       - name: 🔨 Compile
         env:

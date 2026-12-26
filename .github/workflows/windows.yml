@@ -1,3 +1,5 @@
+name: Windows
+
 on: [workflow_call]
 
 jobs:
@@ -39,10 +41,10 @@ jobs:
               ccache-mingw-${{ matrix.arch }}-${{ matrix.gfx }}-
 
         - name: Install prerequisites
-          if: always()
-          uses: Eeems-Org/apt-cache-action@v1.5
+          uses: awalsh128/cache-apt-pkgs-action@v2
           with:
             packages: gcc-mingw-w64-x86-64 ccache
+            version: mingw-apt-${{ runner.os }}-${{ runner.arch }}
 
       - name: 🔨 Compile
         shell: bash
