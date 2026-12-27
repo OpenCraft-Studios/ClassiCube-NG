@@ -1,5 +1,4 @@
 #define CC_ALWAYS_FULLSCREEN
-#define CC_NO_CURSOR
 #define CC_VIRTUAL_KEYBOARD
 #include "../_WindowBase.h"
 #include <Platform.h>
@@ -12,13 +11,13 @@
 #include "../ExtMath.h"
 #include "../Options.h"
 
+#include "../VirtualCursor.h"
+
 #include <io/pad.h>
 #include <io/kb.h>
+#include <io/mouse.h>
 #include <sysutil/sysutil.h>
 #include <sysutil/video.h>
-
-static KbInfo   kb_info;
-static KbData   kb_data;
 static KbConfig kb_config;
 
 static void sysutil_callback(u64 status, u64 param, void* usrdata) {
@@ -58,9 +57,14 @@ void Window_Init(void) {
 	DisplayInfo.ContentOffsetY = Option_GetOffsetY(20);
 	Window_Main.SoftKeyboard   = SOFT_KEYBOARD_VIRTUAL;
 
-	ioKbInit(MAX_KB_PORT_NUM);
+	int res = ioKbInit(MAX_KB_PORT_NUM);
+	if (res) Platform_Log1("Error %h initing keyboard", &res);
+
 	ioKbSetCodeType(0, KB_CODETYPE_RAW);
 	ioKbGetConfiguration(0, &kb_config);
+
+	res = ioMouseInit(1);
+	if (res) Platform_Log1("Error %h initing mouse", &res);
 }
 
 void Window_Free(void) { }
@@ -89,6 +93,7 @@ void Window_RequestClose(void) {
 *#########################################################################################################################*/
 #define MAX_KEYCODE_MAPPINGS 148
 static char now_pressed[MAX_KEYCODE_MAPPINGS], was_pressed[MAX_KEYCODE_MAPPINGS];
+static KbData kb_data;
 
 static int MapKey(int k) {
 	if (k >= KB_RAWKEY_A      && k <= KB_RAWKEY_Z)      return 'A'       + (k - KB_RAWKEY_A);
@@ -230,6 +235,10 @@ static void ProcessKBTextInput(void) {
 }
 
 static void ProcessKBInput(void) {
+	KbInfo info; info.status[0] = 0;
+	ioKbGetInfo(&info);
+	if (!info.status[0]) return;
+
 	int res = ioKbRead(0, &kb_data);
 	Input.Sources |= INPUT_SOURCE_NORMAL;
 
@@ -242,18 +251,34 @@ static void ProcessKBInput(void) {
 
 
 /*########################################################################################################################*
+*----------------------------------------------------Mouse processing-----------------------------------------------------*
+*#########################################################################################################################*/
+static void ProcessMouseInput(float delta) {
+	mouseInfo info; info.status[0] = 0;
+	ioMouseGetInfo(&info);
+	if (!info.status[0]) return;
+
+	mouseData data = { 0 };
+	if (ioMouseGetData(0, &data) || !data.update) return;
+
+	Input_SetNonRepeatable(CCMOUSE_L,  data.buttons & 0x01);
+	Input_SetNonRepeatable(CCMOUSE_R,  data.buttons & 0x02);
+	Input_SetNonRepeatable(CCMOUSE_M,  data.buttons & 0x04);
+	Input_SetNonRepeatable(CCMOUSE_X1, data.buttons & 0x08);
+	Input_SetNonRepeatable(CCMOUSE_X2, data.buttons & 0x10);
+	Mouse_ScrollVWheel(data.wheel * 0.5f);
+
+	VirtualCursor_Update(data.x_axis, data.y_axis, delta);
+}
+
+
+/*########################################################################################################################*
 *----------------------------------------------------Input processing-----------------------------------------------------*
 *#########################################################################################################################*/
 void Window_ProcessEvents(float delta) {
-	ioKbGetInfo(&kb_info);
-	if (kb_info.status[0]) ProcessKBInput();
+	ProcessKBInput();
+	ProcessMouseInput(delta);
 }
-
-void Cursor_SetPosition(int x, int y) { } // Makes no sense for PS Vita
-
-void Window_EnableRawMouse(void)  { Input.RawMode = true; }
-void Window_UpdateRawMouse(void)  {  }
-void Window_DisableRawMouse(void) { Input.RawMode = false; }
 
 
 /*########################################################################################################################*
@@ -290,7 +315,7 @@ void Gamepads_PreInit(void) {
 
 void Gamepads_Init(void) {
 	int ret = 0;
- 	sysUtilGetSystemParamInt(SYSUTIL_SYSTEMPARAM_ID_ENTER_BUTTON_ASSIGN, &ret);
+	sysUtilGetSystemParamInt(SYSUTIL_SYSTEMPARAM_ID_ENTER_BUTTON_ASSIGN, &ret);
 	circle_main = ret == 0;
 
 	Input_DisplayNames[CCPAD_1] = circle_main ? "CIRCLE" : "CROSS";
@@ -384,7 +409,7 @@ void Window_FreeFramebuffer(struct Bitmap* bmp) {
 /*########################################################################################################################*
 *-------------------------------------------------------Misc/Other--------------------------------------------------------*
 *#########################################################################################################################*/
-void Window_ShowDialog(const char* title, const char* msg) {
+static void ShowDialogCore(const char* title, const char* msg) {
 	/* TODO implement */
 	Platform_LogConst(title);
 	Platform_LogConst(msg);

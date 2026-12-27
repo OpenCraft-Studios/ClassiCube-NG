@@ -142,20 +142,6 @@ void Window_ProcessEvents(float delta) {
 	ProcessTouchInput();
 }
 
-void Cursor_SetPosition(int x, int y) { }
-void Window_EnableRawMouse(void)  { Input.RawMode = true;  }
-void Window_DisableRawMouse(void) { Input.RawMode = false; }
-
-void Window_UpdateRawMouse(void) {
-#ifdef __SWITCH2__
-	padPointerUpdate(&mouse, &pad);
-	if(!mouse.active)
-		return;
-	Event_RaiseRawMove(&PointerEvents.RawMoved, mouse.delta_x, mouse.delta_y);
-#endif
-}
-
-
 /*########################################################################################################################*
 *-------------------------------------------------------Gamepads----------------------------------------------------------*
 *#########################################################################################################################*/
@@ -422,7 +408,7 @@ void OnscreenKeyboard_Close(void) { /* TODO implement */ }
 /*########################################################################################################################*
 *-------------------------------------------------------Misc/Other--------------------------------------------------------*
 *#########################################################################################################################*/
-void Window_ShowDialog(const char* title, const char* msg) {
+static void ShowDialogCore(const char* title, const char* msg) {
 	ErrorApplicationConfig c;
 	errorApplicationCreate(&c, title, msg);
 	errorApplicationShow(&c);
